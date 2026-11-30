@@ -5,7 +5,7 @@ const R = require('path').join(__dirname, '..', 'games') + '/';
 const SHOT = require('os').tmpdir() + '/';  // screenshots land in the temp dir
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+  const ctx = await browser.newContext({ ...devices['iPhone 13'] }); await ctx.addInitScript(() => { window.__GK_OFF = true; }); // plain game: no first-time pop-ups or hints (those are covered by smoke-guided.js)
   const results = {};
   async function open(name, file) {
     const page = await ctx.newPage();

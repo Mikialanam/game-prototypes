@@ -25,7 +25,7 @@ const PHONES = {
   let openCount = 0;
   // a fresh page with no first-time tutorial, the given difficulty and controls
   async function open(phone, { difficulty = 'kid', controls = 'rail', theme = 'trains' } = {}) {
-    const ctx = await browser.newContext(PHONES[phone]); const page = await ctx.newPage();
+    const ctx = await browser.newContext(PHONES[phone]); await ctx.addInitScript(() => { window.__GK_OFF = true; }); const page = await ctx.newPage();
     page.on('pageerror', e => errs.push(`${phone}: pageerror: ${e.message}`));
     page.on('console', m => { if (m.type() === 'error') errs.push(`${phone}: console: ${m.text()}`); });
     const host = `http://tsw-wait-${++openCount}.local/`;   // own address per browser, so saved data can't leak between tests

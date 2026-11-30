@@ -22,7 +22,7 @@ const PHONES = {
 
   let openCount = 0;
   async function open(phone, file = FILE) {
-    const ctx = await browser.newContext(PHONES[phone]); const page = await ctx.newPage();
+    const ctx = await browser.newContext(PHONES[phone]); await ctx.addInitScript(() => { window.__GK_OFF = true; }); const page = await ctx.newPage();
     page.on('pageerror', e => errs.push(`${phone}: pageerror: ${e.message}`));
     page.on('console', m => { if (m.type() === 'error') errs.push(`${phone}: console: ${m.text()}`); });
     // each test browser gets its own made-up web address, so saved data (best levels, theme) can't leak between tests running side by side

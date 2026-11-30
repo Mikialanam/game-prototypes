@@ -11,7 +11,7 @@ const want = n => !only.length || only.includes(n);
   const browser = await chromium.launch();
   const results = {};
   async function open(file, ctxOpts = {}) {
-    const ctx = await browser.newContext({ ...devices['iPhone 13'], ...ctxOpts });
+    const ctx = await browser.newContext({ ...devices['iPhone 13'], ...ctxOpts }); await ctx.addInitScript(() => { window.__GK_OFF = true; }); // plain game: no first-time pop-ups or hints (those are covered by smoke-guided.js)
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', e => errs.push('pageerror: ' + e.message));

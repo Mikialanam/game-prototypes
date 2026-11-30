@@ -27,7 +27,7 @@ const OLD_LEVEL_EVERY = 4;                    // the old ramp (a level every 4 r
   const fails = [], out = { phones: {}, layoutOnly: {} };
 
   async function open(dev, file = GAME) {
-    const ctx = await browser.newContext(dev);
+    const ctx = await browser.newContext(dev); await ctx.addInitScript(() => { window.__GK_OFF = true; }); // plain game: no first-time pop-ups or hints (those are covered by smoke-guided.js)
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', e => errs.push('pageerror: ' + e.message));

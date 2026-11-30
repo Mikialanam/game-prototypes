@@ -23,7 +23,7 @@ const PHONES = {
 
   let openCount = 0;
   async function open(phone) {
-    const ctx = await browser.newContext(PHONES[phone]); const page = await ctx.newPage();
+    const ctx = await browser.newContext(PHONES[phone]); await ctx.addInitScript(() => { window.__GK_OFF = true; }); const page = await ctx.newPage();
     page.on('pageerror', e => errs.push(`${phone}: pageerror: ${e.message}`));
     page.on('console', m => { if (m.type() === 'error') errs.push(`${phone}: console: ${m.text()}`); });
     const host = `http://tsc-test-${++openCount}.local/`;   // own address per browser, so saved data can't leak between tests
