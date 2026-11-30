@@ -4,6 +4,14 @@
 
 Merge a City and Property Tycoon in one game: merge buildings on a town map, then rent out what you build.
 
+## Guided start
+The game already had a "what to do next" line under the coin counter; that stays. Added on top:
+- **Goal banner** with a **?** button: a one-screen guide to every badge on the map and every place on Main Street (it only lists the features that are switched on), plus **Hints on/off** and **Sound on/off**.
+- **First-time pop-ups**, each once, when the thing first shows up: merging, the delivery truck, rent piles, TO LET, applicants at the bus stop, tenant stars, damage, Main Street, a full map, land for sale, the market, a buyer, haggling, chain reactions. They pause the city and are spaced at least 5 seconds of play apart (`TOUR_GAP`). The first tap on Work, School or Town Hall explains that place.
+- **"You could merge these two":** after 6 quiet seconds (`SUGGEST_AFTER`), two matching buildings pulse and a hint points at them. Stops after your first Skyscraper, or with Hints off.
+- **Gentle start:** until you've made 3 merges, houses arrive every 6 seconds instead of every 3 (`EASY_START`).
+- **City report** at each new tallest building from Skyscraper up (`REPORT_FROM`): how you did, what earned most, what held you back (map full, empty homes, damage, uncollected piles) and one tip. The game has no rounds, so this is its end-of-round summary.
+
 ## How to play
 - **Merge:** drag a building onto a matching one (or tap one, then its match) to build the next level: House → Apartment → Tower → Skyscraper → Landmark → Spire → Mega Tower → Sky City. A fresh merge also pulls in a touching building of the same level (**chain**), and quick merges build a **streak** (×2 to ×5 bonus). Drag onto an empty lot to move, onto a different building to swap.
 - Houses arrive every 3 seconds. When the map is full they wait on the road (up to 3) and the map glows red. Nothing is ever wiped: merge to make room.

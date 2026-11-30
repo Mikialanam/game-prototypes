@@ -42,6 +42,8 @@
   .lot.sel { outline: 3px solid var(--gold); outline-offset: -1px; }
   .lot.match { box-shadow: inset 0 0 0 3px rgba(255,255,255,.85), 0 0 10px rgba(255,255,255,.6); }
   .lot.drop { opacity: .35; }
+  .lot.pair { animation: pair .8s ease-in-out infinite; }
+  @keyframes pair { 50% { box-shadow: inset 0 0 0 3px var(--gold), 0 0 14px var(--gold); transform: scale(1.06); } }
   .lot svg { width: 92%; height: 92%; pointer-events: none; overflow: visible; }
   .lot.spawn svg { animation: drop .35s ease-out; }
   .lot.merged svg { animation: mpop .45s ease-out; }
@@ -167,6 +169,158 @@
 </div>
 <canvas id="fx"></canvas>
 
+<!-- GUIDE-KIT:START (the same block is embedded in every game. Edit tools/guide-kit.html, then run: node tools/apply-guide-kit.js) -->
+<style id="gkStyle">
+  .gk-goal { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 10px; min-height: 48px; background: #0b1020; color: #fff; border-bottom: 2px solid var(--gk-accent, #ffd23f);
+    font: 600 13px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; position: relative; z-index: 5; flex: none; }
+  .gk-goal.gk-fixed { position: fixed; left: 0; right: 0; top: 0; z-index: 30; }
+  .gk-goaltxt { flex: 1; min-width: 0; } .gk-goaltxt b { color: var(--gk-accent, #ffd23f); }
+  .gk-q { flex: none; width: 44px; height: 44px; min-height: 44px; border-radius: 50%; border: 0; margin: 0; padding: 0; background: var(--gk-accent, #ffd23f); color: #1a1400; font: 900 21px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+  .gk-q:active { transform: scale(.92); }
+  .gk-pop, .gk-guide { position: fixed; inset: 0; display: none; justify-content: center; padding: 12px; background: rgba(5, 8, 18, .6); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: manipulation; }
+  .gk-pop { z-index: 90; align-items: flex-end; } .gk-pop.gk-top { align-items: flex-start; padding-top: 64px; } .gk-guide { z-index: 95; align-items: center; background: rgba(5, 8, 18, .86); }
+  .gk-pop.gk-show, .gk-guide.gk-show { display: flex; }
+  .gk-card { width: 100%; max-width: 400px; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px 14px 12px; box-shadow: 0 10px 40px #000a; border: 3px solid var(--gk-accent, #ffd23f); text-align: left; animation: gkIn .22s ease-out; margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .gk-card .gk-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .gk-card .gk-ic { font-size: 34px; line-height: 1; flex: none; }
+  .gk-card .gk-tt { font-size: 18px; font-weight: 900; line-height: 1.15; } .gk-card .gk-new { display: block; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #8a6d00; }
+  .gk-card .gk-tx { font-size: 15px; line-height: 1.4; color: #33334a; } .gk-card .gk-tx b { color: #1b1b2a; }
+  .gk-btn { display: block; width: 100%; min-height: 50px; margin: 10px 0 0; border: 0; border-radius: 13px; background: #1b1b2a; color: #fff; font: 800 17px system-ui, sans-serif; cursor: pointer; padding: 6px 10px; box-shadow: none; }
+  .gk-btn.gk-alt { background: #e9e4d2; color: #1b1b2a; min-height: 46px; font-size: 15px; } .gk-btn:active { transform: scale(.98); }
+  .gk-sheet { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px; text-align: left; animation: gkIn .2s ease-out; }
+  .gk-sheet h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; } .gk-sheet h4 { margin: 10px 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #7a7460; }
+  .gk-sheet p { margin: 4px 0; font-size: 14px; line-height: 1.4; color: #33334a; } .gk-sheet b { color: #1b1b2a; }
+  .gk-leg { display: flex; align-items: flex-start; gap: 9px; padding: 4px 0; font-size: 14px; line-height: 1.3; color: #33334a; } .gk-leg > i, .gk-leg > span:first-child { flex: none; width: 28px; text-align: center; font-style: normal; font-size: 19px; line-height: 1.1; }
+  .gk-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; border: 2px solid #0003; }
+  .gk-togs { display: flex; gap: 8px; margin-top: 8px; } .gk-togs .gk-btn { margin-top: 0; }
+  .gk-hint { position: fixed; left: 8px; right: 8px; margin: 0 auto; max-width: 440px; z-index: 40; display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100;
+    font: 700 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 0 6px 18px #0007; pointer-events: none; text-align: left; }
+  .gk-hint.gk-show { display: flex; animation: gkIn .25s ease-out; } .gk-hint.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-hint .gk-hi { font-size: 20px; flex: none; }
+  .gk-arrow { position: fixed; z-index: 41; font-size: 34px; line-height: 1; pointer-events: none; transform: translate(-50%, -100%); animation: gkBob .7s ease-in-out infinite; text-shadow: 0 2px 6px #000a; display: none; }
+  .gk-arrow.gk-show { display: block; }
+  .gk-spot { outline: 3px solid var(--gk-accent, #ffd23f) !important; outline-offset: 3px; animation: gkPulse .8s ease-in-out infinite; }
+  .gk-float { position: fixed; z-index: 99; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 900 17px system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 2px 3px #000, 0 0 8px #000a; animation: gkFloat 1.1s ease-out forwards; }
+  .gk-float.gk-good { color: #5dea9d; } .gk-float.gk-bad { color: #ff7d73; }
+  .gk-bump { animation: gkBump .35s ease-out; } .gk-flashgood { animation: gkFlashG .5s ease-out; } .gk-flashbad { animation: gkFlashB .5s ease-out; }
+  .gk-tip { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100; font: 700 13.5px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; }
+  .gk-tip.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-tip > span:first-child { flex: none; font-size: 17px; line-height: 1.1; } .gk-tip b { color: inherit; }
+  .gk-sum { text-align: left; margin: 10px 0 4px; border-radius: 14px; overflow: hidden; font: 600 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1b2a; }
+  .gk-sum > div { padding: 8px 11px; background: #fffdf5; } .gk-sum > div + div { border-top: 1px solid #0001; } .gk-sum small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; opacity: .65; }
+  .gk-sum .gk-s-good { background: #e3f8ea; } .gk-sum .gk-s-bad { background: #fde7e3; } .gk-sum .gk-s-tip { background: #fff3bf; }
+  @keyframes gkIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes gkBob { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
+  @keyframes gkPulse { 0%, 100% { outline-color: var(--gk-accent, #ffd23f); } 50% { outline-color: transparent; } }
+  @keyframes gkFloat { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 70% { opacity: 1; } 100% { opacity: 0; margin-top: -42px; } }
+  @keyframes gkBump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  @keyframes gkFlashG { 0% { box-shadow: 0 0 0 0 #4fd18b; background-color: #4fd18b55; } 100% { box-shadow: 0 0 0 12px #4fd18b00; } }
+  @keyframes gkFlashB { 0% { box-shadow: 0 0 0 0 #ff6b6b; background-color: #ff6b6b55; } 100% { box-shadow: 0 0 0 12px #ff6b6b00; } }
+  @media (prefers-reduced-motion: reduce) { .gk-arrow, .gk-spot, .gk-bump, .gk-card, .gk-sheet { animation: none; } }
+</style>
+<script id="gkScript">
+// Guide kit: goal banner, first-time pop-ups, "?" guide, round-one hints, +/- pop-ups, end-of-round summary.
+// GuideKit({ id, accent, goal, guide, host, fixed, hintTop, toggles, onPause }) returns the API used by the game.
+function GuideKit(o) {
+  const d = document, KEY = 'gk.' + o.id;
+  let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+  st.seen = st.seen || {}; st.rounds = st.rounds || {};
+  const off = !!window.__GK_OFF; if (off) st.hints = false; // automated tests of the plain game set window.__GK_OFF to skip pop-ups and hints
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const el = (tag, cls, html) => { const e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  if (o.accent) d.documentElement.style.setProperty('--gk-accent', o.accent);
+  const api = { scope: 'main', store: st, off };
+  // ---- goal banner with the "?" button ----
+  const goal = el('div', 'gk-goal' + (o.fixed ? ' gk-fixed' : '')), goalTxt = el('div', 'gk-goaltxt', o.goal || ''), q = el('button', 'gk-q', '?');
+  q.type = 'button'; q.id = 'gkHelp'; q.setAttribute('aria-label', 'How to play'); goal.id = 'gkGoal'; goal.append(goalTxt, q);
+  if (o.before) o.before.parentNode.insertBefore(goal, o.before); else (o.host || d.body).prepend(goal);
+  api.goal = html => { if (goalTxt.innerHTML !== html) goalTxt.innerHTML = html; };
+  api.goalEl = goal;
+  // ---- pause bookkeeping (real-time games skip their update while api.busy) ----
+  let open = 0;
+  const setOpen = n => { const was = open > 0; open = Math.max(0, open + n); if (o.onPause && was !== open > 0) o.onPause(open > 0); };
+  Object.defineProperty(api, 'busy', { get: () => open > 0 });
+  // ---- hints on/off ("auto" = on until the first round of this scope has been finished) ----
+  api.hintsOn = scope => st.hints === true || (st.hints !== false && !(st.rounds[scope || api.scope] > 0));
+  api.setHints = on => { st.hints = !!on; save(); if (!on) hideHint(); drawTogs(); };
+  api.roundDone = scope => { scope = scope || api.scope; st.rounds[scope] = (st.rounds[scope] || 0) + 1; save(); hideHint(); };
+  api.rounds = scope => st.rounds[scope || api.scope] || 0;
+  // ---- first-time pop-ups (queued, one at a time) ----
+  const pop = el('div', 'gk-pop'), queue = []; let cur = null; d.body.append(pop);
+  function nextPop() {
+    if (cur && cur.target) cur.target.classList.remove('gk-spot');
+    cur = queue.shift();
+    if (!cur) { pop.classList.remove('gk-show'); setOpen(-1); return; }
+    pop.classList.toggle('gk-top', !!cur.top);
+    pop.innerHTML = `<div class="gk-card" role="dialog" aria-live="polite"><div class="gk-hd"><div class="gk-ic">${cur.icon || '💡'}</div><div class="gk-tt"><span class="gk-new">${cur.tag || 'New'}</span>${cur.title}</div></div><div class="gk-tx">${cur.text}</div><button type="button" class="gk-btn" id="gkOk">${cur.btn || 'Got it'}</button></div>`;
+    if (cur.target) cur.target.classList.add('gk-spot');
+    const c = cur; pop.querySelector('#gkOk').onclick = () => { nextPop(); if (c.then) c.then(); };
+  }
+  // first(key, {icon, title, text, target, top, tag, btn, then, always}) -> true if it was shown (or queued)
+  api.first = (key, p) => {
+    if (st.seen[key] && !p.always) return false;
+    if (st.hints === false && !p.always) return false;
+    st.seen[key] = 1; save(); queue.push(p); hideHint();
+    if (!cur) { setOpen(1); pop.classList.add('gk-show'); nextPop(); }
+    return true;
+  };
+  api.seen = key => !!st.seen[key];
+  api.mark = key => { st.seen[key] = 1; save(); };
+  // ---- hint bubble, optionally with a bouncing arrow on a target element or point ----
+  const hint = el('div', 'gk-hint'), arrow = el('div', 'gk-arrow', '👇'), shown = {}; let hintT = 0, hintAt = 0, hintTarget = null, hintKey = '';
+  d.body.append(hint, arrow);
+  function hideHint() { hint.classList.remove('gk-show'); arrow.classList.remove('gk-show'); if (hintTarget) hintTarget.classList.remove('gk-spot'); hintTarget = null; hintKey = ''; clearTimeout(hintT); }
+  api.hideHint = key => { if (!key || key === hintKey) hideHint(); };
+  // hint(text, {key, max, every, ms, target, point, warn, icon, urgent}) -> true if shown
+  api.hint = (text, p) => {
+    p = p || {}; if (!api.hintsOn(p.scope) || open > 0) return false;
+    const now = Date.now(), k = p.key || text, s = shown[k] || (shown[k] = { n: 0, t: 0 });
+    if (s.n >= (p.max || 1) || now - s.t < (p.every || 12) * 1000) return false;
+    if (hint.classList.contains('gk-show') && now - hintAt < 2600 && !p.urgent) return false;
+    hideHint(); s.n++; s.t = now; hintAt = now; hintKey = k;
+    hint.className = 'gk-hint gk-show' + (p.warn ? ' gk-warn' : ''); hint.innerHTML = `<span class="gk-hi">${p.icon || (p.warn ? '⚠️' : '💡')}</span><span>${text}</span>`;
+    const top = o.hintTop ? o.hintTop() : goal.getBoundingClientRect().bottom + 6; hint.style.top = Math.round(top) + 'px';
+    let pt = p.point; if (p.target) { const r = p.target.getBoundingClientRect(); pt = { x: r.left + r.width / 2, y: r.top - 2 }; hintTarget = p.target; p.target.classList.add('gk-spot'); }
+    if (pt) { arrow.style.left = pt.x + 'px'; arrow.style.top = pt.y + 'px'; arrow.textContent = p.arrow || '👇'; arrow.classList.add('gk-show'); }
+    hintT = setTimeout(hideHint, p.ms || 5200); return true;
+  };
+  // tip(text, warn): the same hint as an inline block (for turn-based screens). Returns '' when hints are off.
+  api.tip = (text, warn, scope) => api.hintsOn(scope) && text ? `<div class="gk-tip${warn ? ' gk-warn' : ''}"><span>${warn ? '⚠️' : '💡'}</span><span>${text}</span></div>` : '';
+  // ---- "?" guide: one screen, plus the Hints toggle and any game toggles (e.g. sound) ----
+  const guide = el('div', 'gk-guide'); d.body.append(guide);
+  let guideHtml = o.guide || '';
+  api.setGuide = html => { guideHtml = html; };
+  function drawTogs() {
+    const box = guide.querySelector('.gk-togs'); if (!box) return;
+    box.innerHTML = `<button type="button" class="gk-btn gk-alt" id="gkHintTog">💡 Hints: ${api.hintsOn() ? 'On' : 'Off'}</button>` + (o.toggles || []).map((t, i) => `<button type="button" class="gk-btn gk-alt" data-i="${i}" id="gkTog${i}">${t.label()}</button>`).join('');
+    box.querySelector('#gkHintTog').onclick = () => api.setHints(!api.hintsOn());
+    box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { o.toggles[+b.dataset.i].tap(); drawTogs(); });
+  }
+  api.openGuide = () => {
+    if (guide.classList.contains('gk-show')) return;
+    guide.innerHTML = `<div class="gk-sheet" role="dialog"><h3>${o.title || 'How to play'}</h3><div id="gkGuideBody">${typeof guideHtml === 'function' ? guideHtml() : guideHtml}</div><div class="gk-togs"></div><button type="button" class="gk-btn" id="gkClose">Back to the game</button></div>`;
+    drawTogs(); guide.querySelector('#gkClose').onclick = api.closeGuide; guide.classList.add('gk-show'); hideHint(); setOpen(1);
+  };
+  api.closeGuide = () => { if (!guide.classList.contains('gk-show')) return; guide.classList.remove('gk-show'); setOpen(-1); };
+  q.onclick = api.openGuide;
+  // ---- feedback: floating +/- text at an element or page point; quick bump / flash on the thing that changed ----
+  api.bump = e => { if (!e) return; e.classList.remove('gk-bump'); void e.offsetWidth; e.classList.add('gk-bump'); };
+  api.flash = (e, good) => { if (!e) return; const c = good === false ? 'gk-flashbad' : 'gk-flashgood'; e.classList.remove('gk-flashgood', 'gk-flashbad'); void e.offsetWidth; e.classList.add(c); };
+  api.float = (at, text, good) => {
+    if (!at) return; const r = at.getBoundingClientRect ? at.getBoundingClientRect() : null;
+    const f = el('div', 'gk-float' + (good === true ? ' gk-good' : good === false ? ' gk-bad' : ''), text);
+    f.style.left = Math.max(30, Math.min(innerWidth - 30, r ? r.left + r.width / 2 : at.x)) + 'px'; f.style.top = Math.max(22, r ? r.top + 4 : at.y) + 'px';
+    d.body.append(f); const fr = f.getBoundingClientRect(); if (fr.right > innerWidth - 4) f.style.left = (parseFloat(f.style.left) - (fr.right - innerWidth + 4)) + 'px'; else if (fr.left < 4) f.style.left = (parseFloat(f.style.left) + 4 - fr.left) + 'px'; // keep it on screen
+    setTimeout(() => f.remove(), 1150); if (r) api.bump(at);
+  };
+  // delta(el, n, unit): "+3" in green or "-2" in red at the element
+  api.delta = (at, n, unit) => { if (n) api.float(at, (n > 0 ? '+' : '−') + Math.abs(n) + (unit || ''), n > 0); };
+  // ---- end-of-round summary block (returns HTML for the game's own end card) ----
+  api.summary = s => `<div class="gk-sum">${s.did ? `<div><small>How you did</small>${s.did}</div>` : ''}${s.helped ? `<div class="gk-s-good"><small>👍 Helped most</small>${s.helped}</div>` : ''}${s.hurt ? `<div class="gk-s-bad"><small>👎 Hurt most</small>${s.hurt}</div>` : ''}${s.tip ? `<div class="gk-s-tip"><small>💡 Tip for next time</small>${s.tip}</div>` : ''}</div>`;
+  // biggest positive and biggest negative entry of a {label: number} tally -> [bestLabel, bestValue, worstLabel, worstValue]
+  api.extremes = t => { let b = null, w = null; for (const k in t) { if (t[k] > 0 && (!b || t[k] > t[b])) b = k; if (t[k] < 0 && (!w || t[k] < t[w])) w = k; } return [b, b ? t[b] : 0, w, w ? t[w] : 0]; };
+  api.reset = () => { st = { seen: {}, rounds: {} }; api.store = st; save(); };
+  return api;
+}
+</script>
+<!-- GUIDE-KIT:END -->
 <script>
 // ================= FEATURE SWITCHES =================
 // Turn any feature off to test what makes the game fun. Every combination still plays.
@@ -246,7 +400,11 @@ const AWAY_RATE         = 0.5;   // share of rent earned while away
 const AWAY_CAP_HOURS    = 4;     // away earnings stop after this long
 const AWAY_BAD_CUT      = 0.3;   // trouble tenants earn this much less while away
 const SAVE_EVERY        = 3;     // seconds between saves
-const SOUND_ON          = true;
+const SOUND_ON          = true;  // master switch; players can also turn sound off in the ? guide
+const EASY_START        = { merges: 3, spawnEvery: 6 }; // warm-up: until you've made this many merges, houses arrive this slowly (seconds)
+const SUGGEST_AFTER     = 6;     // hints: after this many idle seconds, two buildings you could merge start to pulse
+const REPORT_FROM       = 3;     // a short city report pops up at each new tallest building from this level (3 = Skyscraper; the first Tower comes from the opening chain)
+const TOUR_GAP          = 5;     // seconds of play between two first-time pop-ups, so they don't pile up
 // =====================================================
 
 (() => {
@@ -256,8 +414,9 @@ const SOUND_ON          = true;
   const $ = id => document.getElementById(id);
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
   let ac = null;
+  let muted = false; try { muted = localStorage.getItem('citybuilder.muted') === '1'; } catch (e) {}
   function beep(freq, dur = 0.08, type = 'triangle', vol = 0.12) {
-    if (!SOUND_ON) return;
+    if (!SOUND_ON || muted) return;
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = freq; g.gain.value = vol;
       g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
@@ -322,6 +481,7 @@ const SOUND_ON          = true;
   const vacancies = c => c.lots.map((l, i) => l.b && needsTenant(l.b) && !l.b.tenant ? i : -1).filter(i => i >= 0);
   const landPrice = c => Math.round(LAND_PRICE * Math.pow(LAND_GROWTH, c.landBought));
   const skill = (c, k) => F.jobs ? c.skills[k] : 0;
+  const spawnEvery = c => F.merging && c.merges < EASY_START.merges ? EASY_START.spawnEvery : SPAWN_EVERY; // gentle start, then the normal pace
   const neighbours = i => { const r = Math.floor(i / COLS), k = i % COLS, out = [];
     if (r > 0) out.push(i - COLS); if (r < ROWS - 1) out.push(i + COLS); if (k > 0) out.push(i - 1); if (k < COLS - 1) out.push(i + 1); return out; };
 
@@ -363,7 +523,7 @@ const SOUND_ON          = true;
     // houses arrive
     if (F.merging) {
       c.spawnT -= dt;
-      if (c.spawnT <= 0) { c.spawnT += SPAWN_EVERY; if (!placeHouse(c)) c.queue = Math.min(QUEUE_MAX, c.queue + 1); }
+      if (c.spawnT <= 0) { c.spawnT += spawnEvery(c); if (!placeHouse(c)) c.queue = Math.min(QUEUE_MAX, c.queue + 1); }
       if (c.queue > 0 && empties(c).length) { c.qT = (c.qT || 0) - dt; if (c.qT <= 0) { c.qT = 0.3; if (placeHouse(c)) c.queue--; } }
       if (c.chain) { c.chain.t -= dt; if (c.chain.t <= 0) runChain(c); }
     }
@@ -552,6 +712,93 @@ const SOUND_ON          = true;
   city.applicants.forEach(a => a.hold = false);
   let sel = null, drag = null, sheet = null, msgOverride = null, welcome = null;
 
+  // =====================================================
+  // GUIDE: goal banner, "?" guide, first-time pop-ups, a merge suggestion, a city report at each new building
+  // =====================================================
+  const GK = GuideKit({ id: 'citybuilder', accent: '#ffd54d', before: $('top'),
+    toggles: [{ label: () => muted ? '🔇 Sound: Off' : '🔊 Sound: On', tap: () => { muted = !muted; try { localStorage.setItem('citybuilder.muted', muted ? '1' : '0'); } catch (e) {} if (!muted) beep(660); } }],
+    onPause: p => { if (p) { drag = null; $('ghost').style.display = 'none'; } else last = performance.now(); },
+    guide: () => `<p><b>Goal:</b> build the tallest city you can. ${F.merging ? 'Two matching buildings merge into the next size up' : 'Build houses and upgrade them with coins'}${F.renting ? ', and bigger buildings earn more rent' : ''}. You can't lose, and the city is saved on this device.</p>
+      <h4>On the map</h4>
+      ${F.merging ? '<div class="gk-leg"><i>👆</i><span><b>Drag</b> a building onto a matching one to merge (or tap one, then the other). 🚚 A new house arrives every few seconds.</span></div>' : '<div class="gk-leg"><i>➕</i><span>Tap an empty lot to build a house; tap a building to upgrade it.</span></div>'}
+      ${F.renting ? '<div class="gk-leg"><i>🪙</i><span><b>Coin pile:</b> rent waiting. Tap it to collect it and every pile touching it. 💰 means full.</span></div>' : ''}
+      ${F.tenants ? '<div class="gk-leg"><i>🏷️</i><span><b>TO LET:</b> needs a tenant before it earns. <b>?</b> unknown tenant, ★★★ great, ★★ fine, ★ trouble (pays late, breaks things). 🔧 damaged: tap to repair.</span></div>' : ''}
+      <div class="gk-leg"><i>🌳</i><span><b>FOR SALE:</b> tap the sign to buy more land${F.deals ? ' (you can haggle)' : ''}.</span></div>
+      <h4>Main Street (a gold badge means something is waiting)</h4>
+      ${F.tenants ? '<div class="gk-leg"><i>🚏</i><span><b>Bus stop:</b> people who want to rent. Move in now, or check references first.</span></div>' : ''}
+      ${F.jobs ? '<div class="gk-leg"><i>💼</i><span><b>Work:</b> a short shift for a wage. 🎓 <b>School:</b> classes that raise a skill for good.</span></div>' : ''}
+      ${F.deals ? '<div class="gk-leg"><i>🏪</i><span><b>Market:</b> buy a building. 🤝 on a building: someone wants to buy it. Haggle with the Push buttons; too many pushes and they walk away.</span></div>' : ''}
+      <div class="gk-leg"><i>🏛️</i><span><b>Town Hall:</b> a free grant every ${GRANT_EVERY} seconds.</span></div>` });
+  window.__gk = GK;
+  function setGoal() { GK.goal(`<b>Build the tallest city.</b> ${F.merging ? 'Drag matching buildings together to merge them' : 'Build houses and upgrade them'}${F.renting ? '; bigger ones earn more rent' : ''}. You can't lose.`); }
+  let idleT = 0, suggest = null, tourCool = 0;
+  const seen = {};
+  const stats = { t: 0, merges: 0, earn: {}, damage: 0, jam: 0, full: 0, vacant: 0, broken: 0 };
+  // called every frame the city runs: timers for the report, the idle merge suggestion, the first-time pop-ups
+  function watch(dt) {
+    const c = city;
+    stats.t += dt; idleT += dt; tourCool -= dt;
+    if (F.merging && c.queue > 0 && !empties(c).length) stats.jam += dt;
+    if (F.renting && c.lots.some(l => l.b && l.b.pile >= pileCap(c, l.b) * 0.98)) stats.full += dt;
+    if (F.tenants && vacancies(c).length) stats.vacant += dt;
+    if (F.tenants && c.lots.some(l => l.b && l.b.dmg)) stats.broken += dt;
+    // "you could merge these two": after a quiet spell, two matching buildings start to pulse
+    if (F.merging && GK.hintsOn() && !drag && !sheet && sel == null && idleT > SUGGEST_AFTER) {
+      if (!suggest || !B(c, suggest[0]) || !B(c, suggest[1]) || B(c, suggest[0]).lv !== B(c, suggest[1]).lv) {
+        suggest = null; const by = {};
+        c.lots.forEach((l, i) => { if (l.b) (by[l.b.lv] = by[l.b.lv] || []).push(i); });
+        const lv = Object.keys(by).filter(k => by[k].length > 1).sort((a, b) => b - a)[0];
+        if (lv != null) { suggest = by[lv].slice(0, 2); const p = centre(suggest[0]);
+          GK.hint(`You could merge these two ${BUILDINGS[lv].name}${BUILDINGS[lv].name.endsWith('y') ? '' : 's'}: drag one onto the other.`, { key: 'cb.pair', max: 5, every: 18, point: { x: p.x, y: p.y - 18 } }); }
+      }
+    } else if (suggest && (idleT <= SUGGEST_AFTER || !GK.hintsOn())) suggest = null;
+    tour(c);
+  }
+  // each thing is explained once, the first time it shows up
+  function tour(c) {
+    if (tourCool > 0) return;
+    const at = i => lotEls[i], first = (k, p) => GK.first('cb.' + k, p) && (tourCool = TOUR_GAP, true);
+    if (F.merging && c.merges === 0 && first('start', { icon: '🏠', tag: 'Start here', title: 'Merge to grow', text: 'Drag a house onto another house: <b>two Houses make an Apartment</b>, two Apartments make a Tower, and so on up to Sky City.<br>You can\'t lose. Take your time.' })) return;
+    if (!F.merging && c.lots.every(l => !l.b) && first('build', { icon: '➕', tag: 'Start here', title: 'Build and upgrade', text: 'Tap an empty lot to build a house (the first is free). Tap a building to upgrade it with coins.' })) return;
+    if (F.merging && c.merges >= 1 && first('truck', { icon: '🚚', title: 'New houses keep arriving', target: $('truck') && $('truck').parentNode, text: 'The truck on the road brings a new house every few seconds (slowly at first). Keep merging to make room. If the map fills up, houses just wait on the road.' })) return;
+    const pile = c.lots.findIndex(l => l.b && l.b.pile >= 3);
+    if (F.renting && pile >= 0 && c.merges >= 1 && first('pile', { icon: '🪙', title: 'Rent', target: at(pile), text: 'Buildings earn rent into a <b>coin pile</b>. Tap a pile to collect it, along with every pile touching it. A full pile (💰) stops growing, so collect now and then.' })) return;
+    const vac = vacancies(c)[0];
+    if (vac != null && first('tolet', { icon: '🏷️', title: 'TO LET', target: at(vac), text: 'Apartments and bigger need a <b>tenant</b> before they earn rent. People who want to rent turn up at the 🚏 Bus stop on Main Street.' })) return;
+    if (F.tenants && c.applicants.length && vac != null && first('applicant', { icon: '🚏', title: 'Someone wants to rent', target: placeEls.bus, top: true, text: `Tap the <b>Bus stop</b>. Move them in now (rent starts, but they might be trouble), or check their references first (${CHECK_SECONDS}s). Ignore them and they move in by themselves.` })) return;
+    const known = c.lots.findIndex(l => l.b && l.b.tenant && l.b.tenant.known);
+    if (F.tenants && known >= 0 && first('stars', { icon: '⭐', title: 'Tenant stars', target: at(known), text: '<b>★★★</b> great: pays extra, always on time. <b>★★</b> fine. <b>★</b> trouble: pays late and breaks things. A <b>?</b> means you don\'t know yet. Tap the building to evict a bad one.' })) return;
+    const dmg = c.lots.findIndex(l => l.b && l.b.dmg);
+    if (F.tenants && dmg >= 0 && first('damage', { icon: '🔧', title: 'Something is broken', target: at(dmg), text: 'A trouble tenant damaged this building, so it earns <b>half rent</b>. Tap it to repair. Checking references at the bus stop avoids trouble tenants.' })) return;
+    if (c.merges >= 2 && first('street', { icon: '🏙️', title: 'Main Street', target: $('street'), top: true, text: 'The buttons along the bottom. <b>A gold badge means something is waiting for you.</b> Each one is explained the first time you tap it. Town Hall gives free coins.' })) return;
+    if (F.merging && c.queue > 0 && !empties(c).length && first('full', { icon: '⚠️', title: 'The map is full', text: 'New houses are waiting on the road. Nothing is lost. <b>Merge two matching buildings</b> (or buy land) to make room.' })) return;
+    const sale = c.lots.findIndex(l => !l.open);
+    if (sale >= 0 && c.coins >= landPrice(c) * 0.8 && c.merges >= 3 && first('land', { icon: '🌳', title: 'Land for sale', target: at(sale), text: `More land means more room to merge. Tap the <b>FOR SALE</b> sign.${F.deals ? ' You can haggle the price down, but push too hard and the farmer walks away.' : ''}` })) return;
+    if (F.deals && c.market.offer && first('market', { icon: '🏪', title: 'The market has a building', target: placeEls.market, top: true, text: 'Someone is selling a building. Tap <b>Market</b> to haggle for it. You need an empty lot to put it on. The offer leaves after a while.' })) return;
+    if (F.deals && c.buyer && B(c, c.buyer.lot) && first('buyer', { icon: '🤝', title: 'A buyer', target: at(c.buyer.lot), text: 'Someone wants to buy the building with the 🤝. Tap it to hear the offer. Selling pays coins and frees the lot, but you lose its rent.' })) return;
+    if (c.deal && first('haggle', { icon: '💬', title: 'Haggling', top: true, text: '<b>Push</b> moves the price your way. Every "no" uses up one of their patience dots; a big push that fails uses two. No dots left and they walk away. Take the deal when it looks good.' })) return;
+    if (seen.chain && first('chain', { icon: '⛓️', title: 'Chain reaction', text: 'A fresh merge pulls in a touching building of the same size, for free. Keep same-size buildings next to each other. Merges made quickly after one another also build a <b>streak</b> that multiplies the bonus.' })) return;
+  }
+  // the "end of round" here is each new tallest building: how you did, what helped most, what hurt most, one tip
+  function report(lv) {
+    if (GK.off) return;
+    const c = city, e = stats.earn, names = { rent: 'Rent collected', merge: 'Merge bonuses', wage: 'Wages from work', grant: 'Town Hall grants', sale: 'Selling buildings' };
+    const top = Object.keys(e).sort((a, b) => e[b] - e[a])[0];
+    const probs = [[stats.jam, `The map was full for ${fmtTime(stats.jam)} with houses waiting`, 'When the map fills up, merge your smallest pairs first, or buy land for more room.'],
+      [stats.vacant / 2, `Homes stood empty for ${fmtTime(stats.vacant)}`, 'Empty homes earn nothing. Tap the 🚏 Bus stop as soon as it shows a badge.'],
+      [stats.broken, `A damaged building earned half rent for ${fmtTime(stats.broken)}`, 'Repair damage straight away, and check references to keep trouble tenants out.'],
+      [stats.full / 2, `Full coin piles sat uncollected for ${fmtTime(stats.full)}`, 'A full pile stops earning. Tap one pile to collect it and every pile touching it.']].filter(p => p[0] >= 8).sort((a, b) => b[0] - a[0])[0];
+    const next = BUILDINGS[lv + 1];
+    const html = GK.summary({
+      did: `Your first <b>${BUILDINGS[lv].name}</b>, after ${fmtTime(stats.t)} and ${stats.merges} merge${stats.merges === 1 ? '' : 's'}.${F.renting ? ` The city now earns <b>🪙 ${fmt(incomePerMin(c))} a minute</b>.` : ''}`,
+      helped: top ? `${names[top] || top}: <b>🪙 ${fmt(e[top])}</b>` : 'Your merges.',
+      hurt: probs ? probs[1] : 'Nothing held you back.',
+      tip: probs ? probs[2] : next ? `Next: two ${BUILDINGS[lv].name}s make a ${next.name}. Keep same-size buildings side by side so merges chain.` : 'Merge two Sky Cities for a giant payout.' });
+    GK.first('report' + lv, { always: true, icon: '🏗️', tag: 'City report', title: `New: ${BUILDINGS[lv].name}!`, text: html, btn: 'Keep building' });
+    if (lv === REPORT_FROM) GK.roundDone(); // hints fade once you've shown you understand
+    Object.assign(stats, { t: 0, merges: 0, earn: {}, damage: 0, jam: 0, full: 0, vacant: 0, broken: 0 });
+  }
+
   const BUILDING_ART = [
     `<rect x="26" y="62" width="48" height="36" fill="#ffb86b"/><path d="M20 64 L50 38 L80 64 Z" fill="#e0533d"/><rect x="44" y="76" width="12" height="22" fill="#7a4b2a"/><rect x="30" y="70" width="10" height="9" fill="#cfefff"/><rect x="60" y="70" width="10" height="9" fill="#cfefff"/>`,
     `<rect x="24" y="38" width="52" height="60" rx="2" fill="#7fc6a4"/><rect x="22" y="34" width="56" height="6" fill="#4f9c79"/>${win(30, 46, 3, 4, 9, 8, 15, 12, '#e8fff4')}<rect x="44" y="86" width="12" height="12" fill="#2f6b50"/>`,
@@ -575,7 +822,8 @@ const SOUND_ON          = true;
     }
   }
   function layout() {
-    const top = $('top').offsetHeight + $('msg').offsetHeight, street = $('street').offsetHeight;
+    const top = $('top').offsetHeight + $('msg').offsetHeight + GK.goalEl.offsetHeight, street = $('street').offsetHeight;
+    $('welcome').style.top = (GK.goalEl.offsetHeight + $('top').offsetHeight + 4) + 'px';
     const w = Math.min(innerWidth, 480), h = innerHeight - top - street - 10;
     const L = Math.floor(Math.min((w - 12 - 4 * 3 - 12) / 5, (h - 12 - 7 * 3 - 2 * 16) / 6));
     document.documentElement.style.setProperty('--L', Math.max(40, L) + 'px');
@@ -607,13 +855,14 @@ const SOUND_ON          = true;
         if (dragLv != null && i !== dragFrom && i !== sel && b.lv === dragLv && F.merging) cls += ' match';
       }
       if (i === sel) cls += ' sel';
+      if (suggest && (i === suggest[0] || i === suggest[1]) && dragFrom == null) cls += ' pair';
       if (anims[i]) { if (anims[i].until > performance.now()) cls += ' ' + anims[i].cls; else delete anims[i]; }
       const key = cls + html;
       if (lotKeys[i] !== key) { lotKeys[i] = key; lotEls[i].className = cls; lotEls[i].innerHTML = html; }
     });
     $('map').classList.toggle('jam', F.merging && c.queue > 0 && !empties(c).length);
     const q = $('queue'), tr = $('truck');
-    if (tr) { tr.hidden = !F.merging; tr.style.left = `calc(${(1 - c.spawnT / SPAWN_EVERY) * 100}% - 18px)`; }
+    if (tr) { tr.hidden = !F.merging; tr.style.left = `calc(${Math.max(0, 1 - c.spawnT / spawnEvery(c)) * 100}% - 18px)`; }
     if (q) { q.hidden = !(F.merging && c.queue > 0); q.textContent = `+${c.queue} waiting`; }
   }
   const anims = {};
@@ -762,20 +1011,22 @@ const SOUND_ON          = true;
       const p = e.lot != null ? centre(e.lot) : null;
       switch (e.type) {
         case 'spawn': animLot(e.lot, 'spawn'); beep(300, .04, 'sine', .05); break;
-        case 'merge': animLot(e.lot, 'merged'); beep(440 + e.lv * 110, .14); buzz(15);
+        case 'merge': stats.merges++; animLot(e.lot, 'merged'); beep(440 + e.lv * 110, .14); buzz(15);
           if (p) confetti(6 + e.lv * 8, p.x, p.y);
           if (e.top) { banner(`🌆 Sky City payout! +${fmt(TOP_MERGE_PAYOUT)}`); confetti(200); chord(); }
           else if (e.newTallest && e.lv >= 2) { banner(`🏗️ New: ${BUILDINGS[e.lv].name}!`); confetti(100); chord(); }
           if (e.streak > 1 && p) floatAt(`Streak ×${e.streak}!`, p.x, p.y - 30, '#7cf3c0');
+          if (e.streak > 1) seen.streak = true;
+          if (e.newTallest && e.lv >= REPORT_FROM && !e.top) setTimeout(() => report(e.lv), 900);
           break;
-        case 'chain': if (e.lot != null) { const q = centre(e.lot); floatAt('CHAIN!', q.x, q.y - 40, '#ff9ff3'); } beep(880, .1); break;
-        case 'coins': if (p && e.why !== 'rent') floatAt(`+${fmt(e.n)}`, p.x, p.y - 10); if (e.why === 'grant' || e.why === 'wage') { floatAt(`+${fmt(e.n)}`, innerWidth / 2, innerHeight - 120); confetti(30, innerWidth / 2, innerHeight - 100, true); }
+        case 'chain': seen.chain = true; if (e.lot != null) { const q = centre(e.lot); floatAt('CHAIN!', q.x, q.y - 40, '#ff9ff3'); } beep(880, .1); break;
+        case 'coins': stats.earn[e.why] = (stats.earn[e.why] || 0) + e.n; if (p && e.why !== 'rent') floatAt(`+${fmt(e.n)}`, p.x, p.y - 10); if (e.why === 'grant' || e.why === 'wage') { floatAt(`+${fmt(e.n)}`, innerWidth / 2, innerHeight - 120); confetti(30, innerWidth / 2, innerHeight - 100, true); }
           if (e.why === 'sale') banner(`🤝 Sold for ${fmt(e.n)}!`); bumpCoins(); break;
         case 'collected': if (e.n > 0) { const q = e.lot != null ? centre(e.lot) : { x: innerWidth / 2, y: innerHeight / 2 }; floatAt(`+${fmt(e.n)}`, q.x, q.y - 16);
           for (let k = 0; k < Math.min(5, e.count || 5); k++) setTimeout(() => beep(900 + k * 90, .05, 'sine', .07), k * 60);
           confetti(Math.min(80, 10 + e.n / 3), q.x, q.y, true); buzz(10); if (e.all) { banner(`💰 Collected ${fmt(e.n)}!`); chord(); } } break;
         case 'move': case 'swap': beep(380, .04, 'sine', .05); break;
-        case 'damage': if (p) floatAt('💥 Damage!', p.x, p.y - 20, '#ff8a65'); beep(150, .2, 'square', .06); say('A trouble tenant broke something 🔧', 'warn'); break;
+        case 'damage': stats.damage++; if (p) floatAt('💥 Damage!', p.x, p.y - 20, '#ff8a65'); beep(150, .2, 'square', .06); say('A trouble tenant broke something 🔧', 'warn'); break;
         case 'repaired': if (p) floatAt('Fixed!', p.x, p.y - 20, '#7cf3c0'); beep(700, .1); break;
         case 'evicted': if (p) floatAt('Empty again', p.x, p.y - 20, '#ffb3b3'); beep(220, .12, 'square', .05); break;
         case 'movein': if (p) floatAt(e.auto ? 'Moved in!' : 'Welcome!', p.x, p.y - 20, '#7cf3c0'); beep(660, .1); if (e.auto) say('An applicant moved in by themselves', ''); break;
@@ -800,7 +1051,7 @@ const SOUND_ON          = true;
 
   // ---------- input ----------
   const lotAt = (x, y) => { const el = document.elementFromPoint(x, y); const l = el && el.closest && el.closest('.lot'); return l ? +l.dataset.i : -1; };
-  function act(a) { if (readOnly) return false; const ok = dispatch(city, a); playEvents(); renderAll(); return ok; }
+  function act(a) { if (readOnly) return false; idleT = 0; suggest = null; const ok = dispatch(city, a); playEvents(); renderAll(); return ok; }
   $('map').addEventListener('pointerdown', e => {
     if (readOnly) return; e.preventDefault();
     const i = lotAt(e.clientX, e.clientY); if (i < 0) return;
@@ -834,6 +1085,9 @@ const SOUND_ON          = true;
   $('street').addEventListener('click', e => {
     const el = e.target.closest('.place'); if (!el || readOnly) return; const id = el.dataset.place;
     if (city.deal) return;
+    if (id === 'work') GK.first('cb.work', { icon: '💼', title: 'Work', text: `A ${SHIFT_SECONDS}-second shift earns a wage (🪙 ${wage(city)}). It runs while you keep building. <b>Tap Work again to collect</b> when the gold badge shows.` });
+    if (id === 'school') GK.first('cb.school', { icon: '🎓', title: 'School', text: `Pay for a ${CLASS_SECONDS}-second class to level up a skill for good: more rent, cheaper repairs, more patience when haggling, or higher wages.` });
+    if (id === 'hall') GK.first('cb.hall', { icon: '🏛️', title: 'Town Hall', text: `A free grant sack arrives every ${GRANT_EVERY} seconds (it holds up to ${GRANT_MAX}). Tap to collect. It's there so you're never stuck without coins.` });
     if (id === 'hall') { if (!act({ type: 'grant' })) say(`Town Hall pays a grant every ${GRANT_EVERY}s`, ''); return; }
     if (id === 'work') { if (!act({ type: 'work' })) say(`Working… ${Math.ceil(city.job.shift)}s left`, ''); return; }
     if (id === 'market') { if (city.market.offer && !empties(city).length) { say('Make room on the map first, then buy', 'warn'); return; } if (city.market.offer) { act({ type: 'dealOpen', kind: 'market' }); openSheet('deal'); } else say('Nothing for sale yet. Check back soon', ''); return; }
@@ -872,7 +1126,7 @@ const SOUND_ON          = true;
     FLAG_KEYS.forEach(k => { if (k in next) overrides[k] = !!next[k]; }); saveFlags(); computeFlags();
     if (!F.merging) { city.queue = 0; city.chain = null; }
     if (!F.deals && city.deal) city.deal = null;
-    lotKeys.length = 0; Object.keys(placeKeys).forEach(k => delete placeKeys[k]); renderAll();
+    lotKeys.length = 0; Object.keys(placeKeys).forEach(k => delete placeKeys[k]); setGoal(); layout(); renderAll();
   }
   $('setOv').addEventListener('click', e => {
     const sw = e.target.closest('[data-flag]'); if (sw) { const k = sw.dataset.flag; const cur = k in overrides ? !!overrides[k] : !!FEATURES[k]; setFlags({ [k]: !cur }); renderSettings(); return; }
@@ -912,9 +1166,9 @@ const SOUND_ON          = true;
   let last = performance.now(), saveT = 0, uiT = 0;
   function frame(now) {
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
-    if (!readOnly && !$('setOv').classList.contains('show')) { step(city, dt); if (events.length) playEvents(); }
+    if (!readOnly && !$('setOv').classList.contains('show') && !GK.busy) { step(city, dt); if (events.length) playEvents(); watch(dt); }
     uiT += dt; if (uiT > 0.12) { uiT = 0; renderAll(); }
-    else { const tr = $('truck'); if (tr && F.merging) tr.style.left = `calc(${(1 - city.spawnT / SPAWN_EVERY) * 100}% - 18px)`; }
+    else { const tr = $('truck'); if (tr && F.merging) tr.style.left = `calc(${Math.max(0, 1 - city.spawnT / spawnEvery(city)) * 100}% - 18px)`; }
     saveT += dt; if (saveT > SAVE_EVERY) { saveT = 0; store.save(city); }
     requestAnimationFrame(frame);
   }
@@ -927,10 +1181,11 @@ const SOUND_ON          = true;
     leave(sec) { city.lastSeen = Date.now() - sec * 1000; try { localStorage.setItem(STORE, JSON.stringify(city)); } catch (e) {} readOnly = true; frozen = true; },
     give(n) { city.coins += n; renderAll(); }, centre(i) { return centre(i); }, seed(n) { seed = n >>> 0; },
     place(id) { const r = placeEls[id].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; },
-    income() { return incomePerMin(city); }, resetCity() { store.clear(); city = newCity(); lotKeys.length = 0; renderAll(); }, landPrice() { return landPrice(city); }, openSettings,
+    income() { return incomePerMin(city); }, get suggest() { return suggest; }, get stats() { return stats; }, report(lv) { report(lv); }, resetCity() { store.clear(); city = newCity(); lotKeys.length = 0; renderAll(); }, landPrice() { return landPrice(city); }, openSettings,
   };
 
   buildMap(); layout(); addEventListener('resize', () => { layout(); });
+  setGoal();
   renderAll(); checkAway();
   if (/settings/.test(location.hash + location.search)) openSettings();
   requestAnimationFrame(frame);

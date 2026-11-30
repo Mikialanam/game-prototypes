@@ -19,7 +19,8 @@ const PHONES = {
   const errs = [], failed = []; let passed = 0; const summary = {};
   const check = (name, ok, detail) => { if (ok) passed++; else failed.push(detail === undefined ? name : `${name} ${JSON.stringify(detail)}`); return ok; };
   async function open(phone, query = '') {
-    const ctx = await browser.newContext(PHONES[phone]); const page = await ctx.newPage();
+    const ctx = await browser.newContext(PHONES[phone]); await ctx.addInitScript(() => { window.__GK_OFF = true; }); // plain game: no first-time pop-ups (those are covered by smoke-guided.js)
+    const page = await ctx.newPage();
     page.on('pageerror', e => errs.push(`${phone}${query}: pageerror: ${e.message}`));
     page.on('console', m => { if (m.type() === 'error') errs.push(`${phone}${query}: console: ${m.text()}`); });
     await page.goto(URL + query); await page.waitForTimeout(250);
@@ -207,7 +208,8 @@ const PHONES = {
   // ---------- 4. every combination of switches (64), via ?flags= ----------
   summary.combos = { played: 0, stuck: [] };
   if (!process.env.QUICK) {
-    const ctx = await browser.newContext(PHONES['360x640']); const page = await ctx.newPage();
+    const ctx = await browser.newContext(PHONES['360x640']); await ctx.addInitScript(() => { window.__GK_OFF = true; }); // plain game: no first-time pop-ups (those are covered by smoke-guided.js)
+    const page = await ctx.newPage();
     page.on('pageerror', e => errs.push(`combo: pageerror: ${e.message}`)); page.on('console', m => { if (m.type() === 'error') errs.push(`combo: console: ${m.text()}`); });
     for (let n = 0; n < 64; n++) {
       const bits = n.toString(2).padStart(6, '0'), want = Object.fromEntries(KEYS.map((k, i) => [k, bits[i] === '1']));

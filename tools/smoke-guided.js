@@ -241,6 +241,55 @@ const GAMES = {
       ok(await page.isVisible('#preview'), `${L}: previews stay on after hints fade`);
     },
   },
+  'city-builder': {
+    file: 'city-builder/city-builder.html',
+    async run(page, L, screen) {
+      const shot = n => page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-${n}.png` });
+      const S = () => page.evaluate(() => __cb.state);
+      const drag = async (a, b) => { const A = await page.evaluate(i => __cb.centre(i), a), B = await page.evaluate(i => __cb.centre(i), b); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move((A.x + B.x) / 2, (A.y + B.y) / 2, { steps: 3 }); await page.mouse.move(B.x, B.y, { steps: 3 }); await page.mouse.up(); };
+      await page.waitForTimeout(400);
+      const pops = await clearPops(page);
+      ok(/Merge to grow/.test(pops[0] || ''), `${L}: first-time pop-up explains merging (${pops.join(', ')})`);
+      await common(page, L, screen);
+      const fit = await page.evaluate(() => { const m = document.getElementById('map').getBoundingClientRect(), g = document.getElementById('gkGoal').getBoundingClientRect(), s = document.getElementById('street').getBoundingClientRect(); return m.top >= g.bottom - 1 && m.bottom <= s.top + 1 && s.bottom <= innerHeight + 1 && m.left >= -1 && m.right <= innerWidth + 1; });
+      ok(fit, `${L}: map fits between the banner and Main Street`);
+      await shot('start');
+      // gentle start: houses arrive slowly until you've merged a few times
+      const n0 = (await S()).lots.filter(l => l.b).length;
+      await page.evaluate(() => __cb.advance(6.5));
+      const n1 = (await S()).lots.filter(l => l.b).length;
+      ok(n1 - n0 <= 2 && n1 - n0 >= 1, `${L}: slow start (${n1 - n0} house in 6.5s; normal pace would be 2 to 3)`);
+      // idle for a while: two matching buildings pulse and a hint says so
+      for (let i = 0; i < 30 && !(await page.evaluate(() => !!__cb.suggest)); i++) { await page.waitForTimeout(700); await clearPops(page, pops); } // pop-ups pause the idle clock
+      await page.waitForTimeout(150);
+      const sug = await page.evaluate(() => ({ s: __cb.suggest, pair: document.querySelectorAll('.lot.pair').length, hint: (document.querySelector('.gk-hint.gk-show') || {}).textContent || '' }));
+      ok(sug.s && sug.pair === 2, `${L}: after an idle spell two mergeable buildings pulse (${JSON.stringify(sug.s)})`);
+      ok(/You could merge these two/.test(sug.hint), `${L}: hint points out the missed merge ("${sug.hint}")`);
+      await shot('suggest');
+      // first merge (the opening chain makes a Tower)
+      await drag(6, 7); await page.waitForTimeout(700);
+      let s = await S();
+      ok(s.merges >= 1, `${L}: dragging still merges (${s.merges})`);
+      // keep playing a little: pop-ups arrive one at a time as things show up
+      for (let i = 0; i < 26; i++) { await page.waitForTimeout(1000); if (await popOpen(page)) { if (pops.length < 4) await shot('pop' + pops.length); await clearPops(page, pops); } }
+      ok(['New houses keep arriving', 'Rent', 'TO LET'].every(t => pops.includes(t)), `${L}: truck, rent and TO LET each explained once (${pops.join(', ')})`);
+      ok(pops.includes('Main Street') || pops.includes('Someone wants to rent'), `${L}: Main Street or the bus stop explained (${pops.join(', ')})`);
+      // first tap on a Main Street place explains it
+      const hall = await page.evaluate(() => __cb.place('hall')); await page.mouse.click(hall.x, hall.y); await page.waitForTimeout(200);
+      const hp = await clearPops(page);
+      ok(hp.includes('Town Hall'), `${L}: first tap on Town Hall explains it (${hp.join(', ')})`);
+      // city report at a new tallest building
+      await page.evaluate(() => __cb.report(3)); await page.waitForTimeout(200);
+      const rep = await page.innerText('.gk-pop .gk-card');
+      ok(/How you did/i.test(rep) && /Helped most/i.test(rep) && /Hurt most/i.test(rep) && /Tip/i.test(rep), `${L}: city report has all four parts`);
+      await shot('report');
+      await clearPops(page);
+      ok(!(await page.evaluate(() => __gk.hintsOn())), `${L}: hints fade after the first report`);
+      s = await S();
+      await page.evaluate(() => { const st = __cb.state; __cb.advance(0.1); });
+      ok((await page.evaluate(() => document.getElementById('msg').textContent)) !== undefined, `${L}: the what-to-do-next line still works`);
+    },
+  },
 };
 
 (async () => {

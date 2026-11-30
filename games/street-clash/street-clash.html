@@ -157,11 +157,11 @@ function GuideKit(o) {
   const d = document, KEY = 'gk.' + o.id;
   let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
   st.seen = st.seen || {}; st.rounds = st.rounds || {};
-  try { if (localStorage.getItem('gk.off')) st.hints = false; } catch (e) {} // automated tests of the plain game set gk.off to skip pop-ups and hints
+  const off = !!window.__GK_OFF; if (off) st.hints = false; // automated tests of the plain game set window.__GK_OFF to skip pop-ups and hints
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const el = (tag, cls, html) => { const e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   if (o.accent) d.documentElement.style.setProperty('--gk-accent', o.accent);
-  const api = { scope: 'main', store: st };
+  const api = { scope: 'main', store: st, off };
   // ---- goal banner with the "?" button ----
   const goal = el('div', 'gk-goal' + (o.fixed ? ' gk-fixed' : '')), goalTxt = el('div', 'gk-goaltxt', o.goal || ''), q = el('button', 'gk-q', '?');
   q.type = 'button'; q.id = 'gkHelp'; q.setAttribute('aria-label', 'How to play'); goal.id = 'gkGoal'; goal.append(goalTxt, q);
