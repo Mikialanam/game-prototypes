@@ -557,6 +557,41 @@ const GAMES = {
       ok(btn, `${L}: Play again is reachable`);
     },
   },
+  'math-sprint': {
+    file: 'math-sprint/math-sprint.html',
+    async run(page, L, screen) {
+      const shot = n => page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-${n}.png` });
+      const S = k => page.evaluate(k => __sprint[k], k);
+      const tap = async right => { const i = await page.evaluate(r => { const a = String(__sprint.ans), bs = [...document.querySelectorAll('.ans')]; return bs.findIndex(b => (b.textContent === a) === r); }, right); const b = await page.locator('.ans').nth(i).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(60); };
+      ok(/Goal/.test(await page.textContent('#startOv')), `${L}: start card states the goal`);
+      await page.click('#playBtn'); await page.waitForTimeout(500);
+      ok(await popOpen(page) && Math.abs(await S('time') - 60) < 0.2, `${L}: the clock waits while the first pop-up is open`);
+      const pops = await clearPops(page);
+      ok(pops.some(p => /seconds on the clock/.test(p)), `${L}: first-time pop-up (${pops.join(', ')})`);
+      await common(page, L, screen);
+      const fit = await page.evaluate(() => [...document.querySelectorAll('.ans')].every(b => { const r = b.getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.height >= 44; }));
+      ok(fit, `${L}: all four answers fit on screen`);
+      await tap(true); await page.waitForTimeout(80);
+      ok(await page.locator('.gk-float').count() >= 1 && await S('score') === 10, `${L}: a right answer shows +10`);
+      for (let i = 0; i < 4; i++) await tap(true);
+      await page.waitForTimeout(150);
+      const hint = await page.evaluate(() => (document.querySelector('.gk-hint.gk-show') || {}).textContent || '');
+      ok(await S('combo') === 5 && /×2/.test(hint), `${L}: the first multiplier is explained ("${hint}")`);
+      await shot('combo');
+      await page.waitForTimeout(2800);
+      const t0 = await S('time'); await tap(false); await page.waitForTimeout(100);
+      const hint2 = await page.evaluate(() => (document.querySelector('.gk-hint.gk-show') || {}).textContent || '');
+      ok(await S('combo') === 0 && t0 - await S('time') >= 3 && /It was/.test(hint2), `${L}: a wrong answer says what it cost and what the answer was ("${hint2}")`);
+      await page.evaluate(() => { __sprint.time = 0.2; });
+      await page.waitForSelector('#overOv.show', { timeout: 4000 });
+      const sum = await page.innerText('#oSum');
+      ok(/How you did/i.test(sum) && /Helped most/i.test(sum) && /Hurt most/i.test(sum) && /Tip/i.test(sum), `${L}: end summary has all four parts`);
+      await shot('end');
+      ok(!(await page.evaluate(() => __gk.hintsOn())), `${L}: hints fade after the first sprint`);
+      const btn = await page.evaluate(() => { const b = document.getElementById('againBtn'); b.scrollIntoView(); const r = b.getBoundingClientRect(); return r.height >= 44 && r.bottom <= innerHeight + 1; });
+      ok(btn, `${L}: Sprint again is reachable`);
+    },
+  },
 };
 
 (async () => {

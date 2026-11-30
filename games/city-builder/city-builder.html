@@ -279,7 +279,7 @@ function GuideKit(o) {
     hint.className = 'gk-hint gk-show' + (p.warn ? ' gk-warn' : ''); hint.innerHTML = `<span class="gk-hi">${p.icon || (p.warn ? '⚠️' : '💡')}</span><span>${text}</span>`;
     const top = o.hintTop ? o.hintTop() : goal.getBoundingClientRect().bottom + 6; hint.style.top = Math.round(top) + 'px';
     let pt = p.point; if (p.target) { const r = p.target.getBoundingClientRect(); pt = { x: r.left + r.width / 2, y: r.top - 2 }; hintTarget = p.target; p.target.classList.add('gk-spot'); }
-    if (pt) { arrow.style.left = pt.x + 'px'; arrow.style.top = pt.y + 'px'; arrow.textContent = p.arrow || '👇'; arrow.classList.add('gk-show'); }
+    if (pt && pt.y - 36 > hint.getBoundingClientRect().bottom) { arrow.style.left = pt.x + 'px'; arrow.style.top = pt.y + 'px'; arrow.textContent = p.arrow || '👇'; arrow.classList.add('gk-show'); } // (no arrow if it would sit on top of the hint itself)
     hintT = setTimeout(hideHint, p.ms || 5200); return true;
   };
   // tip(text, warn): the same hint as an inline block (for turn-based screens). Returns '' when hints are off.
