@@ -2,7 +2,7 @@
 
 **File:** [`street-clash.html`](street-clash.html). Open it in any phone browser. Levels last about 60 seconds and get faster and busier.
 
-Same made-up city (Port Halden). A big march on City Hall. **Pick a side** at the start. Cartoon slapstick only: bonks, tackles, people spinning with stars over their heads and getting back up saying "I'm OK!". No blood, no weapons, nothing graphic. Signs say things like "MORE!", "LESS!", "WHY?" and "BUT ALSO", so the march isn't about any real cause.
+Same made-up city (Port Halden). A big march on City Hall. **Pick a side** at the start. Cartoon slapstick only: bonks, tackles, people spinning with stars over their heads and getting back up saying "I'm OK!". No blood, no weapons, nothing graphic. Signs say things like "PEACE", "WE WALK" and "GRRR" (they hint at how each marcher behaves), so the march isn't about any real cause.
 
 ## Controls
 - **Drag** anywhere on the street. As police, the officer follows your finger (or mouse) straight away. As a protester you run toward it at running speed, because being chased is the game.
