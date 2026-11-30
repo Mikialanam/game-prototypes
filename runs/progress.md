@@ -86,6 +86,22 @@ Not live: Train Switcher's Cars theme and vehicle types (branch `claude/serene-b
 
 All 17 fixed: 1 goal banner + running value pill; 2 contracts previewed before the move; 3 numbers on move cards incl. leak cost; 4 pop-ups for the meters and the city score; 5 caption under the Opinion bar and shaded zones; 6 "84% to win / profit +14" and a ⚠ thin-margin note; 7 "Pay ~39 now · paid your bid in 1 round", chips on the result, a pop-up the first time credits drop; 8 ⭐ Best value badge and tip; 9 "Finishes after round 10: only half the pay counts" flag, tip and end tip; 10 "leaves too little to bid" flag and a tip; 11 score breakdown per firm and a "why" line with a fix; 12 "Also this round" heading; 13 +/- pop-ups on every meter; 14 warm-up rounds; 15 credits moved to the 🪙 pill, help replaced by the "?" guide; 16 tips and pop-ups say how to recover; 17 summary.
 
+### Mayor's Desk (played through by reading the code)
+1. No goal on screen beyond a small "win at 50 · now 50". Nothing says each decision uses up 4 weeks, or how many decisions are left before the election.
+2. Effects are arrows and emoji ("Opinion ▲ 🏠▲▲ 💼▲ ✊▼"): no words, no sense of size, and the choice is final on the first tap.
+3. After a decision there's only a 2-second toast ("Funded: ..."). The meters move silently and nothing says who liked or disliked it.
+4. The four group tiles are a thin bar each. Nothing says they pull approval up or down every turn, or that a group ignored for 4 decisions protests (−6). The red pulsing outline is unexplained.
+5. Funding gives only 40% of the approval now and the rest on completion. Projects in progress aren't listed anywhere, so the later bump (or its absence) looks random.
+6. A project that finishes after week 48 is wasted; the only sign is small orange text.
+7. Delay isn't explained on the card (free, the group gets impatient, comes back two cards later, once only).
+8. Approval drifts each turn with the average group mood, with no sign why.
+9. Rival rallies and protests arrive as newspaper pages with no link to what caused them or what to do about it.
+10. The budget (100 for the whole term, no refill, leftovers only count if you win) isn't explained, so new players overspend early or hoard.
+11. "Dirty tricks" and "Get credits" (a placeholder) take the whole bottom row; the real help is a wall of text.
+12. The first card is random: it can be the 40-credit stadium or the no-win council pay rise.
+13. Election night shows a score and counts, with nothing on what helped, what hurt or what to try next.
+14. The crisis card's three options use the same arrows.
+
 ## Log
 - Step 0: `main` only holds CLAUDE.md and README.md. The games are on `claude/intelligent-lamport-sbfavc`, which is what the live site serves (index, Street Clash and Train Switcher on the live link are byte-identical to that branch). Working branch fast-forwarded to it. Plan and QUESTIONS.md written. Next: step 1, read Street Clash.
 - Steps 1 to 7, Street Clash done. A shared guide kit (`tools/guide-kit.html`, stamped into each game by `node tools/apply-guide-kit.js`, so every game stays one self-contained file) provides the goal banner, "?" guide, first-time pop-ups, hints with the on/off toggle, +/- pop-ups and the summary block. Street Clash changes are listed under "Confusing points" above and in its README. Police movement: the officer now follows the pointer at `DRAG_FOLLOW` (1600 px/s, effectively instant); a tackle needs a fast swipe (`TACKLE_SPEED` 600 px/s) or the Charge; a tap or slow contact escorts. Protester keeps running speed (cops chase at 78% of it), see QUESTIONS.md Q4. Bug caught in testing: knockback could slide the player into a barrier and trap them; fixed. Tests: new `tools/smoke-guided.js street-clash` 99/99 on 360x640, 320x568 and 1280x800; `tools/smoke-city-hall.js street-clash` 68/68 (old tests now set `gk.off` so pop-ups don't block their bots). Next: step 8, Contract Hustle.
