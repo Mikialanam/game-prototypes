@@ -1,5 +1,66 @@
 # Run progress
 
+Run started 2026-11-30. Brief: **Guided start for every game.** Miki playtested the games and the main problem is that it isn't clear what to do. Apply "the standard" to every game, starting with the three City Hall games.
+
+**The standard** (every game): 1. easy start, ramps later; 2. always-visible goal banner (what you're trying to do, how you win or lose); 3. first-time pop-up per element, then a "?" one-screen guide; 4. round-one hints (what to do next, missed opportunities, what needs fixing) with a Hints on/off toggle; 5. clear feedback on every action (quick animation and a "+/-" pop-up); 6. end-of-round summary (how you did, what helped most, what hurt most, one tip); 7. phone-friendly (big tap targets, narrow screens and desktop).
+
+Rules: one self-contained HTML file per game; guidance only, no change to core mechanics; one game at a time, commit and push after every step; test on a phone-sized screen and on desktop; publish after each finished game; questions go in QUESTIONS.md with a recommended answer.
+
+Working branch: `claude/wizardly-lovelace-gvmyl1`, started from the live branch `claude/intelligent-lamport-sbfavc` (at b830d21). Publishing: see QUESTIONS.md Q1 (the live site is served from `claude/intelligent-lamport-sbfavc`, not `main`).
+
+## Plan (this run)
+
+Stage 1 is the priority and comes first, in this order. Stage 2 follows in the same run for as long as usage allows; anything not reached stays listed here as "todo" for the next session.
+
+| # | Step | Estimate | Status |
+|---|---|---|---|
+| 0 | Resume: find the games (they're on branches, not main), write this plan and QUESTIONS.md | 15 min | done |
+| **Stage 1** | | | |
+| 1 | Street Clash: read the code, list confusing points here | 20 min | todo |
+| 2 | Street Clash: instant drag + tap-to-move for units | 25 min | todo |
+| 3 | Street Clash: hit feedback (flash, knockback/shake, "+points" pop-up, sound muted by default) | 25 min | todo |
+| 4 | Street Clash, police side: colour legend, first-time pop-ups per protester type, target-priority hints, comments that hint at what each type does | 30 min | todo |
+| 5 | Street Clash, protester side: goal, legend for police units, round-one hints | 30 min | todo |
+| 6 | Street Clash: goal banner, "?" guide, Hints toggle, easy first round, end-of-round summary | 30 min | todo |
+| 7 | Street Clash: test phone + desktop, README, publish | 20 min | todo |
+| 8 | Contract Hustle: play through by reading the code, list every confusing point here | 20 min | todo |
+| 9 | Contract Hustle: goal banner, first-time pop-ups, "?" guide | 30 min | todo |
+| 10 | Contract Hustle: round-one hints (best contract, what to fix), action feedback | 30 min | todo |
+| 11 | Contract Hustle: easy first round, end summary, test, README, publish | 30 min | todo |
+| 12 | Mayor's Desk: read the code, list confusing points here | 20 min | todo |
+| 13 | Mayor's Desk: decision previews ("Likely: budget down, approval up") and one-line consequence after each decision | 30 min | todo |
+| 14 | Mayor's Desk: goal banner, first-time pop-ups, "?" guide, round-one hints | 30 min | todo |
+| 15 | Mayor's Desk: easy start, end summary, feedback pop-ups, test, README, publish | 30 min | todo |
+| **Stage 2** (every other game, light touch where already clear) | | | |
+| 16 | City Builder: read, list confusing points, apply the standard, test, publish | 2 x 30 min | todo |
+| 17 | Math Ring: same | 30 min | todo |
+| 18 | Tower Drop: same | 25 min | todo |
+| 19 | Merge a City: same | 30 min | todo |
+| 20 | Property Tycoon: same | 30 min | todo |
+| 21 | Train Switcher (young child: very short, visual hints, big arrows): same | 30 min | todo |
+| 22 | Glow Grid: same | 25 min | todo |
+| 23 | Pulse: same | 20 min | todo |
+| 24 | Math Sprint 60: same | 20 min | todo |
+| 25 | Home page line per game if needed, RUN-LOG, final handover with live links | 15 min | todo |
+
+## Later (not this run)
+- Train world (`train-world/index.html` on branch `claude/jolly-pasteur-tohvw5`): a no-text sandbox toy that isn't on the live site. Left alone, see QUESTIONS.md Q3.
+- Playtests after the guided start is live.
+
+## Games found in the repo (checked, not from the brief's list)
+Live (branch `claude/intelligent-lamport-sbfavc`, 12 games): Mayor's Desk, Contract Hustle, Street Clash, City Builder, Math Ring, Tower Drop, Train Switcher, Merge a City, Property Tycoon, Glow Grid, Pulse, Math Sprint 60.
+Not live: Train Switcher's Cars theme and vehicle types (branch `claude/serene-brahmagupta-k4uwiz`, finished, waiting for a go-ahead, QUESTIONS.md Q2); Train world (branch `claude/jolly-pasteur-tohvw5`, Q3).
+
+## Confusing points found (per game)
+(filled in as each game is read)
+
+## Log
+- Step 0: `main` only holds CLAUDE.md and README.md. The games are on `claude/intelligent-lamport-sbfavc`, which is what the live site serves (index, Street Clash and Train Switcher on the live link are byte-identical to that branch). Working branch fast-forwarded to it. Plan and QUESTIONS.md written. Next: step 1, read Street Clash.
+
+---
+
+# Previous run: Train Switcher, Kid waits (as on the live branch)
+
 Run started 2026-11-22. Brief: **Train Switcher, Kid mode waits at switches.** In Kid difficulty, a vehicle stops just before each switch and waits until the player picks a direction (tap/click on that switch, in whatever control mode). No timer, no pressure. The waiting switch is made obvious (glow / pulsing arrow). Adult and Expert, and the Slow / Normal / Fast speeds, behave as before.
 
 Working branch: session branch `claude/serene-brahmagupta-k4uwiz` (fast-forwarded to the Pages branch's latest, 96a2f37). Not pushed to the Pages branch without Miki's go-ahead.
