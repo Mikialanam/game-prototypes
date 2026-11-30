@@ -19,9 +19,10 @@ Tiny mobile game prototypes. Each one is a single self-contained HTML file: open
 | Pulse | One-tap reflex, high score | [games/pulse/pulse.html](games/pulse/pulse.html) | [README](games/pulse/README.md) |
 | Math Sprint 60 | 60-second math sprint | [games/math-sprint/math-sprint.html](games/math-sprint/math-sprint.html) | [README](games/math-sprint/README.md) |
 
+- **Guided start (2026-11-30):** every game has a goal banner, first-time pop-ups, a "?" guide with a Hints on/off toggle, first-round hints, +/- feedback and an end summary. The shared code lives in [`tools/guide-kit.html`](tools/guide-kit.html) and is stamped into each game by `node tools/apply-guide-kit.js`, so each game is still one self-contained file. Each game's README has a "Guided start" section. Open questions for Miki are in [QUESTIONS.md](QUESTIONS.md).
 - Score them with the [rating sheet](RATING-SHEET.md).
 - Morning reports are in [`reports/`](reports/). The history of every run is in [RUN-LOG.md](RUN-LOG.md).
-- Smoke tests (play the games in headless Chromium): `node tools/smoke-test.js` (first three), `node tools/smoke-test-2.js` (second batch), `node tools/smoke-city-builder.js`, `node tools/smoke-train-switcher.js`, `node tools/smoke-math-ring.js`, `node tools/smoke-city-hall.js` (the three City Hall games on four phone sizes)
+- Smoke tests (play the games in headless Chromium): `node tools/smoke-test.js` (first three), `node tools/smoke-test-2.js` (second batch), `node tools/smoke-city-builder.js`, `node tools/smoke-train-switcher.js`, `node tools/smoke-math-ring.js`, `node tools/smoke-city-hall.js` (the three City Hall games on four phone sizes), `node tools/smoke-guided.js [game ...]` (the guided start of all twelve games, on two phone sizes and desktop)
 
 The City Hall games are set in a made-up city (Port Halden) with made-up people and parties; no real politicians, parties or places.
 
