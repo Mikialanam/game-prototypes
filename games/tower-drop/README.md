@@ -2,6 +2,14 @@
 
 **File:** [`tower-drop.html`](tower-drop.html). Open it in any phone browser.
 
+## Guided start
+- **Goal banner** with a **?** button (one-screen guide, **Hints on/off**, **Sound on/off**).
+- **First-time pop-ups** that pause the swing: tap to drop (first game), perfect drops and the combo that grows the block back (first perfect), overhang being cut (first cut).
+- **Feedback on every cut:** "✂ −38 · a bit early" (or "a bit late") under the score, so you can see what the tap cost and which way you were off. Perfect combos that widen the block say "wider!".
+- **First-game cue:** for the first 4 floors (`CUE_FLOORS`) a green "TAP!" shows while the block is lined up. Gone after the first game or with Hints off.
+- **Warm-up:** the first 3 floors swing at 70% speed (`EASY_FLOORS`, `EASY_SPEED`), then the normal speed curve.
+- **End card:** how you did, what helped most, what hurt most, and a tip based on whether you tend to tap early or late.
+
 ## How to play
 - A block swings across the top of the screen. **Tap** anywhere to drop it onto the tower.
 - Any part that hangs over the edge is **cut off** and falls away, so the next block is smaller.

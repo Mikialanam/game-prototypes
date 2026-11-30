@@ -336,6 +336,41 @@ const GAMES = {
       ok(!(await popOpen(page)) && await M('phase') === 'quiz', `${L}: second run starts straight away`);
     },
   },
+  'tower-drop': {
+    file: 'tower-drop/tower-drop.html',
+    async run(page, L, screen) {
+      const shot = n => page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-${n}.png` });
+      const T = k => page.evaluate(k => __tower[k], k);
+      const dropWhen = async max => { await page.waitForFunction(m => __tower.phase !== 'play' || (!__tower.dropping && Math.abs(__tower.offset) <= m), max, { timeout: 15000, polling: 'raf' }); await page.mouse.click(screen.width / 2, screen.height * 0.6); await page.waitForTimeout(450); };
+      ok(/Goal/.test(await page.textContent('#startOv')), `${L}: start card states the goal`);
+      await page.click('#startBtn'); await page.waitForTimeout(300);
+      const o0 = await T('offset'); await page.waitForTimeout(300);
+      ok(await popOpen(page) && Math.abs(await T('offset') - o0) < 1, `${L}: the swing waits while the first pop-up is open`);
+      const pops = await clearPops(page);
+      ok(pops.includes('Tap to drop'), `${L}: first-time pop-up (${pops.join(', ')})`);
+      await common(page, L, screen);
+      ok(await T('easy'), `${L}: first floors are the slow warm-up`);
+      await dropWhen(3); await clearPops(page, pops);
+      ok(pops.includes('Perfect!'), `${L}: perfect explained the first time (${pops.join(', ')})`);
+      await dropWhen(40); await page.waitForTimeout(100);
+      const fb = await page.textContent('#feedback');
+      await shot('cut');
+      await clearPops(page, pops);
+      ok(pops.includes('Overhang gets cut') && /✂ −\d+/.test(fb), `${L}: a cut says how much was lost ("${fb}") and is explained once (${pops.join(', ')})`);
+      for (let i = 0; i < 3 && await T('phase') === 'play'; i++) { await dropWhen(12); await clearPops(page, pops); }
+      ok(!(await T('easy')), `${L}: full speed after the warm-up floors`);
+      // drop far off the tower to end the game
+      await page.waitForFunction(() => !__tower.dropping && Math.abs(__tower.offset) > __tower.width + 20, null, { timeout: 15000, polling: 'raf' });
+      await page.mouse.click(screen.width / 2, screen.height * 0.6);
+      await page.waitForSelector('#overOv.show', { timeout: 5000 });
+      const sum = await page.innerText('#oSum');
+      ok(/How you did/i.test(sum) && /Helped most/i.test(sum) && /Hurt most/i.test(sum) && /Tip/i.test(sum), `${L}: end summary has all four parts`);
+      await shot('end');
+      ok(!(await page.evaluate(() => __gk.hintsOn())), `${L}: hints fade after the first game`);
+      const again = await page.evaluate(() => { const r = document.getElementById('againBtn').getBoundingClientRect(); return r.height >= 44; });
+      ok(again, `${L}: Play again button is big enough`);
+    },
+  },
 };
 
 (async () => {
