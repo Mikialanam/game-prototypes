@@ -115,7 +115,8 @@ const GAMES = {
       ok((await page.textContent('#legend')).includes('Police'), `${L}: protester legend explains the police`);
       const y0 = await page.evaluate(() => __clash.S.player.y);
       s = await st();
-      await page.mouse.click(s.left + s.w / 2, s.top + s.h * 0.25); await page.waitForTimeout(900); await clearPops(page, pp);
+      await page.mouse.click(s.left + s.w / 2, s.top + s.h * 0.25); await page.waitForTimeout(900);
+      for (let k = 0; k < 4 && await popOpen(page); k++) { await clearPops(page, pp); await page.waitForTimeout(700); } // a pop-up pauses the run; the tap destination is kept
       const y1 = await page.evaluate(() => __clash.S.player.y);
       ok(y1 < y0 - 60, `${L}: tap-to-move runs the protester up the street (${Math.round(y0)} → ${Math.round(y1)})`);
       for (let i = 0; i < 40; i++) { if (await popOpen(page)) { await clearPops(page, pp); continue; } const c = await st(); if (!c.running) break; await page.mouse.click(c.left + c.w / 2, c.top + c.h * 0.3); await page.waitForTimeout(250); }
@@ -360,8 +361,11 @@ const GAMES = {
       for (let i = 0; i < 3 && await T('phase') === 'play'; i++) { await dropWhen(12); await clearPops(page, pops); }
       ok(!(await T('easy')), `${L}: full speed after the warm-up floors`);
       // drop far off the tower to end the game
-      await page.waitForFunction(() => !__tower.dropping && Math.abs(__tower.offset) > __tower.width + 20, null, { timeout: 15000, polling: 'raf' });
-      await page.mouse.click(screen.width / 2, screen.height * 0.6);
+      // (on a wide screen a wide block can't miss completely, so drop as far off as it goes until it can)
+      for (let k = 0; k < 14 && !(await page.isVisible('#overOv.show')); k++) {
+        await page.waitForFunction(() => __tower.phase !== 'play' || (!__tower.dropping && Math.abs(__tower.offset) > Math.min(__tower.width + 8, innerWidth / 2 - 14)), null, { timeout: 15000, polling: 'raf' });
+        await page.mouse.click(screen.width / 2, screen.height * 0.6); await page.waitForTimeout(1300); await clearPops(page, pops);
+      }
       await page.waitForSelector('#overOv.show', { timeout: 5000 });
       const sum = await page.innerText('#oSum');
       ok(/How you did/i.test(sum) && /Helped most/i.test(sum) && /Hurt most/i.test(sum) && /Tip/i.test(sum), `${L}: end summary has all four parts`);

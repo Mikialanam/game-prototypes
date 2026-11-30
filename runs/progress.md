@@ -201,6 +201,7 @@ All 14 fixed: 1 goal banner, "Week 8 of 48", "N left on the desk"; 2 and 14 word
 - Train Switcher published (a341800). Step 22, Glow Grid done. Tests: `smoke-guided.js glow-grid` 78/78 (one run lost saved data on a page reload, the same Chromium file-storage flake as before; two clean reruns), `smoke-test.js` ok. Next: step 23, Pulse.
 - Glow Grid published (9b219e8). Step 23, Pulse done. Tests: `smoke-guided.js pulse` 69/69, `smoke-test.js` ok (its fixed 915ms wait before the first tap became 1540ms, because the first rings are slower now). Next: step 24, Math Sprint 60.
 - Pulse published (8a677cf). Step 24, Math Sprint 60 done. Tests: `smoke-guided.js math-sprint` 66/66, `smoke-test.js` ok. Kit: a hint's arrow is left out when it would sit on top of the hint bubble. Next: step 25 (home page, RUN-LOG, full test run, handover).
+- Step 25 done: home page note, RUN-LOG row, root README. Final regression on the finished tree: `smoke-guided.js` all 12 games 916/916 (a first full run was 914/916; the two misses were test-side on the desktop size and were fixed in the test: Street Clash's tap-to-move check measured while a pop-up was open, and Tower Drop's "miss on purpose" couldn't miss with a very wide block), `smoke-city-hall.js` 426/426, `smoke-city-builder.js` 364/364, `smoke-math-ring.js` ok, `smoke-test.js` ok, `smoke-test-2.js` ok, `smoke-train-switcher.js` 103, `smoke-train-controls.js` 91, `smoke-train-wait.js` 47. Published to `main` and the Pages branch. Run complete.
 
 ---
 
