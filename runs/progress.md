@@ -65,6 +65,25 @@ Not live: Train Switcher's Cars theme and vehicle types (branch `claude/serene-b
 9. Level-cleared card mixed score, credits, boosts, an ad button and a buy button before "Next level". **Fixed:** summary first, boosts marked optional, Next level above the placeholders.
 10. Level 1 was as busy as any level. **Fixed:** warm-up level on both sides.
 
+### Contract Hustle (played through by reading the code)
+1. No goal on screen. The score (company value after 10 rounds) is only in the help text, and there's no running value, so you can't tell if you're doing well.
+2. A round opens on "Make a move" before you've seen any contract, so you spend credits blind.
+3. Move cards use arrows ("Connections ▲▲, Opinion ▼") instead of numbers, and the lobby card hides what a leak costs (Opinion −15, Reputation −8, Connections −10).
+4. Three meters (Public Opinion, Reputation, Connections) are never explained. Nothing says Reputation and Connections add to every bid, or that they count toward the final value.
+5. The two marks on the Opinion bar (35 and 20) have no labels.
+6. Bid buttons read "Lowball 47 · odds 85% · +8": it's not said that "+8" is profit, or that Lowball risks cracks (45% chance, Opinion −8, Reputation −6).
+7. "Your cost ~39" doesn't say you pay it now and only get the bid back when the job finishes. Winning makes credits go down, which looks like losing.
+8. Nothing helps you compare the two contracts (profit, time, public reaction).
+9. Hidden trap: a job that finishes after round 10 only counts half its pay, so late long contracts lose money. Not shown anywhere.
+10. A move can leave you unable to afford any build cost; the bid buttons then just grey out ("need 39🪙").
+11. Lost bids say "They had better friends or a better name". The city score is one number with no breakdown, so you can't tell what to improve.
+12. News about older jobs (opened, cracked, leaked lunch) appears on the result card of a different contract with no heading.
+13. Actions give a joke toast but the meters change silently.
+14. Round 1 is as hard as round 10: a Fair bid only wins about a quarter of the time at the start, so the first thing a new player tries usually fails.
+15. "Get credits" (a placeholder) is the biggest permanent button; the real help is a wall of text behind "?".
+16. Low Opinion states (one contract only, frozen out) don't say how to recover.
+17. The end card gives a total and a tiny breakdown, with no word on what helped, what hurt or what to try next.
+
 ## Log
 - Step 0: `main` only holds CLAUDE.md and README.md. The games are on `claude/intelligent-lamport-sbfavc`, which is what the live site serves (index, Street Clash and Train Switcher on the live link are byte-identical to that branch). Working branch fast-forwarded to it. Plan and QUESTIONS.md written. Next: step 1, read Street Clash.
 - Steps 1 to 7, Street Clash done. A shared guide kit (`tools/guide-kit.html`, stamped into each game by `node tools/apply-guide-kit.js`, so every game stays one self-contained file) provides the goal banner, "?" guide, first-time pop-ups, hints with the on/off toggle, +/- pop-ups and the summary block. Street Clash changes are listed under "Confusing points" above and in its README. Police movement: the officer now follows the pointer at `DRAG_FOLLOW` (1600 px/s, effectively instant); a tackle needs a fast swipe (`TACKLE_SPEED` 600 px/s) or the Charge; a tap or slow contact escorts. Protester keeps running speed (cops chase at 78% of it), see QUESTIONS.md Q4. Bug caught in testing: knockback could slide the player into a barrier and trap them; fixed. Tests: new `tools/smoke-guided.js street-clash` 99/99 on 360x640, 320x568 and 1280x800; `tools/smoke-city-hall.js street-clash` 68/68 (old tests now set `gk.off` so pop-ups don't block their bots). Next: step 8, Contract Hustle.
