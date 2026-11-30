@@ -17,8 +17,8 @@ const SCREENS = [
 let fails = 0, checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) { fails++; console.log('  FAIL ' + msg); } return cond; };
 const popOpen = page => page.isVisible('.gk-pop.gk-show');
-// dismiss every first-time pop-up that is open, returning their titles
-async function clearPops(page, seen = []) { for (let i = 0; i < 12 && await popOpen(page); i++) { seen.push((await page.textContent('.gk-pop .gk-tt')).replace(/^(New|Start here|City report)/, '')); await page.click('#gkOk'); await page.waitForTimeout(60); } return seen; }
+// dismiss every first-time pop-up that is open, returning their titles (without the small tag above each title)
+async function clearPops(page, seen = []) { for (let i = 0; i < 12 && await popOpen(page); i++) { seen.push(await page.evaluate(() => document.querySelector('.gk-pop .gk-tt').lastChild.textContent)); await page.click('#gkOk'); await page.waitForTimeout(60); } return seen; }
 
 // ---------- checks every game gets ----------
 async function common(page, L, screen) {
@@ -479,6 +479,46 @@ const GAMES = {
       ok(!(await popOpen(page)) && await page.evaluate(() => __trains.level) === 2, `${L}: level 2 starts with no pop-up`);
       await page.waitForFunction(() => __trains.snapshot().trains.some(t => t.waiting), null, { timeout: 15000 });
       ok(!(await page.evaluate(() => __trains.hintWay)), `${L}: no coloured arrow on level 2`);
+    },
+  },
+  'glow-grid': {
+    file: 'glow-grid/glow-grid.html',
+    async run(page, L, screen) {
+      const shot = n => page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-${n}.png` });
+      const G = k => page.evaluate(k => __glow[k], k);
+      await page.waitForTimeout(200);
+      const pops = await clearPops(page); await page.waitForTimeout(100);
+      ok(pops.includes('Lights out'), `${L}: first-time pop-up (${pops.join(', ')})`);
+      ok(await G('warm') === 1 && await page.locator('.cell.on').count() === 5 && await page.locator('.cell.hint').count() === 1, `${L}: starts with a one-tap warm-up with the tile ringed`);
+      await common(page, L, screen);
+      await shot('warmup');
+      await page.locator('.cell.hint').click({ force: true }); await page.waitForTimeout(150);
+      ok(await page.locator('.gk-float').count() >= 1, `${L}: a tap shows how the lit count changed`);
+      await page.waitForTimeout(500); await clearPops(page, pops); await page.waitForTimeout(100);
+      ok(await G('warm') === 2, `${L}: second warm-up needs two taps (${pops.join(', ')})`);
+      await page.locator('.cell.hint').click({ force: true }); await page.waitForTimeout(120); await page.locator('.cell.hint').click({ force: true }); await page.waitForTimeout(600);
+      await clearPops(page, pops); await page.waitForTimeout(100);
+      ok(await G('mode') === 'daily' && pops.includes("Today's puzzle"), `${L}: then today's puzzle, with par explained (${pops.join(', ')})`);
+      ok(await page.evaluate(() => !JSON.parse(localStorage.getItem('glowgrid.v1') || '{}').streak), `${L}: warm-ups don't touch the streak`);
+      const fit = await page.evaluate(() => { const g = document.getElementById('grid').getBoundingClientRect(); return g.width >= 180 && g.right <= innerWidth + 1 && [...document.querySelectorAll('main .row .btn')].every(b => b.getBoundingClientRect().height >= 44); });
+      ok(fit, `${L}: grid and buttons are a good size`);
+      // a wasted pair of taps gets a hint; the Hint button rings a tile that really helps
+      await page.locator('.cell').nth(0).click(); await page.locator('.cell').nth(0).click(); await page.waitForTimeout(150);
+      const hint = await page.evaluate(() => (document.querySelector('.gk-hint.gk-show') || {}).textContent || '');
+      ok(/twice/.test(hint), `${L}: tapping a tile twice is pointed out ("${hint}")`);
+      const need = await G('next'); await page.click('#hintBtn'); await page.waitForTimeout(150); await clearPops(page, pops);
+      ok(await page.locator('.cell.hint').count() === 1 && await page.evaluate(n => document.querySelectorAll('.cell')[n].classList.contains('hint'), need), `${L}: the Hint button rings a tile that needs a tap`);
+      await shot('hint');
+      for (let i = 0; i < 30 && await G('next') >= 0 && !(await page.isVisible('#resultOv.show')); i++) { await page.locator('.cell').nth(await G('next')).click(); await page.waitForTimeout(40); }
+      await page.waitForSelector('#resultOv.show', { timeout: 3000 });
+      const sum = await page.innerText('#resSum');
+      ok(/How you did/i.test(sum) && /Helped most/i.test(sum) && /Hurt most/i.test(sum) && /Tip/i.test(sum), `${L}: result summary has all four parts`);
+      ok(/cancelled each other out/.test(sum), `${L}: the summary names the wasted taps`);
+      ok(await page.textContent('#resStreak') === '1', `${L}: the daily solve counts for the streak`);
+      await shot('result');
+      ok(!(await page.evaluate(() => __gk.hintsOn())), `${L}: hints fade after the first solved puzzle`);
+      await page.reload(); await page.waitForTimeout(700);
+      ok(await page.isVisible('#resultOv.show') && !(await popOpen(page)), `${L}: coming back the same day shows the result, no warm-ups`);
     },
   },
 };

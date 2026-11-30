@@ -2,6 +2,14 @@
 
 **File:** [`glow-grid.html`](glow-grid.html). Open it in any phone browser. There's nothing to install.
 
+## Guided start
+- **Goal banner** with a **?** button (one-screen guide and **Hints on/off**). The game has no sound.
+- **Two warm-up puzzles the first time**, each with the tile to tap ringed: one tap, then two taps. They don't touch the streak. Then today's puzzle starts, with a pop-up explaining par, "still lit" and the Hint button. Difficulty of the daily puzzle is unchanged.
+- **💡 Hint button** (replaces the old "? How"): rings one tile that still needs a tap. Use it as often as you like; the result card notes how many you used.
+- **Feedback:** every tap pops the change in "still lit" (−3 in green, +2 in red).
+- **Hints on the first puzzle:** tapping the same tile twice ("puts everything back as it was"), being well over par ("↺ Restart, or 💡 Hint"), and sitting idle for 8 seconds (`HINT_IDLE_SECONDS`).
+- **Result card:** how you did, what helped most, what hurt most (it counts taps that cancelled each other out) and one tip.
+
 ## How to play
 - You get a 5×5 grid of tiles. Some are lit.
 - Tapping a tile flips it **and** its four neighbours (up, down, left, right).
