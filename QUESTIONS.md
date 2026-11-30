@@ -40,3 +40,13 @@ Questions that came up during a run. Each has a recommended answer, and the run 
 **What I did:** round 1 only offers small one-round jobs the public likes, and the two rival firms bid high in rounds 1 and 2, so a Fair bid usually wins (before, a Fair bid in round 1 won about a quarter of the time, so a new player's first try usually failed). From round 3 everything is as before. Scores come out roughly 20 to 30 higher than before.
 
 **Recommended:** keep it. `EASY_ROUNDS` at the top of the file switches it off.
+
+### Q8. Mayor's Desk: "Public Opinion" now reads "Public Approval". Keep?
+**What I did:** you described the previews as "budget down, approval up", so in Mayor's Desk the meter is labelled Public Approval and the credits are called your budget. Nothing else changed. Contract Hustle and Street Clash still say Public Opinion (there it's the public's view of a firm or of the police, not a mayor's approval rating).
+
+**Recommended:** keep it. It's a one-word change either way.
+
+### Q9. Mayor's Desk: every choice now needs two taps (preview, then Confirm). OK?
+**What I did:** as asked, a choice is previewed before it's confirmed, so each decision is two taps instead of one. Previews stay on after the first term, because they're how you see what a choice does.
+
+**Recommended:** keep it. If it feels slow after a few games, a "Skip previews" switch in the guide is a small addition.

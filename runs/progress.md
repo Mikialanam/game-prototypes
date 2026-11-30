@@ -27,10 +27,10 @@ Stage 1 is the priority and comes first, in this order. Stage 2 follows in the s
 | 9 | Contract Hustle: goal banner, first-time pop-ups, "?" guide | 30 min | done |
 | 10 | Contract Hustle: round-one hints (best contract, what to fix), action feedback | 30 min | done |
 | 11 | Contract Hustle: easy first round, end summary, test, README, publish | 30 min | done |
-| 12 | Mayor's Desk: read the code, list confusing points here | 20 min | todo |
-| 13 | Mayor's Desk: decision previews ("Likely: budget down, approval up") and one-line consequence after each decision | 30 min | todo |
-| 14 | Mayor's Desk: goal banner, first-time pop-ups, "?" guide, round-one hints | 30 min | todo |
-| 15 | Mayor's Desk: easy start, end summary, feedback pop-ups, test, README, publish | 30 min | todo |
+| 12 | Mayor's Desk: read the code, list confusing points here | 20 min | done |
+| 13 | Mayor's Desk: decision previews ("Likely: budget down, approval up") and one-line consequence after each decision | 30 min | done |
+| 14 | Mayor's Desk: goal banner, first-time pop-ups, "?" guide, round-one hints | 30 min | done |
+| 15 | Mayor's Desk: easy start, end summary, feedback pop-ups, test, README, publish | 30 min | done |
 | **Stage 2** (every other game, light touch where already clear) | | | |
 | 16 | City Builder: read, list confusing points, apply the standard, test, publish | 2 x 30 min | todo |
 | 17 | Math Ring: same | 30 min | todo |
@@ -102,11 +102,15 @@ All 17 fixed: 1 goal banner + running value pill; 2 contracts previewed before t
 13. Election night shows a score and counts, with nothing on what helped, what hurt or what to try next.
 14. The crisis card's three options use the same arrows.
 
+All 14 fixed: 1 goal banner, "Week 8 of 48", "N left on the desk"; 2 and 14 words instead of arrows and a preview + Confirm step for every choice; 3 consequence line and +/- pop-ups; 4 mood words, "waiting 3/4" counters, a pop-up, preview warnings; 5 "Being built" line and a pop-up; 6 preview warning and hint; 7 Delay preview; 8 the pull of the groups' mood is reported after each decision; 9 "Why:" line on headlines; 10 budget pop-up and pacing hints; 11 tricks and credits moved to header pills, help replaced by the "?" guide; 12 easy first request; 13 summary.
+
 ## Log
 - Step 0: `main` only holds CLAUDE.md and README.md. The games are on `claude/intelligent-lamport-sbfavc`, which is what the live site serves (index, Street Clash and Train Switcher on the live link are byte-identical to that branch). Working branch fast-forwarded to it. Plan and QUESTIONS.md written. Next: step 1, read Street Clash.
 - Steps 1 to 7, Street Clash done. A shared guide kit (`tools/guide-kit.html`, stamped into each game by `node tools/apply-guide-kit.js`, so every game stays one self-contained file) provides the goal banner, "?" guide, first-time pop-ups, hints with the on/off toggle, +/- pop-ups and the summary block. Street Clash changes are listed under "Confusing points" above and in its README. Police movement: the officer now follows the pointer at `DRAG_FOLLOW` (1600 px/s, effectively instant); a tackle needs a fast swipe (`TACKLE_SPEED` 600 px/s) or the Charge; a tap or slow contact escorts. Protester keeps running speed (cops chase at 78% of it), see QUESTIONS.md Q4. Bug caught in testing: knockback could slide the player into a barrier and trap them; fixed. Tests: new `tools/smoke-guided.js street-clash` 99/99 on 360x640, 320x568 and 1280x800; `tools/smoke-city-hall.js street-clash` 68/68 (old tests now set `gk.off` so pop-ups don't block their bots). Next: step 8, Contract Hustle.
 - Street Clash published: `main` and the Pages branch both fast-forwarded to 89b99fb.
 - Steps 8 to 11, Contract Hustle done (see the list above and its README). "Round one" for hints is the first full game here (10 short rounds), since a single round is one click; noted in QUESTIONS.md Q6. The kit gained inline tips (`GK.tip`) for turn-based screens and keeps +/- pop-ups on screen. Tests: `smoke-guided.js contract-hustle` 84/84 on three screens, `smoke-city-hall.js contract-hustle` 272/272. Next: step 12, Mayor's Desk.
+- Contract Hustle published (main and Pages branch at d60fb8f).
+- Steps 12 to 15, Mayor's Desk done (see the list above and its README). Every choice now goes Preview then Confirm. On screen "Public Opinion" reads "Public Approval" and credits are "the budget", to match how Miki described it; numbers and rules unchanged (QUESTIONS.md Q8). Small phones: crisis options moved inside the scrolling card so nothing runs off a 320x568 screen. Tests: `smoke-guided.js mayors-desk` 99/99 on three screens, `smoke-city-hall.js mayors-desk` 92/92 (its bot now confirms each choice). Stage 1 complete. Next: Stage 2, step 16, City Builder.
 
 ---
 

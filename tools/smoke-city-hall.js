@@ -70,6 +70,7 @@ const ok = (cond, msg) => { checks++; if (!cond) { fails++; console.log('  FAIL 
     for (let i = 0; i < 40; i++) {
       if (await page.isVisible('#endOv.show')) break;
       if (await page.isVisible('#newsOv.show')) { sawNews = true; if (phone.width === 320) await layout(page, L + ' news', '#newsOk'); await page.click('#newsOk'); continue; }
+      if (await page.isVisible('#bConfirm')) { await page.click('#bConfirm'); continue; } // every choice is previewed first, then confirmed
       if (await page.isVisible('.opt')) { sawCrisis = true; await layout(page, L + ' crisis'); if (phone.width === 360) await page.screenshot({ path: SHOT + `md-crisis-${phone.name}.png` }); await page.locator('.opt:not([disabled])').first().click(); continue; }
       if (!delayed && await page.isEnabled('#bDelay')) { delayed = true; await page.click('#bDelay'); continue; }
       (await page.isEnabled('#bFund')) && i % 3 !== 2 ? await page.click('#bFund') : await page.click('#bReject');

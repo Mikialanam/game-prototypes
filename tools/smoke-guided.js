@@ -178,6 +178,69 @@ const GAMES = {
       ok(!(await page.locator('#main .gk-tip').count()) && !(await popOpen(page)), `${L}: hints fade after the first game`);
     },
   },
+  'mayors-desk': {
+    file: 'mayors-desk/mayors-desk.html',
+    async run(page, L, screen) {
+      const shot = n => page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-${n}.png` });
+      const fits = () => page.evaluate(() => [...document.body.children].every(e => e.classList.contains('overlay') || e.id === 'toast' || /^gk-/.test(e.className) || getComputedStyle(e).position === 'fixed' || e.getBoundingClientRect().bottom <= innerHeight + 1 || e.tagName === 'SCRIPT' || e.tagName === 'STYLE'));
+      ok(/Goal/.test(await page.textContent('#startOv')), `${L}: start card states the goal`);
+      await page.click('#pA'); await page.waitForTimeout(200);
+      const pops = await clearPops(page);
+      ok(/You're the mayor/.test(pops[0] || '') && pops.length >= 2, `${L}: first-time pop-ups at the start (${pops.join(', ')})`);
+      await common(page, L, screen);
+      const first = await page.evaluate(() => { const c = __mayor.S.queue[0]; return { cost: c.cost, bad: Object.values(c.fund).some(v => v < 0) }; });
+      ok(first.cost > 0 && first.cost <= 15 && !first.bad, `${L}: the first request is an easy one (cost ${first.cost})`);
+      ok(/Fund/.test(await page.textContent('#card .gk-tip')), `${L}: first hint says what to do`);
+      const cardH = await page.evaluate(() => document.getElementById('card').getBoundingClientRect().height);
+      ok(cardH >= 150, `${L}: request card has room (${Math.round(cardH)}px)`);
+      await shot('desk');
+      // decision preview: nothing changes until Confirm
+      const c0 = await page.evaluate(() => __mayor.S.credits);
+      await page.click('#bFund'); await page.waitForTimeout(100); await clearPops(page, pops);
+      const pv = await page.textContent('#preview');
+      ok(/likely/i.test(pv) && /Budget −\d+/.test(pv) && /Approval up/.test(pv) && /happier/.test(pv), `${L}: Fund preview says what it will likely affect ("${pv.slice(0, 90)}")`);
+      ok(await page.evaluate(() => __mayor.S.credits) === c0 && await page.evaluate(() => __mayor.S.queue.length) === 11, `${L}: a preview changes nothing`);
+      ok(await fits(), `${L}: preview fits on screen`);
+      await shot('preview');
+      await page.click('#bBack'); await page.click('#bReject'); await page.waitForTimeout(60);
+      ok(/reject/i.test(await page.textContent('#preview')) && /no change/.test(await page.textContent('#preview')), `${L}: Reject has its own preview`);
+      await page.click('#bBack'); await page.click('#bDelay'); await page.waitForTimeout(60);
+      ok(/comes back/.test(await page.textContent('#preview')), `${L}: Delay preview explains what delaying does`);
+      await page.click('#bBack'); await page.click('#bFund'); await page.click('#bConfirm'); await page.waitForTimeout(400);
+      ok(await page.evaluate(() => __mayor.S.credits) === c0 - first.cost, `${L}: Confirm commits the choice`);
+      const last = await page.innerText('#last');
+      ok(/(happy about|Nobody cheers)/.test(last), `${L}: one-line consequence after the decision ("${last.split('\n')[0]}")`);
+      ok(await page.locator('.gk-float').count() >= 2, `${L}: +/- pop-ups on what changed`);
+      await page.waitForTimeout(300); await clearPops(page, pops);
+      ok(/(okay|happy)/.test(await page.textContent('#groups')), `${L}: group tiles say their mood in words`);
+      await shot('after');
+      // play the term out; every choice goes through preview + confirm
+      let sawCrisis = false, sawWhy = false, fitAll = true;
+      for (let i = 0; i < 60; i++) {
+        await clearPops(page, pops);
+        if (await page.isVisible('#endOv.show')) break;
+        if (await page.isVisible('#newsOv.show')) { sawWhy = sawWhy || /Why:/.test(await page.textContent('#nHit')); await page.click('#newsOk'); await page.waitForTimeout(60); continue; }
+        fitAll = fitAll && await fits();
+        if (await page.isVisible('#card .opt')) { sawCrisis = true; await shot('crisis'); await page.locator('#card .opt:not([disabled])').first().click(); }
+        else { const g = await page.evaluate(() => { const S = __mayor.S, c = S.queue[0]; return c.cost <= S.credits && (c.fund.op || 0) > 0 && S.week + c.weeks <= 48; }); await page.click(g ? '#bFund' : '#bReject'); }
+        await page.waitForTimeout(60); await clearPops(page, pops);
+        fitAll = fitAll && await fits();
+        await page.click('#bConfirm'); await page.waitForTimeout(120);
+      }
+      await page.waitForSelector('#endOv.show', { timeout: 3000 });
+      ok(sawCrisis, `${L}: crisis options are previewed too`);
+      ok(fitAll, `${L}: nothing runs off the bottom of the screen during the term`);
+      ok(sawWhy, `${L}: headlines say why they happened`);
+      ok(['Your budget', 'Projects take time', 'The four groups'].every(t => pops.includes(t)), `${L}: budget, projects and groups each explained once (${pops.join(', ')})`);
+      const sum = await page.innerText('#endSum');
+      ok(/How you did/i.test(sum) && /Helped most/i.test(sum) && /Hurt most/i.test(sum) && /Tip/i.test(sum), `${L}: election summary has all four parts`);
+      await shot('end');
+      await page.click('#againBtn'); await page.click('#pB'); await page.waitForTimeout(150);
+      ok(!(await page.locator('#card .gk-tip').count()) && !(await popOpen(page)), `${L}: hints fade after the first term`);
+      await page.click('#bFund');
+      ok(await page.isVisible('#preview'), `${L}: previews stay on after hints fade`);
+    },
+  },
 };
 
 (async () => {

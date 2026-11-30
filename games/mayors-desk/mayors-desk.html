@@ -13,8 +13,9 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
   body { display: flex; flex-direction: column; height: 100dvh; max-width: 480px; margin: 0 auto; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
   header { display: flex; align-items: center; gap: 8px; }
-  header h1 { font-size: 17px; margin: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pill { background: var(--panel); border-radius: 999px; padding: 6px 10px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .pill { background: var(--panel); border-radius: 999px; padding: 6px 10px; font-size: 14px; font-weight: 700; white-space: nowrap; min-height: 44px; display: flex; align-items: center; }
+  #weekPill { flex: 1; overflow: hidden; }
+  #creditsBtn, #tricksBtn { box-shadow: inset 0 0 0 2px #fff2; }
   #meter { background: var(--panel); border-radius: 14px; padding: 8px 10px; }
   #meter .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
   #meter .row b { color: var(--text); font-size: 15px; }
@@ -25,6 +26,9 @@
   .grp { background: var(--panel); border-radius: 12px; padding: 6px 4px 7px; text-align: center; font-size: 11px; color: var(--muted); position: relative; }
   .grp .ic { font-size: 20px; line-height: 1.1; }
   .grp .bar { height: 6px; margin-top: 4px; }
+  .grp small { display: block; font-size: 10px; margin-top: 3px; line-height: 1.1; white-space: nowrap; } .grp small.wait { color: var(--warn); font-weight: 700; } .grp small.hot { color: var(--bad); font-weight: 800; }
+  #last { font-size: 13px; line-height: 1.35; background: var(--panel); border-radius: 12px; padding: 7px 10px; border-left: 4px solid var(--accent); }
+  #last:empty { display: none; } #last.good { border-left-color: var(--good); } #last.bad { border-left-color: var(--bad); } #last div + div { margin-top: 3px; color: var(--muted); }
   .grp.warn { outline: 2px solid var(--bad); animation: pulse 1s infinite; }
   @keyframes pulse { 50% { outline-color: transparent; } }
   #card { flex: 1; min-height: 0; background: var(--panel2); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; overflow-y: auto; }
@@ -36,7 +40,19 @@
   .facts { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; }
   .facts span { background: #0004; border-radius: 8px; padding: 4px 8px; }
   .facts .late { color: var(--warn); }
-  .eff { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+  .eff { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .eff b { color: var(--text); }
+  .proj { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+  #card .gk-tip { margin-bottom: 10px; }
+  .preview { background: var(--panel); border-radius: 14px; padding: 9px 11px; font-size: 13.5px; line-height: 1.4; border: 2px solid var(--accent); max-height: 34vh; overflow-y: auto; }
+  body.previewing #last { display: none; }
+  .preview .h { display: block; font-size: 14px; font-weight: 800; margin-bottom: 5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { background: #0006; border-radius: 999px; padding: 3px 9px; font-size: 13px; font-weight: 700; } .chip.up { color: var(--good); } .chip.dn { color: var(--bad); }
+  .pnote { font-size: 12.5px; color: var(--muted); margin-top: 5px; } .pnote.warn { color: var(--warn); font-weight: 700; }
+  #actions.confirm { grid-template-columns: 1fr; gap: 6px; }
+  .crow { display: grid; grid-template-columns: 1fr 1.7fr; gap: 8px; }
+  .back { background: #5d6d8a; }
   .up { color: var(--good); font-weight: 700; } .dn { color: var(--bad); font-weight: 700; }
   #card.crisis { background: #3a1f2b; border: 2px solid var(--bad); }
   .tag { display: inline-block; background: var(--bad); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 1px; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; align-self: flex-start; }
@@ -48,10 +64,8 @@
   .act:active { transform: translateY(2px); }
   .act:disabled { opacity: .35; }
   .fund { background: var(--good); color: #062a16; } .delay { background: #5d6d8a; } .reject { background: var(--bad); color: #2b0606; }
-  .opt { background: var(--panel); text-align: left; padding: 10px 12px; min-height: 52px; font-size: 15px; }
-  .opt small { color: var(--muted); }
-  #tools { display: grid; grid-template-columns: 1fr 1fr 52px; gap: 8px; }
-  .tool { min-height: 48px; border-radius: 12px; background: var(--panel); font-size: 15px; font-weight: 700; }
+  .opt { background: var(--panel); text-align: left; padding: 8px 12px; min-height: 52px; font-size: 15px; }
+  .opt small { color: var(--muted); line-height: 1.3; }
   .overlay { position: fixed; inset: 0; background: rgba(5,9,16,.88); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .overlay.show { display: flex; }
   .sheet { background: var(--panel); border-radius: 20px; padding: 20px 16px; width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; text-align: center; }
@@ -75,32 +89,32 @@
   #toast { position: fixed; left: 50%; bottom: 140px; transform: translateX(-50%); background: #000c; padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 5; max-width: 90%; text-align: center; }
   #toast.on { opacity: 1; }
   .fine { font-size: 12px !important; }
-  @media (max-width: 340px) { header h1 { font-size: 15px; } .pill { padding: 5px 8px; font-size: 13px; } .tool { font-size: 14px; } }
+  @media (max-width: 340px) { .pill { padding: 5px 8px; font-size: 13px; } .grp { font-size: 10px; } }
+  @media (max-height: 620px) { .grp { padding: 4px 2px 5px; } .grp .ic { font-size: 15px; } #last div + div { display: none; } #card { padding: 10px 12px; } #card .big { font-size: 30px; } }
+  .copts { display: grid; gap: 6px; margin-top: 10px; } .copts .opt { background: #0005; } .copts .opt.sel { outline: 2px solid var(--accent); }
 </style>
 </head>
 <body>
 <header>
-  <h1 id="title">🏛️ Mayor's Desk</h1>
-  <div class="pill" id="weekPill">Wk 0/48</div>
-  <div class="pill" id="credPill">🪙 100</div>
+  <div class="pill" id="weekPill">Week 0 of 48</div>
+  <button class="pill" id="creditsBtn" aria-label="Budget. Tap for more"><span id="credPill">🪙 100</span>&nbsp;＋</button>
+  <button class="pill" id="tricksBtn">🎭 Tricks</button>
 </header>
 <div id="meter">
-  <div class="row"><span>Public Opinion</span><span>win at <b id="winAt">50</b> · now <b id="opNum">50</b></span></div>
+  <div class="row"><span>Public Approval</span><span>need <b id="winAt">50</b>+ to win · now <b id="opNum">50</b></span></div>
   <div class="bar"><i id="opBar"></i><div class="line" id="opLine"></div></div>
 </div>
 <div id="groups"></div>
+<div id="last"></div>
 <div id="card"></div>
 <div id="actions"></div>
-<div id="tools">
-  <button class="tool" id="tricksBtn">🎭 Dirty tricks</button>
-  <button class="tool" id="creditsBtn">🪙 Get credits</button>
-  <button class="tool" id="helpBtn" aria-label="Help">?</button>
-</div>
 
 <div class="overlay show" id="startOv"><div class="sheet">
   <div style="font-size:48px">🏛️</div>
   <h2>Mayor's Desk</h2>
-  <p>You're the new mayor of <b>Port Halden</b>. Ten requests, one budget, one election. Every yes upsets someone.</p>
+  <p>You're the new mayor of <b>Port Halden</b>. Ten requests, one budget, one election.</p>
+  <p style="color:var(--text)"><b>Goal:</b> win the election in week 48 by keeping Public Approval at 50 or more.</p>
+  <p>Fund, delay or reject each request. You'll see what a choice is likely to do before you confirm it.</p>
   <div class="crisisBox"><b>📰 Today's crisis:</b> <span id="todayCrisis"></span><br><span class="fine" style="color:var(--muted)">A new one every day.</span></div>
   <p>Pick your party (both are equally ridiculous):</p>
   <button class="party" id="pA" style="background:#2ec4b6"><b>⚓ Harbour Alliance</b><span>"Bold ideas, slightly over budget."</span></button>
@@ -115,14 +129,14 @@
 
 <div class="overlay" id="tricksOv"><div class="sheet">
   <h2>🎭 Dirty tricks</h2>
-  <p>Fast, cheap and effective. Each can be <b>exposed</b> later, and that hits Public Opinion hard. Once each per term.</p>
+  <p>Fast, cheap and effective. Each can be <b>exposed</b> later, and that hits Public Approval hard. Once each per term. You never need them to win.</p>
   <div id="trickList"></div>
   <button class="btn alt" id="tricksClose">Keep it clean</button>
 </div></div>
 
 <div class="overlay" id="credOv"><div class="sheet">
   <h2>🪙 Credits</h2>
-  <p>Credits pay for requests and tricks. Leftover credits add to your score.</p>
+  <p>Credits are your budget for the whole term: they pay for requests and tricks and don't refill. Leftover credits add to your score if you win.</p>
   <button class="btn" id="adBtn">▶ Watch an ad: +<span id="adAmt"></span> credits</button>
   <p class="fine">Placeholder: no real ad. Once per term.</p>
   <button class="btn alt" id="buyBtn">🛒 Buy credits</button>
@@ -132,17 +146,6 @@
 
 <div class="overlay" id="adOv"><div class="sheet"><h2>📺 Ad placeholder</h2><p>A short rewarded ad would play here.</p><p id="adCount" style="font-size:40px;color:var(--text)">3</p></div></div>
 
-<div class="overlay" id="helpOv"><div class="sheet" style="text-align:left">
-  <h2 style="text-align:center">How it works</h2>
-  <p>• Each request costs credits and takes weeks. <b>Fund</b> it for a small bump now and the rest when it's finished. Finish after week 48 and voters never see it.</p>
-  <p>• <b>Delay</b> is free but the group asking gets impatient. You can only delay a request once.</p>
-  <p>• <b>Reject</b> is free but upsets the group asking.</p>
-  <p>• Ignore a group for too long and they protest or the paper turns on you. Happy groups pull opinion up; angry ones drag it down.</p>
-  <p>• Your rival holds rallies that cost you support.</p>
-  <p>• Week 48: election. Win if Public Opinion is at least the line. Score = vote share, plus credits left if you win.</p>
-  <button class="btn" id="helpClose">Got it</button>
-</div></div>
-
 <div class="overlay" id="endOv"><div class="sheet">
   <div style="font-size:52px" id="endIcon">🗳️</div>
   <h2 id="endTitle">Election night</h2>
@@ -151,12 +154,165 @@
   <p id="endBreak"></p>
   <div class="newbest" id="endBest"></div>
   <p class="fine" id="endStats"></p>
+  <div id="endSum"></div>
   <button class="btn" id="againBtn">Run again</button>
   <button class="btn alt" id="homeBtn">All games</button>
 </div></div>
 
 <div id="toast"></div>
 
+<!-- GUIDE-KIT:START (the same block is embedded in every game. Edit tools/guide-kit.html, then run: node tools/apply-guide-kit.js) -->
+<style id="gkStyle">
+  .gk-goal { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 10px; min-height: 48px; background: #0b1020; color: #fff; border-bottom: 2px solid var(--gk-accent, #ffd23f);
+    font: 600 13px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; position: relative; z-index: 5; flex: none; }
+  .gk-goal.gk-fixed { position: fixed; left: 0; right: 0; top: 0; z-index: 30; }
+  .gk-goaltxt { flex: 1; min-width: 0; } .gk-goaltxt b { color: var(--gk-accent, #ffd23f); }
+  .gk-q { flex: none; width: 44px; height: 44px; min-height: 44px; border-radius: 50%; border: 0; margin: 0; padding: 0; background: var(--gk-accent, #ffd23f); color: #1a1400; font: 900 21px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+  .gk-q:active { transform: scale(.92); }
+  .gk-pop, .gk-guide { position: fixed; inset: 0; display: none; justify-content: center; padding: 12px; background: rgba(5, 8, 18, .6); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: manipulation; }
+  .gk-pop { z-index: 90; align-items: flex-end; } .gk-pop.gk-top { align-items: flex-start; padding-top: 64px; } .gk-guide { z-index: 95; align-items: center; background: rgba(5, 8, 18, .86); }
+  .gk-pop.gk-show, .gk-guide.gk-show { display: flex; }
+  .gk-card { width: 100%; max-width: 400px; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px 14px 12px; box-shadow: 0 10px 40px #000a; border: 3px solid var(--gk-accent, #ffd23f); text-align: left; animation: gkIn .22s ease-out; margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .gk-card .gk-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .gk-card .gk-ic { font-size: 34px; line-height: 1; flex: none; }
+  .gk-card .gk-tt { font-size: 18px; font-weight: 900; line-height: 1.15; } .gk-card .gk-new { display: block; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #8a6d00; }
+  .gk-card .gk-tx { font-size: 15px; line-height: 1.4; color: #33334a; } .gk-card .gk-tx b { color: #1b1b2a; }
+  .gk-btn { display: block; width: 100%; min-height: 50px; margin: 10px 0 0; border: 0; border-radius: 13px; background: #1b1b2a; color: #fff; font: 800 17px system-ui, sans-serif; cursor: pointer; padding: 6px 10px; box-shadow: none; }
+  .gk-btn.gk-alt { background: #e9e4d2; color: #1b1b2a; min-height: 46px; font-size: 15px; } .gk-btn:active { transform: scale(.98); }
+  .gk-sheet { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px; text-align: left; animation: gkIn .2s ease-out; }
+  .gk-sheet h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; } .gk-sheet h4 { margin: 10px 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #7a7460; }
+  .gk-sheet p { margin: 4px 0; font-size: 14px; line-height: 1.4; color: #33334a; } .gk-sheet b { color: #1b1b2a; }
+  .gk-leg { display: flex; align-items: flex-start; gap: 9px; padding: 4px 0; font-size: 14px; line-height: 1.3; color: #33334a; } .gk-leg > i, .gk-leg > span:first-child { flex: none; width: 28px; text-align: center; font-style: normal; font-size: 19px; line-height: 1.1; }
+  .gk-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; border: 2px solid #0003; }
+  .gk-togs { display: flex; gap: 8px; margin-top: 8px; } .gk-togs .gk-btn { margin-top: 0; }
+  .gk-hint { position: fixed; left: 8px; right: 8px; margin: 0 auto; max-width: 440px; z-index: 40; display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100;
+    font: 700 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 0 6px 18px #0007; pointer-events: none; text-align: left; }
+  .gk-hint.gk-show { display: flex; animation: gkIn .25s ease-out; } .gk-hint.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-hint .gk-hi { font-size: 20px; flex: none; }
+  .gk-arrow { position: fixed; z-index: 41; font-size: 34px; line-height: 1; pointer-events: none; transform: translate(-50%, -100%); animation: gkBob .7s ease-in-out infinite; text-shadow: 0 2px 6px #000a; display: none; }
+  .gk-arrow.gk-show { display: block; }
+  .gk-spot { outline: 3px solid var(--gk-accent, #ffd23f) !important; outline-offset: 3px; animation: gkPulse .8s ease-in-out infinite; }
+  .gk-float { position: fixed; z-index: 99; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 900 17px system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 2px 3px #000, 0 0 8px #000a; animation: gkFloat 1.1s ease-out forwards; }
+  .gk-float.gk-good { color: #5dea9d; } .gk-float.gk-bad { color: #ff7d73; }
+  .gk-bump { animation: gkBump .35s ease-out; } .gk-flashgood { animation: gkFlashG .5s ease-out; } .gk-flashbad { animation: gkFlashB .5s ease-out; }
+  .gk-tip { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100; font: 700 13.5px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; }
+  .gk-tip.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-tip > span:first-child { flex: none; font-size: 17px; line-height: 1.1; } .gk-tip b { color: inherit; }
+  .gk-sum { text-align: left; margin: 10px 0 4px; border-radius: 14px; overflow: hidden; font: 600 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1b2a; }
+  .gk-sum > div { padding: 8px 11px; background: #fffdf5; } .gk-sum > div + div { border-top: 1px solid #0001; } .gk-sum small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; opacity: .65; }
+  .gk-sum .gk-s-good { background: #e3f8ea; } .gk-sum .gk-s-bad { background: #fde7e3; } .gk-sum .gk-s-tip { background: #fff3bf; }
+  @keyframes gkIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes gkBob { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
+  @keyframes gkPulse { 0%, 100% { outline-color: var(--gk-accent, #ffd23f); } 50% { outline-color: transparent; } }
+  @keyframes gkFloat { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 70% { opacity: 1; } 100% { opacity: 0; margin-top: -42px; } }
+  @keyframes gkBump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  @keyframes gkFlashG { 0% { box-shadow: 0 0 0 0 #4fd18b; background-color: #4fd18b55; } 100% { box-shadow: 0 0 0 12px #4fd18b00; } }
+  @keyframes gkFlashB { 0% { box-shadow: 0 0 0 0 #ff6b6b; background-color: #ff6b6b55; } 100% { box-shadow: 0 0 0 12px #ff6b6b00; } }
+  @media (prefers-reduced-motion: reduce) { .gk-arrow, .gk-spot, .gk-bump, .gk-card, .gk-sheet { animation: none; } }
+</style>
+<script id="gkScript">
+// Guide kit: goal banner, first-time pop-ups, "?" guide, round-one hints, +/- pop-ups, end-of-round summary.
+// GuideKit({ id, accent, goal, guide, host, fixed, hintTop, toggles, onPause }) returns the API used by the game.
+function GuideKit(o) {
+  const d = document, KEY = 'gk.' + o.id;
+  let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+  st.seen = st.seen || {}; st.rounds = st.rounds || {};
+  try { if (localStorage.getItem('gk.off')) st.hints = false; } catch (e) {} // automated tests of the plain game set gk.off to skip pop-ups and hints
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const el = (tag, cls, html) => { const e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  if (o.accent) d.documentElement.style.setProperty('--gk-accent', o.accent);
+  const api = { scope: 'main', store: st };
+  // ---- goal banner with the "?" button ----
+  const goal = el('div', 'gk-goal' + (o.fixed ? ' gk-fixed' : '')), goalTxt = el('div', 'gk-goaltxt', o.goal || ''), q = el('button', 'gk-q', '?');
+  q.type = 'button'; q.id = 'gkHelp'; q.setAttribute('aria-label', 'How to play'); goal.id = 'gkGoal'; goal.append(goalTxt, q);
+  if (o.before) o.before.parentNode.insertBefore(goal, o.before); else (o.host || d.body).prepend(goal);
+  api.goal = html => { if (goalTxt.innerHTML !== html) goalTxt.innerHTML = html; };
+  api.goalEl = goal;
+  // ---- pause bookkeeping (real-time games skip their update while api.busy) ----
+  let open = 0;
+  const setOpen = n => { const was = open > 0; open = Math.max(0, open + n); if (o.onPause && was !== open > 0) o.onPause(open > 0); };
+  Object.defineProperty(api, 'busy', { get: () => open > 0 });
+  // ---- hints on/off ("auto" = on until the first round of this scope has been finished) ----
+  api.hintsOn = scope => st.hints === true || (st.hints !== false && !(st.rounds[scope || api.scope] > 0));
+  api.setHints = on => { st.hints = !!on; save(); if (!on) hideHint(); drawTogs(); };
+  api.roundDone = scope => { scope = scope || api.scope; st.rounds[scope] = (st.rounds[scope] || 0) + 1; save(); hideHint(); };
+  api.rounds = scope => st.rounds[scope || api.scope] || 0;
+  // ---- first-time pop-ups (queued, one at a time) ----
+  const pop = el('div', 'gk-pop'), queue = []; let cur = null; d.body.append(pop);
+  function nextPop() {
+    if (cur && cur.target) cur.target.classList.remove('gk-spot');
+    cur = queue.shift();
+    if (!cur) { pop.classList.remove('gk-show'); setOpen(-1); return; }
+    pop.classList.toggle('gk-top', !!cur.top);
+    pop.innerHTML = `<div class="gk-card" role="dialog" aria-live="polite"><div class="gk-hd"><div class="gk-ic">${cur.icon || '💡'}</div><div class="gk-tt"><span class="gk-new">${cur.tag || 'New'}</span>${cur.title}</div></div><div class="gk-tx">${cur.text}</div><button type="button" class="gk-btn" id="gkOk">${cur.btn || 'Got it'}</button></div>`;
+    if (cur.target) cur.target.classList.add('gk-spot');
+    const c = cur; pop.querySelector('#gkOk').onclick = () => { nextPop(); if (c.then) c.then(); };
+  }
+  // first(key, {icon, title, text, target, top, tag, btn, then, always}) -> true if it was shown (or queued)
+  api.first = (key, p) => {
+    if (st.seen[key] && !p.always) return false;
+    if (st.hints === false && !p.always) return false;
+    st.seen[key] = 1; save(); queue.push(p); hideHint();
+    if (!cur) { setOpen(1); pop.classList.add('gk-show'); nextPop(); }
+    return true;
+  };
+  api.seen = key => !!st.seen[key];
+  api.mark = key => { st.seen[key] = 1; save(); };
+  // ---- hint bubble, optionally with a bouncing arrow on a target element or point ----
+  const hint = el('div', 'gk-hint'), arrow = el('div', 'gk-arrow', '👇'), shown = {}; let hintT = 0, hintAt = 0, hintTarget = null, hintKey = '';
+  d.body.append(hint, arrow);
+  function hideHint() { hint.classList.remove('gk-show'); arrow.classList.remove('gk-show'); if (hintTarget) hintTarget.classList.remove('gk-spot'); hintTarget = null; hintKey = ''; clearTimeout(hintT); }
+  api.hideHint = key => { if (!key || key === hintKey) hideHint(); };
+  // hint(text, {key, max, every, ms, target, point, warn, icon, urgent}) -> true if shown
+  api.hint = (text, p) => {
+    p = p || {}; if (!api.hintsOn(p.scope) || open > 0) return false;
+    const now = Date.now(), k = p.key || text, s = shown[k] || (shown[k] = { n: 0, t: 0 });
+    if (s.n >= (p.max || 1) || now - s.t < (p.every || 12) * 1000) return false;
+    if (hint.classList.contains('gk-show') && now - hintAt < 2600 && !p.urgent) return false;
+    hideHint(); s.n++; s.t = now; hintAt = now; hintKey = k;
+    hint.className = 'gk-hint gk-show' + (p.warn ? ' gk-warn' : ''); hint.innerHTML = `<span class="gk-hi">${p.icon || (p.warn ? '⚠️' : '💡')}</span><span>${text}</span>`;
+    const top = o.hintTop ? o.hintTop() : goal.getBoundingClientRect().bottom + 6; hint.style.top = Math.round(top) + 'px';
+    let pt = p.point; if (p.target) { const r = p.target.getBoundingClientRect(); pt = { x: r.left + r.width / 2, y: r.top - 2 }; hintTarget = p.target; p.target.classList.add('gk-spot'); }
+    if (pt) { arrow.style.left = pt.x + 'px'; arrow.style.top = pt.y + 'px'; arrow.textContent = p.arrow || '👇'; arrow.classList.add('gk-show'); }
+    hintT = setTimeout(hideHint, p.ms || 5200); return true;
+  };
+  // tip(text, warn): the same hint as an inline block (for turn-based screens). Returns '' when hints are off.
+  api.tip = (text, warn, scope) => api.hintsOn(scope) && text ? `<div class="gk-tip${warn ? ' gk-warn' : ''}"><span>${warn ? '⚠️' : '💡'}</span><span>${text}</span></div>` : '';
+  // ---- "?" guide: one screen, plus the Hints toggle and any game toggles (e.g. sound) ----
+  const guide = el('div', 'gk-guide'); d.body.append(guide);
+  let guideHtml = o.guide || '';
+  api.setGuide = html => { guideHtml = html; };
+  function drawTogs() {
+    const box = guide.querySelector('.gk-togs'); if (!box) return;
+    box.innerHTML = `<button type="button" class="gk-btn gk-alt" id="gkHintTog">💡 Hints: ${api.hintsOn() ? 'On' : 'Off'}</button>` + (o.toggles || []).map((t, i) => `<button type="button" class="gk-btn gk-alt" data-i="${i}" id="gkTog${i}">${t.label()}</button>`).join('');
+    box.querySelector('#gkHintTog').onclick = () => api.setHints(!api.hintsOn());
+    box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { o.toggles[+b.dataset.i].tap(); drawTogs(); });
+  }
+  api.openGuide = () => {
+    if (guide.classList.contains('gk-show')) return;
+    guide.innerHTML = `<div class="gk-sheet" role="dialog"><h3>${o.title || 'How to play'}</h3><div id="gkGuideBody">${typeof guideHtml === 'function' ? guideHtml() : guideHtml}</div><div class="gk-togs"></div><button type="button" class="gk-btn" id="gkClose">Back to the game</button></div>`;
+    drawTogs(); guide.querySelector('#gkClose').onclick = api.closeGuide; guide.classList.add('gk-show'); hideHint(); setOpen(1);
+  };
+  api.closeGuide = () => { if (!guide.classList.contains('gk-show')) return; guide.classList.remove('gk-show'); setOpen(-1); };
+  q.onclick = api.openGuide;
+  // ---- feedback: floating +/- text at an element or page point; quick bump / flash on the thing that changed ----
+  api.bump = e => { if (!e) return; e.classList.remove('gk-bump'); void e.offsetWidth; e.classList.add('gk-bump'); };
+  api.flash = (e, good) => { if (!e) return; const c = good === false ? 'gk-flashbad' : 'gk-flashgood'; e.classList.remove('gk-flashgood', 'gk-flashbad'); void e.offsetWidth; e.classList.add(c); };
+  api.float = (at, text, good) => {
+    if (!at) return; const r = at.getBoundingClientRect ? at.getBoundingClientRect() : null;
+    const f = el('div', 'gk-float' + (good === true ? ' gk-good' : good === false ? ' gk-bad' : ''), text);
+    f.style.left = Math.max(30, Math.min(innerWidth - 30, r ? r.left + r.width / 2 : at.x)) + 'px'; f.style.top = Math.max(22, r ? r.top + 4 : at.y) + 'px';
+    d.body.append(f); const fr = f.getBoundingClientRect(); if (fr.right > innerWidth - 4) f.style.left = (parseFloat(f.style.left) - (fr.right - innerWidth + 4)) + 'px'; else if (fr.left < 4) f.style.left = (parseFloat(f.style.left) + 4 - fr.left) + 'px'; // keep it on screen
+    setTimeout(() => f.remove(), 1150); if (r) api.bump(at);
+  };
+  // delta(el, n, unit): "+3" in green or "-2" in red at the element
+  api.delta = (at, n, unit) => { if (n) api.float(at, (n > 0 ? '+' : '−') + Math.abs(n) + (unit || ''), n > 0); };
+  // ---- end-of-round summary block (returns HTML for the game's own end card) ----
+  api.summary = s => `<div class="gk-sum">${s.did ? `<div><small>How you did</small>${s.did}</div>` : ''}${s.helped ? `<div class="gk-s-good"><small>👍 Helped most</small>${s.helped}</div>` : ''}${s.hurt ? `<div class="gk-s-bad"><small>👎 Hurt most</small>${s.hurt}</div>` : ''}${s.tip ? `<div class="gk-s-tip"><small>💡 Tip for next time</small>${s.tip}</div>` : ''}</div>`;
+  // biggest positive and biggest negative entry of a {label: number} tally -> [bestLabel, bestValue, worstLabel, worstValue]
+  api.extremes = t => { let b = null, w = null; for (const k in t) { if (t[k] > 0 && (!b || t[k] > t[b])) b = k; if (t[k] < 0 && (!w || t[k] < t[w])) w = k; } return [b, b ? t[b] : 0, w, w ? t[w] : 0]; };
+  api.reset = () => { st = { seen: {}, rounds: {} }; api.store = st; save(); };
+  return api;
+}
+</script>
+<!-- GUIDE-KIT:END -->
 <script>
 // ================= TUNABLE CONSTANTS =================
 const START_CREDITS      = 100;   // budget for the term
@@ -177,7 +333,8 @@ const RIVAL_RALLY_TURNS  = [2, 5, 8]; // turns (0-based) when the rival holds a 
 const RIVAL_RALLY_HIT    = 3;     // opinion lost to each rally
 const VOTE_SLOPE         = 0.8;   // vote share = 50 + (opinion - 50) * slope
 const AD_CREDITS         = 10;    // rewarded-ad placeholder, once per term
-const SOUND_ON           = true;
+const SOUND_ON           = true;  // master switch; players can also turn sound off in the ? guide
+const EASY_FIRST_COST    = 15;    // the first request of a term is always a cheap one that no group dislikes (cost up to this)
 // Dirty tricks: cost, risk of being exposed, opinion hit if exposed
 const TRICKS = {
   spin:   { icon: '📺', name: 'Spin the media',          cost: 10, risk: 0.25, exposedHit: 12, what: 'Opinion +6 right now.' },
@@ -192,9 +349,10 @@ const TRICKS = {
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } };
   const save = s => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let S, store = load();
   let ac = null;
   function beep(freq, dur = 0.08, type = 'triangle', vol = 0.12) {
-    if (!SOUND_ON) return;
+    if (!SOUND_ON || store.sound === false) return;
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = freq; g.gain.value = vol;
       g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
@@ -275,111 +433,274 @@ const TRICKS = {
     bribe: { head: 'INSPECTOR\'S NEW BOAT RAISES QUESTIONS', sub: 'The boat is called "Signed Off". Investigators are not amused.' },
   };
 
+  // how each request is named in a sentence ("Residents are happy about the pothole repairs")
+  const SHORT = { potholes: 'the pothole repairs', bus: 'the new bus route', park: 'the park clean-up', police: 'the police budget rise', march: 'the march permit', tower: 'the Halden Spire tower',
+    bikes: 'the bike lanes', taxbreak: 'the shop tax break', bodycams: 'the body cameras', statue: 'the statue restoration', trucks: 'the food truck permits', stadium: 'the new stadium',
+    watch: 'the watch app', wifi: 'the library Wi-Fi', seawall: 'the seawall repair', payrise: 'the council pay rise', overtime: 'the festival overtime', garden: 'the community garden' };
+  const GICON = Object.fromEntries(GROUPS.map(g => [g.k, g.icon]));
+
+  // ---------- guide: goal banner, "?" guide, first-time pop-ups, hints ----------
+  const soundLabel = () => store.sound !== false ? '🔊 Sound: On' : '🔇 Sound: Off';
+  const GK = GuideKit({ id: 'mayorsdesk', accent: '#ffc94d', before: document.querySelector('header'),
+    goal: `<b>Win the election in week ${TERM_WEEKS}:</b> keep Public Approval at ${WIN_OPINION} or more.`,
+    toggles: [{ label: soundLabel, tap: () => { store = load(); store.sound = store.sound === false; save(store); if (store.sound) sfx.good(); } }],
+    guide: () => `<p><b>Goal:</b> Public Approval of ${WIN_OPINION} or more on election day (week ${TERM_WEEKS}). Score = your vote share, plus leftover credits if you win.</p>
+      <h4>Each request</h4>
+      <div class="gk-leg"><i>✅</i><span><b>Fund:</b> costs credits. Part of the approval comes now, the rest when it's finished. Finishing after week ${TERM_WEEKS} is wasted.</span></div>
+      <div class="gk-leg"><i>⏳</i><span><b>Delay:</b> free, the group asking gets impatient, it comes back two requests later. Once per request.</span></div>
+      <div class="gk-leg"><i>❌</i><span><b>Reject:</b> free, but the group asking is upset.</span></div>
+      <p>Tap a choice to see what it's <b>likely</b> to do. Nothing happens until you confirm.</p>
+      <h4>What to watch</h4>
+      <div class="gk-leg"><i>📊</i><span><b>Public Approval:</b> the white line is ${WIN_OPINION}. Stay on or above it.</span></div>
+      <div class="gk-leg"><i>👥</i><span><b>The four groups:</b> happy groups pull approval up a little every decision, unhappy ones drag it down. A group that gets nothing for ${NEGLECT_LIMIT} decisions protests: Approval −${BACKLASH_HIT}.</span></div>
+      <div class="gk-leg"><i>🪙</i><span><b>Budget:</b> ${START_CREDITS} credits for the whole term. It doesn't refill.</span></div>
+      <div class="gk-leg"><i>📣</i><span><b>Your rival</b> holds three rallies: Approval −${RIVAL_RALLY_HIT} each.</span></div>
+      <div class="gk-leg"><i>🎭</i><span><b>Dirty tricks:</b> quick boosts with a risk of being exposed. Optional.</span></div>` });
+  window.__gk = GK;
+
   // ---------- state ----------
-  let S, store = load();
   window.__mayor = { get S() { return S; }, CRISES, REQUESTS, crisisToday };
+  const easyOne = c => c.cost > 0 && c.cost <= EASY_FIRST_COST && !Object.values(c.fund).some(v => v < 0);
 
   function newTerm(party) {
     const r = Math.random;
     const pool = REQUESTS.slice().sort(() => r() - .5).slice(0, REQUESTS_PER_TERM).map(c => ({ ...c, delayed: false }));
+    // gentle start: the first request is a cheap one that nobody dislikes
+    if (!pool.some(easyOne)) { const e = REQUESTS.filter(easyOne); pool[pool.length - 1] = { ...e[Math.floor(r() * e.length)], delayed: false }; }
+    pool.unshift(pool.splice(pool.findIndex(easyOne), 1)[0]);
     pool.splice(CRISIS_AT, 0, { crisis: true, ...crisisToday });
-    const parties = { A: { name: 'Harbour Alliance', color: '#2ec4b6', rival: 'Civic League', rivalName: 'Councillor Pat Brennock' },
-                      B: { name: 'Civic League', color: '#ff9f43', rival: 'Harbour Alliance', rivalName: 'Councillor Sam Okafor-Reyes' } };
+    const parties = { A: { name: 'Harbour Alliance', icon: '⚓', color: '#2ec4b6', rival: 'Civic League', rivalName: 'Councillor Pat Brennock' },
+                      B: { name: 'Civic League', icon: '🔔', color: '#ff9f43', rival: 'Harbour Alliance', rivalName: 'Councillor Sam Okafor-Reyes' } };
     S = { party: parties[party], credits: START_CREDITS, op: START_OPINION, week: 0, turn: 0, queue: pool,
       mood: { res: START_MOOD, bus: START_MOOD, pol: START_MOOD, act: START_MOOD },
       neglect: { res: 0, bus: 0, pol: 0, act: 0 }, projects: [], tricksUsed: {}, exposures: [], rallyCancels: 0,
-      adUsed: false, funded: 0, rejected: 0, delayedN: 0, events: [], touched: {}, done: false };
+      adUsed: false, funded: 0, rejected: 0, delayedN: 0, events: [], touched: {}, done: false,
+      tally: {}, last: null, pending: null, protests: 0, late: 0, opPrev: START_OPINION };
     document.documentElement.style.setProperty('--party', S.party.color);
-    $('title').textContent = (S.party.name === 'Harbour Alliance' ? '⚓ ' : '🔔 ') + S.party.name;
-    $('winAt').textContent = WIN_OPINION;
+    $('winAt').textContent = WIN_OPINION; shown = null;
     render(); showCard();
   }
 
   // ---------- effects ----------
-  function apply(eff, scale = 1) {
+  const tally = (label, n) => { if (n) S.tally[label] = (S.tally[label] || 0) + n; };
+  function opChange(d, label) { const before = S.op; S.op = clamp(S.op + d, 0, 100); tally(label, S.op - before); }
+  function apply(eff, scale = 1, label = 'Other') {
     for (const k in eff) {
       const v = Math.round(eff[k] * scale);
-      if (k === 'op') S.op = clamp(S.op + v, 0, 100);
+      if (k === 'op') opChange(v, label);
       else if (k === 'cr') S.credits += v;
       else { S.mood[k] = clamp(S.mood[k] + v, 0, 100); if (v > 0) S.touched[k] = true; }
     }
   }
-  const arrows = v => v >= 7 ? '▲▲' : v > 0 ? '▲' : v <= -7 ? '▼▼' : '▼';
-  function effText(eff) {
+  // ---------- effects in words ----------
+  const moodWord = v => v >= 7 ? 'much happier' : v > 0 ? 'happier' : v <= -7 ? 'much angrier' : 'annoyed';
+  const opWord = v => `Approval ${v > 0 ? 'up' : 'down'}${Math.abs(v) >= 6 ? ' a lot' : ''}`;
+  function likely(eff, cost) { // [[text, good?], ...] for the preview chips
+    const out = [];
+    if (cost > 0) out.push([`Budget −${cost}`, false]); else if (cost < 0) out.push([`Budget +${-cost}`, true]);
+    if (eff.cr) out.push([`Budget +${eff.cr}`, true]);
+    if (eff.op) out.push([opWord(eff.op), eff.op > 0]);
+    for (const g of GROUPS) if (eff[g.k]) out.push([`${g.icon} ${g.name} ${moodWord(eff[g.k])}`, eff[g.k] > 0]);
+    return out;
+  }
+  function effText(eff) { // one short line for the card
     const parts = [];
-    if (eff.op) parts.push(`<span class="${eff.op > 0 ? 'up' : 'dn'}">Opinion ${arrows(eff.op)}</span>`);
-    for (const g of GROUPS) if (eff[g.k]) parts.push(`<span class="${eff[g.k] > 0 ? 'up' : 'dn'}">${g.icon}${arrows(eff[g.k])}</span>`);
+    if (eff.op) parts.push(`<span class="${eff.op > 0 ? 'up' : 'dn'}">${opWord(eff.op)}</span>`);
+    for (const g of GROUPS) if (eff[g.k]) parts.push(`<span class="${eff[g.k] > 0 ? 'up' : 'dn'}">${g.icon} ${moodWord(eff[g.k])}</span>`);
     if (eff.cr) parts.push(`<span class="up">+${eff.cr}🪙</span>`);
-    return parts.join(' &nbsp;') || 'no effect';
+    return parts.join(', ') || 'no effect';
+  }
+  const listNames = ks => { const n = ks.map(k => GNAME[k]); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]; };
+  const verb = ks => ks.length === 1 && ks[0] === 'bus' ? 'is' : 'are';
+  const one = (k, sing, plur) => k === 'bus' ? sing : plur; // "Business has", "Residents have"
+  const split = eff => { const ks = GROUPS.map(g => g.k).filter(k => eff[k]); return [ks.filter(k => eff[k] > 0).sort((a, b) => eff[b] - eff[a]), ks.filter(k => eff[k] < 0).sort((a, b) => eff[a] - eff[b])]; };
+  // which groups would protest right after this choice? (same rule as endTurn)
+  function fallout(eff, delayedWho) {
+    return GROUPS.filter(g => {
+      const v = eff[g.k] || 0, mood = clamp(S.mood[g.k] + v - (delayedWho === g.k ? DELAY_MOOD_HIT : 0), 0, 100), n = v > 0 ? 0 : S.neglect[g.k] + 1;
+      return n >= NEGLECT_LIMIT || (mood <= ANGRY_MOOD && n >= 2);
+    });
+  }
+  const rallyNext = () => RIVAL_RALLY_TURNS.includes(S.turn) && S.rallyCancels <= 0;
+
+  // ---------- +/- pop-ups on whatever changed since the player last saw the desk ----------
+  let shown = null;
+  function flush() {
+    const cur = { credits: S.credits, op: Math.round(S.op), ...Object.fromEntries(GROUPS.map(g => [g.k, Math.round(S.mood[g.k])])) };
+    if (document.querySelector('.overlay.show')) { if (!shown) shown = cur; return; }
+    if (shown) {
+      [['credits', $('creditsBtn'), '🪙'], ['op', $('opNum'), '']].concat(GROUPS.map(g => [g.k, document.querySelector(`.grp[data-g="${g.k}"]`), ''])).forEach(([k, el, unit], i) => {
+        const d = cur[k] - shown[k]; if (d) setTimeout(() => { GK.delta(el, d, unit); GK.flash(k === 'op' ? $('meter') : el, d > 0); }, i * 90);
+      });
+    }
+    shown = cur;
   }
 
   // ---------- render ----------
   function opColor(v) { return v >= WIN_OPINION + 10 ? 'var(--good)' : v >= WIN_OPINION ? '#a3d977' : v >= WIN_OPINION - 10 ? 'var(--warn)' : 'var(--bad)'; }
   function render() {
-    $('weekPill').textContent = `Wk ${S.week}/${TERM_WEEKS}`;
+    $('weekPill').textContent = `${S.party.icon} Week ${S.week} of ${TERM_WEEKS}`;
     $('credPill').textContent = '🪙 ' + S.credits;
     $('opNum').textContent = Math.round(S.op);
     $('opBar').style.width = S.op + '%'; $('opBar').style.background = opColor(S.op);
     $('opLine').style.left = WIN_OPINION + '%';
     $('groups').innerHTML = GROUPS.map(g => {
-      const m = S.mood[g.k], warn = S.neglect[g.k] >= NEGLECT_LIMIT - 1 || m <= ANGRY_MOOD;
-      return `<div class="grp ${warn ? 'warn' : ''}" data-g="${g.k}"><div class="ic">${g.icon}</div>${g.name}<div class="bar"><i style="width:${m}%;background:${m >= 60 ? 'var(--good)' : m >= 40 ? 'var(--warn)' : 'var(--bad)'}"></i></div></div>`;
+      const m = S.mood[g.k], n = S.neglect[g.k], warn = n >= NEGLECT_LIMIT - 1 || m <= ANGRY_MOOD;
+      const word = m >= 65 ? 'happy' : m >= 45 ? 'okay' : m > ANGRY_MOOD ? 'unhappy' : 'angry';
+      return `<div class="grp ${warn ? 'warn' : ''}" data-g="${g.k}"><div class="ic">${g.icon}</div>${g.name}<div class="bar"><i style="width:${m}%;background:${m >= 60 ? 'var(--good)' : m >= 40 ? 'var(--warn)' : 'var(--bad)'}"></i></div><small class="${warn ? 'hot' : n >= 2 ? 'wait' : ''}">${n >= 2 ? `waiting ${n}/${NEGLECT_LIMIT}` : word}</small></div>`;
     }).join('');
+    const L = S.last;
+    $('last').className = L ? (L.good === true ? 'good' : L.good === false ? 'bad' : '') : '';
+    $('last').innerHTML = L ? `<div>${L.text}</div>` + (L.more || []).map(m => `<div>${m}</div>`).join('') : '';
+  }
+  function projectsLine() {
+    if (!S.projects.length) return '';
+    return `<div class="proj">🚧 Being built: ${S.projects.map(p => `${p.c.icon} ${SHORT[p.c.id].replace(/^the /, '')} (${p.doneWeek > TERM_WEEKS ? 'after the election' : 'done week ' + p.doneWeek}${p.opRest > 0 && p.doneWeek <= TERM_WEEKS ? ', Approval +' + p.opRest : ''})`).join(' · ')}</div>`;
+  }
+
+  // ---------- hints: what to do next, what you're missing, what needs fixing ----------
+  function cardTip(c) {
+    const left = S.queue.length, weeksLeft = TERM_WEEKS - S.week, op = Math.round(S.op);
+    const waiting = GROUPS.filter(g => S.neglect[g.k] >= NEGLECT_LIMIT - 1 || (S.mood[g.k] <= ANGRY_MOOD && S.neglect[g.k] >= 1));
+    if (c.crisis) return ['', false]; // the crisis card says what to do itself, and its options need the room
+    if (S.turn === 0) return ['Start here: tap <b>Fund</b> to see what it would likely do. Nothing happens until you confirm.', false];
+    if (waiting.length) {
+      const g = waiting[0], helps = (c.fund[g.k] || 0) > 0, rej = (c.reject[g.k] || 0) > 0;
+      return [`${g.icon} <b>${g.name}</b> ${one(g.k, 'has', 'have')} had nothing for ${S.neglect[g.k]} decisions. One more and there's a protest (Approval −${BACKLASH_HIT}). ${helps ? '<b>Funding this gives them a win.</b>' : rej ? '<b>Rejecting this would please them.</b>' : 'This request won\'t help them, so expect a protest unless something for them comes up.'}`, true];
+    }
+    if (op < WIN_OPINION && weeksLeft <= 16) return [`Approval is ${op} and you need ${WIN_OPINION} in ${weeksLeft} weeks. Fund things that are ready quickly${S.tricksUsed.spin ? '' : ', or risk 🎭 Spin the media (+6 now)'}.`, true];
+    if (op < S.opPrev - 3 || op < WIN_OPINION - 4) return [`Approval is dropping fast (now ${op}), fix that next: fund something with "Approval up", and give the unhappiest group a win.`, true];
+    if (c.cost > S.credits) return [`You can't afford this one (${c.cost} credits, you have ${S.credits}). Reject it, or delay it and hope the budget allows later.`, true];
+    if (c.cost > 0 && S.week + c.weeks > TERM_WEEKS && (c.fund.op || 0) > 0) return [`This would finish in week ${S.week + c.weeks}, after the election. You'd pay full price for less than half the approval.`, true];
+    const hurt = Object.entries(c.fund).filter(([k, v]) => k !== 'op' && v < 0).length;
+    if (c.cost < 0) return [`This one <b>pays you ${-c.cost} credits</b>, but ${hurt} group${hurt > 1 ? 's' : ''} dislike it. Good if the budget is tight, risky if those groups are already unhappy.`, false];
+    if (c.cost > 0 && (c.fund.op || 0) > 0 && !hurt && c.cost <= 15) return ['Cheap, quick and nobody dislikes it: <b>an easy yes</b>.', false];
+    if ((c.fund.op || 0) < 0) return ['Funding this <b>lowers</b> approval. Rejecting it is the popular move here.', false];
+    if (left > 1 && S.credits / left < 7) return [`${S.credits} credits for ${left} more requests. Keep them for cheap requests that raise approval. Rejecting is free, but the group asking gets upset.`, true];
+    if (left <= 2 && S.credits >= 30) return [`You have ${S.credits} credits and only ${left} request${left > 1 ? 's' : ''} left. Unspent credits are worth 1 point each, and only if you win.`, false];
+    if (c.cost >= 25) return [`A big spend: ${c.cost} of your ${S.credits} credits. Worth it if it finishes before the election (week ${S.week + c.weeks}) and you can still afford the rest.`, false];
+    return ['', false];
   }
 
   function showCard() {
     render();
     const c = S.queue[0];
     if (!c) return election();
-    const card = $('card'), acts = $('actions');
+    S.pending = null;
+    const card = $('card'), tip = GK.tip(...cardTip(c));
     if (c.crisis) {
       card.className = 'crisis';
-      card.innerHTML = `<span class="tag">TODAY'S CRISIS</span><div class="top"><div class="big">${c.icon}</div><div><h2>${c.title}</h2></div></div><p>${c.text}</p><div class="eff">Pick one. Everyone is watching.</div>`;
-      acts.className = 'opts';
-      acts.innerHTML = c.opts.map((o, i) => `<button class="act opt" data-o="${i}" ${o.cost > S.credits ? 'disabled' : ''}>${o.label} <small>${o.cost ? o.cost + '🪙 · ' : 'free · '}${effText(o.eff)}</small></button>`).join('');
-      acts.querySelectorAll('.opt').forEach(b => b.onclick = () => decideCrisis(+b.dataset.o));
-      return;
+      card.innerHTML = tip + `<span class="tag">TODAY'S CRISIS</span><div class="top"><div class="big">${c.icon}</div><div><h2>${c.title}</h2></div></div><p>${c.text}</p><div class="eff">Pick one of three. Tap an option to see what it's likely to do.</div><div class="copts">` +
+        c.opts.map((o, i) => `<button class="act opt" data-o="${i}" ${o.cost > S.credits ? 'disabled' : ''}>${o.label} <small>${o.cost ? o.cost + '🪙' : 'free'} · ${effText(o.eff)}</small></button>`).join('') + `</div>` + projectsLine();
+      card.querySelectorAll('.opt').forEach(b => b.onclick = () => { card.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b)); choose({ kind: 'crisis', i: +b.dataset.o }); });
+    } else {
+      card.className = '';
+      const doneWeek = S.week + c.weeks, late = doneWeek > TERM_WEEKS;
+      const costTxt = c.cost < 0 ? `+${-c.cost}🪙 fees` : `${c.cost}🪙`;
+      card.innerHTML = tip + `<div class="top"><div class="big">${c.icon}</div><div><h2>${c.title}</h2><div class="who">Asked by ${GICON[c.who]} ${GNAME[c.who]}${c.delayed ? ' · <b style="color:var(--warn)">delayed once</b>' : ''}</div></div></div>
+        <p>${c.text}</p>
+        <div class="facts"><span>${c.cost < 0 ? 'Earns' : 'Costs'} ${costTxt}</span><span class="${late ? 'late' : ''}">Ready in ${c.weeks} wk${c.weeks > 1 ? 's' : ''}${late ? ' · after the election!' : ''}</span><span>${S.queue.length} left on the desk</span></div>
+        <div class="eff"><b>Fund:</b> ${effText(c.fund)}<br><b>Reject:</b> ${effText(c.reject)}</div>` + projectsLine();
     }
-    card.className = '';
-    const doneWeek = S.week + c.weeks, late = doneWeek > TERM_WEEKS;
-    const costTxt = c.cost < 0 ? `+${-c.cost}🪙 fees` : `${c.cost}🪙`;
-    card.innerHTML = `<div class="top"><div class="big">${c.icon}</div><div><h2>${c.title}</h2><div class="who">Asked by ${GROUPS.find(g => g.k === c.who).icon} ${GNAME[c.who]}${c.delayed ? ' · <b style="color:var(--warn)">delayed once</b>' : ''}</div></div></div>
-      <p>${c.text}</p>
-      <div class="facts"><span>${c.cost < 0 ? 'Earns' : 'Costs'} ${costTxt}</span><span class="${late ? 'late' : ''}">Ready in ${c.weeks} wk${c.weeks > 1 ? 's' : ''}${late ? ' · after the election!' : ''}</span><span>${S.queue.length} on the desk</span></div>
-      <div class="eff">If funded: ${effText(c.fund)}<br>If rejected: ${effText(c.reject)}</div>`;
+    card.scrollTop = 0;
+    showActions(); flush(); tour(c);
+  }
+  function showActions() {
+    const c = S.queue[0], acts = $('actions'), p = S.pending;
+    document.body.classList.toggle('previewing', !!p);
+    if (!c) return;
+    if (p) return showPreview(c, p);
+    if (c.crisis) { acts.className = 'opts'; acts.innerHTML = ''; return; } // the crisis options sit inside the card, so they can scroll on small phones
     acts.className = '';
     const canFund = c.cost <= S.credits;
     acts.innerHTML = `<button class="act fund" id="bFund" ${canFund ? '' : 'disabled'}>${c.cost < 0 ? 'Approve' : 'Fund'}<small>${canFund ? (c.cost < 0 ? '+' + (-c.cost) : '−' + c.cost) + ' 🪙' : 'not enough 🪙'}</small></button>
       <button class="act delay" id="bDelay" ${c.delayed ? 'disabled' : ''}>Delay<small>${c.delayed ? 'already' : 'free'}</small></button>
       <button class="act reject" id="bReject">Reject<small>free</small></button>`;
-    $('bFund').onclick = () => decide('fund');
-    $('bDelay').onclick = () => decide('delay');
-    $('bReject').onclick = () => decide('reject');
+    $('bFund').onclick = () => choose({ kind: 'fund' });
+    $('bDelay').onclick = () => choose({ kind: 'delay' });
+    $('bReject').onclick = () => choose({ kind: 'reject' });
+  }
+  function choose(p) { if (S.done) return; sfx.tap(); S.pending = p; showActions(); }
+
+  // ---------- decision preview: what a choice will likely affect, before you confirm ----------
+  function showPreview(c, p) {
+    const acts = $('actions');
+    let title, chips, notes = [], eff, who = null, cls = p.kind === 'reject' ? 'reject' : p.kind === 'delay' ? 'delay' : 'fund', label;
+    if (p.kind === 'fund') {
+      const doneWeek = S.week + c.weeks, late = doneWeek > TERM_WEEKS; eff = c.fund;
+      title = c.cost < 0 ? 'If you approve this, likely:' : 'If you fund this, likely:'; label = c.cost < 0 ? 'Approve' : 'Fund'; chips = likely(c.fund, c.cost);
+      if ((c.fund.op || 0) > 0) notes.push(late ? [`⚠ It finishes in week ${doneWeek}, after the election: voters only see the first part of the approval.`, true] : [`Part of the approval comes now, the rest when it's finished in week ${doneWeek}.`, false]);
+    } else if (p.kind === 'delay') {
+      eff = {}; who = c.who; title = 'If you delay this, likely:'; label = 'Delay';
+      chips = [['Budget: no change', null], [`${GICON[c.who]} ${GNAME[c.who]} a little annoyed`, false]];
+      notes.push(['It comes back two requests from now and can\'t be delayed again. The calendar still moves on ' + WEEKS_PER_TURN + ' weeks.', false]);
+    } else if (p.kind === 'reject') {
+      eff = c.reject; title = 'If you reject this, likely:'; label = 'Reject'; chips = [['Budget: no change', null]].concat(likely(c.reject, 0));
+    } else {
+      const o = c.opts[p.i]; eff = o.eff; title = `"${o.label}": likely:`; label = ''; chips = (o.cost ? [] : [['Budget: no change', null]]).concat(likely(o.eff, o.cost));
+    }
+    fallout(eff, who).forEach(g => notes.push([`⚠ ${g.icon} ${g.name} ${one(g.k, 'gets', 'get')} nothing again and will protest straight after: Approval −${BACKLASH_HIT}.`, true]));
+    if (rallyNext()) notes.push([`📣 Your rival holds a rally after this decision: Approval −${RIVAL_RALLY_HIT}, whatever you choose.`, false]);
+    acts.className = 'confirm';
+    acts.innerHTML = `<div class="preview" id="preview"><span class="h">${title}</span><div class="chips">${chips.map(([t, good]) => `<span class="chip ${good === true ? 'up' : good === false ? 'dn' : ''}">${t}</span>`).join('')}</div>${notes.map(([t, w]) => `<div class="pnote${w ? ' warn' : ''}">${t}</div>`).join('')}</div>
+      <div class="crow"><button class="act back" id="bBack">← Back</button><button class="act ${cls}" id="bConfirm">✔ Confirm${label ? ': ' + label : ''}</button></div>`;
+    $('bBack').onclick = () => { sfx.tap(); S.pending = null; document.querySelectorAll('.copts .sel').forEach(x => x.classList.remove('sel')); showActions(); };
+    $('bConfirm').onclick = () => { const q = S.pending; if (!q) return; S.pending = null; $('bConfirm').disabled = $('bBack').disabled = true; q.kind === 'crisis' ? decideCrisis(q.i) : decide(q.kind); };
+    GK.first('preview', { icon: '🔍', title: 'A preview, not a decision', top: true, target: $('preview'), text: 'This shows what the choice will <b>likely</b> change: your budget, Public Approval and each group. Tap <b>Confirm</b> to go ahead or <b>Back</b> to look at another choice.' });
+  }
+
+  // ---------- first-time pop-ups ----------
+  function tour(c) {
+    if (GK.first('welcome', { icon: '🏛️', title: 'You\'re the mayor', tag: 'Start here', target: $('meter'), text: `Requests land on your desk one at a time. Each decision moves the calendar on <b>${WEEKS_PER_TURN} weeks</b>.<br>Week ${TERM_WEEKS} is the election: you win if <b>Public Approval</b> (the bar above) is <b>${WIN_OPINION} or more</b>.` })) {
+      GK.first('choices', { icon: '👆', title: 'Fund, Delay or Reject', target: $('actions'), top: true, text: 'Tap any of the three to see what it would <b>likely</b> do. Nothing happens until you confirm, so have a look at all of them.' }); return;
+    }
+    if (S.credits !== START_CREDITS && GK.first('budget', { icon: '🪙', title: 'Your budget', target: $('creditsBtn'), text: `<b>${START_CREDITS} credits for the whole term.</b> It doesn't refill, and there are more requests than money. Whatever is left adds to your score, but only if you win.` })) return;
+    if (S.projects.length && GK.first('projects', { icon: '🚧', title: 'Projects take time', text: `You got part of the approval when you funded it. <b>The rest arrives when it's finished</b> (see "Being built" on the card). Anything that finishes after week ${TERM_WEEKS} is too late for the voters.` })) return;
+    if (S.turn >= 2 && GK.first('groups', { icon: '👥', title: 'The four groups', target: $('groups'), text: `Residents, Business, Police and Activists each have a mood bar. <b>Happy groups pull approval up</b> a little every decision; unhappy ones drag it down.<br>A group that gets <b>nothing for ${NEGLECT_LIMIT} decisions</b> in a row protests: Approval −${BACKLASH_HIT}. The "waiting" counter warns you.` })) return;
+    if (c.crisis && GK.first('crisis', { icon: c.icon, title: 'Today\'s crisis', text: 'Something has gone wrong in Port Halden. You can\'t delay or reject it: pick one of the three responses. Doing nothing is usually the worst.' })) return;
+  }
+
+  // ---------- the one-line consequence after each decision ----------
+  function consequence(kind, c, eff, label) {
+    const [happy, sad] = split(eff), about = c.crisis ? '' : SHORT[c.id];
+    if (kind === 'fund') {
+      const doneWeek = S.week + c.weeks;
+      return (happy.length ? `${c.icon} ${listNames(happy)} ${verb(happy)} happy about ${about}.` : `${c.icon} Nobody cheers for ${about}.`) + (sad.length ? ` ${listNames(sad)} ${verb(sad)} not.` : '') +
+        ((c.fund.op || 0) > 0 ? (doneWeek > TERM_WEEKS ? ' It won\'t be finished before the election.' : doneWeek > S.week + WEEKS_PER_TURN ? ` More approval when it's finished in week ${doneWeek}.` : '') : '');
+    }
+    if (kind === 'reject') return (sad.length ? `❌ ${listNames(sad)} ${verb(sad)} upset you said no to ${about}.` : `❌ Nobody minds much that you said no to ${about}.`) + (happy.length ? ` ${listNames(happy)} ${verb(happy)} pleased.` : '');
+    if (kind === 'delay') return `⏳ ${GNAME[c.who]} ${verb([c.who])} getting impatient about ${about}. It's back on your desk in two requests.`;
+    return `${c.icon} ${label}: ` + (happy.length ? `${listNames(happy)} approve${happy.length === 1 && happy[0] === 'bus' ? 's' : ''}.` : (eff.op || 0) >= 0 ? 'the city shrugs.' : 'it went down badly.') + (sad.length ? ` ${listNames(sad)} ${verb(sad)} unhappy.` : '');
   }
 
   function decide(kind) {
     if (S.done) return;
-    const c = S.queue.shift(); S.touched = {};
+    const c = S.queue.shift(); S.touched = {}; S.opPrev = S.op;
     if (kind === 'fund') {
       S.credits -= c.cost; S.funded++;
       const { op = 0, ...groups } = c.fund;
-      apply(groups); apply({ op }, ANNOUNCE_SHARE);
+      S.last = { text: consequence('fund', c, c.fund), good: true };
+      apply(groups); apply({ op }, ANNOUNCE_SHARE, c.title);
       S.projects.push({ c, doneWeek: S.week + c.weeks, opRest: op - Math.round(op * ANNOUNCE_SHARE) });
-      sfx.good(); toast(`${c.icon} Funded: ${c.title}`);
+      if (S.week + c.weeks > TERM_WEEKS) S.late++;
+      sfx.good();
     } else if (kind === 'delay') {
       c.delayed = true; S.delayedN++;
+      S.last = { text: consequence('delay', c, {}), good: null };
       S.queue.splice(Math.min(2, S.queue.length), 0, c);
       S.mood[c.who] = clamp(S.mood[c.who] - DELAY_MOOD_HIT, 0, 100);
-      sfx.tap(); toast(`⏳ Delayed. ${GNAME[c.who]} are getting impatient.`);
+      sfx.tap();
     } else {
-      apply(c.reject); S.rejected++;
-      sfx.bad(); toast(`❌ Rejected: ${c.title}`);
+      S.last = { text: consequence('reject', c, c.reject), good: (c.reject.op || 0) > 0 ? true : false };
+      apply(c.reject, 1, 'Rejecting ' + SHORT[c.id]); S.rejected++;
+      sfx.bad();
     }
     endTurn();
   }
   function decideCrisis(i) {
-    const c = S.queue.shift(), o = c.opts[i]; S.touched = {};
-    S.credits -= o.cost; apply(o.eff);
+    const c = S.queue.shift(), o = c.opts[i]; S.touched = {}; S.opPrev = S.op;
+    S.last = { text: consequence('crisis', c, o.eff, o.label), good: (o.eff.op || 0) > 0 ? true : (o.eff.op || 0) < 0 ? false : null };
+    S.credits -= o.cost; apply(o.eff, 1, `Crisis: ${o.label}`);
     (o.eff.op || 0) >= 0 ? sfx.good() : sfx.bad();
     S.events.push({ head: o.label.toUpperCase() + ': CITY REACTS', sub: c.title + '. ' + (o.eff.op > 2 ? 'Most people approve.' : o.eff.op < 0 ? 'It did not go down well.' : 'Reactions are mixed.'), hit: effText(o.eff) });
     endTurn();
@@ -387,26 +708,31 @@ const TRICKS = {
 
   function endTurn() {
     S.week = Math.min(TERM_WEEKS, S.week + WEEKS_PER_TURN);
+    const more = S.last.more = [];
     // projects finishing
     S.projects = S.projects.filter(p => {
-      if (p.doneWeek <= S.week) { apply({ op: p.opRest }); if (p.opRest) toast(`✅ ${p.c.title}: done! Opinion ${p.opRest > 0 ? '+' : ''}${p.opRest}`); return false; }
+      if (p.doneWeek <= S.week) { apply({ op: p.opRest }, 1, p.c.title); more.push(`${SHORT[p.c.id].replace(/^the /, '')}${p.opRest ? ` (Approval ${p.opRest > 0 ? '+' : ''}${p.opRest})` : ''}`); return false; }
       return true;
     });
     // group moods pull opinion
-    const avg = GROUPS.reduce((s, g) => s + S.mood[g.k], 0) / GROUPS.length;
-    S.op = clamp(S.op + (avg - 50) * DRIFT_RATE, 0, 100);
+    const avg = GROUPS.reduce((s, g) => s + S.mood[g.k], 0) / GROUPS.length, drift = (avg - 50) * DRIFT_RATE;
+    opChange(drift, 'The groups\' mood (the pull every decision)');
+    S.last.more = [more.length ? `✅ Finished: ${more.join(', ')}.` : '', Math.abs(drift) >= 0.5 ? `👥 Group moods ${drift > 0 ? 'lifted' : 'dragged'} Approval ${drift > 0 ? 'up' : 'down'} ${Math.abs(drift).toFixed(1)}.` : ''].filter(Boolean).join(' ');
+    S.last.more = S.last.more ? [S.last.more] : [];
     // neglect -> backlash
     for (const g of GROUPS) {
       S.neglect[g.k] = S.touched[g.k] ? 0 : S.neglect[g.k] + 1;
       if (S.neglect[g.k] >= NEGLECT_LIMIT || (S.mood[g.k] <= ANGRY_MOOD && S.neglect[g.k] >= 2)) {
-        S.neglect[g.k] = 0; S.mood[g.k] = clamp(S.mood[g.k] - 3, 0, 100); S.op = clamp(S.op - BACKLASH_HIT, 0, 100);
-        S.events.push({ ...BACKLASH[g.k], hit: `${GROUPS.find(x => x.k === g.k).icon} ${GNAME[g.k]} feel ignored · Opinion −${BACKLASH_HIT}` });
+        const waited = S.neglect[g.k];
+        S.neglect[g.k] = 0; S.mood[g.k] = clamp(S.mood[g.k] - 3, 0, 100); opChange(-BACKLASH_HIT, 'Protests by ignored groups'); S.protests++;
+        S.events.push({ ...BACKLASH[g.k], hit: `${g.icon} ${GNAME[g.k]} feel ignored · Approval −${BACKLASH_HIT}`, why: `Why: ${GNAME[g.k]} got nothing for ${waited} decisions in a row. Give each group a win now and then: the "waiting" counter under each group warns you.` });
       }
     }
     // rival rally
     if (RIVAL_RALLY_TURNS.includes(S.turn)) {
+      const leftRallies = RIVAL_RALLY_TURNS.filter(t => t > S.turn).length;
       if (S.rallyCancels > 0) { S.rallyCancels--; S.events.push({ head: 'RIVAL RALLY CANCELLED', sub: `${S.party.rivalName} (${S.party.rival}) could not get a permit "for paperwork reasons".`, hit: 'No damage this time' }); }
-      else { S.op = clamp(S.op - RIVAL_RALLY_HIT, 0, 100); S.events.push({ head: `${S.party.rivalName.toUpperCase()} DRAWS A CROWD`, sub: `The ${S.party.rival} candidate promises "everything you have, but better". The crowd loves it.`, hit: `Opinion −${RIVAL_RALLY_HIT}` }); }
+      else { opChange(-RIVAL_RALLY_HIT, 'Your rival\'s rallies'); S.events.push({ head: `${S.party.rivalName.toUpperCase()} DRAWS A CROWD`, sub: `The ${S.party.rival} candidate promises "everything you have, but better". The crowd loves it.`, hit: `Approval −${RIVAL_RALLY_HIT}`, why: `Why: your rival holds ${RIVAL_RALLY_TURNS.length} rallies a term, whatever you do. ${leftRallies ? leftRallies + ' more to come.' : 'That was the last one.'}` }); }
     }
     // exposures due
     S.exposures = S.exposures.filter(x => { if (x.turn <= S.turn) { expose(x.k); return false; } return true; });
@@ -414,15 +740,15 @@ const TRICKS = {
     flushEvents(showCard);
   }
   function expose(k) {
-    S.op = clamp(S.op - TRICKS[k].exposedHit, 0, 100);
-    S.events.push({ ...EXPOSED[k], hit: `🎭 Dirty trick exposed · Opinion −${TRICKS[k].exposedHit}`, bad: true });
+    opChange(-TRICKS[k].exposedHit, 'Dirty tricks exposed');
+    S.events.push({ ...EXPOSED[k], hit: `🎭 Dirty trick exposed · Approval −${TRICKS[k].exposedHit}`, bad: true, why: 'Why: you used this trick earlier. Every trick has a chance of coming out later.' });
   }
 
   function flushEvents(then) {
     render();
     const e = S.events.shift();
     if (!e) return then();
-    $('nHead').textContent = e.head; $('nSub').textContent = e.sub; $('nHit').innerHTML = e.hit || '';
+    $('nHead').textContent = e.head; $('nSub').textContent = e.sub; $('nHit').innerHTML = (e.hit || '') + (e.why ? `<div style="font-weight:500;font-size:13px;margin-top:6px">${e.why}</div>` : '');
     $('newsOv').classList.add('show'); e.bad ? sfx.bad() : sfx.news();
     $('newsOk').onclick = () => { $('newsOv').classList.remove('show'); flushEvents(then); };
   }
@@ -432,7 +758,7 @@ const TRICKS = {
     if (!S || S.done) return;
     $('trickList').innerHTML = Object.entries(TRICKS).map(([k, t]) => {
       const used = S.tricksUsed[k], poor = t.cost > S.credits;
-      return `<button class="trick" data-k="${k}" ${used || poor ? 'disabled' : ''}><b>${t.icon} ${t.name} · ${t.cost}🪙</b><span>${t.what} Risk of exposure: <b style="color:var(--bad)">${Math.round(t.risk * 100)}%</b> (Opinion −${t.exposedHit}).${used ? ' Used this term.' : poor ? ' Not enough credits.' : ''}</span></button>`;
+      return `<button class="trick" data-k="${k}" ${used || poor ? 'disabled' : ''}><b>${t.icon} ${t.name} · ${t.cost}🪙</b><span>${t.what.replace('Opinion', 'Approval')} Risk of exposure: <b style="color:var(--bad)">${Math.round(t.risk * 100)}%</b> (Approval −${t.exposedHit}).${used ? ' Used this term.' : poor ? ' Not enough credits.' : ''}</span></button>`;
     }).join('');
     $('trickList').querySelectorAll('.trick').forEach(b => b.onclick = () => useTrick(b.dataset.k));
     $('tricksOv').classList.add('show');
@@ -440,12 +766,13 @@ const TRICKS = {
   function useTrick(k) {
     const t = TRICKS[k];
     S.credits -= t.cost; S.tricksUsed[k] = true;
-    if (k === 'spin') S.op = clamp(S.op + 6, 0, 100);
+    if (k === 'spin') opChange(6, 'Spinning the media');
     if (k === 'permit') S.rallyCancels += 2;
-    if (k === 'bribe') { S.projects.forEach(p => apply({ op: p.opRest })); const n = S.projects.length; S.projects = []; toast(`💼 ${n} project${n === 1 ? '' : 's'} "passed inspection"`); }
+    if (k === 'bribe') { S.projects.forEach(p => apply({ op: p.opRest }, 1, p.c.title)); const n = S.projects.length; S.projects = []; toast(`💼 ${n} project${n === 1 ? '' : 's'} "passed inspection"`); }
     if (Math.random() < t.risk) S.exposures.push({ k, turn: S.turn + 1 + Math.floor(Math.random() * 3) });
     $('tricksOv').classList.remove('show'); sfx.tap();
     if (k !== 'bribe') toast(`${t.icon} Done. Let's hope nobody finds out.`);
+    S.last = { text: `${t.icon} ${t.name}: ${k === 'spin' ? 'Approval +6 for now.' : k === 'permit' ? 'the rival\'s next two rallies are off.' : 'every project in progress is finished.'} There's a ${Math.round(t.risk * 100)}% chance it comes out later.`, good: null };
     render(); showCard();
   }
 
@@ -463,17 +790,33 @@ const TRICKS = {
   $('buyBtn').onclick = () => { $('buyNote').style.color = 'var(--accent)'; sfx.tap(); };
 
   // ---------- election ----------
+  // how you did, what helped most, what hurt most, one tip
+  function summary(won, vote, unfinished) {
+    const [bk, bv, wk, wv] = GK.extremes(S.tally), op = Math.round(S.op), r = n => Math.max(1, Math.round(Math.abs(n)));
+    const did = (won ? `Re-elected with <b>${vote}%</b>. Approval ${op} (you needed ${WIN_OPINION}).` : `Voted out with ${vote}%. Approval ${op}: <b>${WIN_OPINION - op} short</b> of the ${WIN_OPINION} you needed.`) + ` Funded ${S.funded}, rejected ${S.rejected}, ${Math.max(0, S.credits)} credits left.`;
+    const helped = bk ? `${bk}: <b>+${r(bv)} Approval</b>` : 'Nothing lifted approval this term.';
+    const hurt = wk ? `${wk}: <b>−${r(wv)} Approval</b>` : 'Nothing. A clean term.';
+    const tip = wk === 'Protests by ignored groups' ? `Groups protested ${S.protests} time${S.protests > 1 ? 's' : ''}. Give every group a win at least once in ${NEGLECT_LIMIT} decisions: the "waiting" counter under each one warns you.`
+      : wk === 'Dirty tricks exposed' ? 'A trick blew up in your face. Only gamble on one when you\'re just under the line near the election.'
+      : unfinished ? `${unfinished} project${unfinished > 1 ? 's were' : ' was'} still unfinished on election day. In the last 12 weeks, only fund things that are ready quickly.`
+      : wk === 'Your rival\'s rallies' ? `The rallies cost you ${r(wv)}. 📋 "Delay the rival's permit" cancels two of them, at a risk.`
+      : /mood/.test(wk || '') ? 'Unhappy groups dragged approval down after every decision. Don\'t let any one group sink far below half.'
+      : !won && S.credits >= 15 ? `You lost with ${S.credits} credits unspent. Credits only count if you win, so spend them on approval.`
+      : won && S.credits < 5 ? 'You won with an empty budget. Saying no to one pricey request would have added leftover credits to your score.'
+      : 'Cheap requests that nobody dislikes are the best value. Save big spends for ones that finish before week ' + TERM_WEEKS + '.';
+    return GK.summary({ did, helped, hurt, tip });
+  }
   function election() {
     // leaks of dirty tricks that never came out during the term land now
     S.week = TERM_WEEKS; S.exposures.forEach(x => expose(x.k)); S.exposures = [];
     const unfinished = S.projects.length;
     if (unfinished) S.events.push({ head: `${unfinished} PROJECT${unfinished > 1 ? 'S' : ''} STILL UNFINISHED`, sub: 'Voters see scaffolding, not results.', hit: 'No extra credit for half-built things' });
     flushEvents(() => {
-      S.done = true;
+      S.done = true; $('card').innerHTML = ''; $('actions').innerHTML = '';
       const vote = clamp(Math.round(50 + (S.op - 50) * VOTE_SLOPE), 1, 99), won = S.op >= WIN_OPINION;
       const kept = won ? Math.max(0, S.credits) : 0; // credits only count if you win, so hoarding can't beat governing
       const score = vote + kept;
-      const best = store.best || 0, isBest = score > best;
+      store = load(); const best = store.best || 0, isBest = score > best;
       if (isBest) { store.best = score; save(store); }
       $('endIcon').textContent = won ? '🎉' : '📦';
       $('endTitle').textContent = won ? 'Re-elected!' : 'Voted out';
@@ -481,8 +824,9 @@ const TRICKS = {
       $('endScore').textContent = score;
       $('endBreak').textContent = won ? `${vote}% vote share + ${kept} credits left` : `${vote}% vote share (leftover credits only count if you win)`;
       $('endBest').textContent = isBest ? '★ New best!' : `Best: ${best}`;
-      $('endStats').textContent = `Funded ${S.funded} · Rejected ${S.rejected} · Delayed ${S.delayedN} · Tricks ${Object.keys(S.tricksUsed).length} · Final opinion ${Math.round(S.op)}`;
-      $('endOv').classList.add('show');
+      $('endStats').textContent = `Funded ${S.funded} · Rejected ${S.rejected} · Delayed ${S.delayedN} · Tricks ${Object.keys(S.tricksUsed).length} · Final approval ${Math.round(S.op)}`;
+      $('endSum').innerHTML = summary(won, vote, unfinished); GK.roundDone();
+      $('endOv').classList.add('show'); $('endOv').firstElementChild.scrollTop = 0;
       won ? sfx.win() : sfx.lose();
     });
   }
@@ -491,12 +835,11 @@ const TRICKS = {
   let toastT;
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
   $('todayCrisis').textContent = crisisToday.icon + ' ' + crisisToday.title;
-  $('bestLine').textContent = store.best ? `Your best score: ${store.best}` : 'One term takes about 5 minutes.';
+  $('bestLine').textContent = store.best ? `Your best score: ${store.best}` : 'One term takes about 5 minutes. The first request is an easy one, with tips.';
   $('pA').onclick = () => { $('startOv').classList.remove('show'); sfx.tap(); newTerm('A'); };
   $('pB').onclick = () => { $('startOv').classList.remove('show'); sfx.tap(); newTerm('B'); };
   $('tricksBtn').onclick = openTricks; $('tricksClose').onclick = () => $('tricksOv').classList.remove('show');
   $('creditsBtn').onclick = openCredits; $('credClose').onclick = () => $('credOv').classList.remove('show');
-  $('helpBtn').onclick = () => $('helpOv').classList.add('show'); $('helpClose').onclick = () => $('helpOv').classList.remove('show');
   $('againBtn').onclick = () => { $('endOv').classList.remove('show'); store = load(); $('bestLine').textContent = `Your best score: ${store.best || 0}`; $('startOv').classList.add('show'); };
   $('homeBtn').onclick = () => { location.href = '../../index.html'; };
 })();
