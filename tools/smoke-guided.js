@@ -124,6 +124,60 @@ const GAMES = {
       await page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-protester.png` });
     },
   },
+  'contract-hustle': {
+    file: 'contract-hustle/contract-hustle.html',
+    async run(page, L, screen) {
+      const shot = n => page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-${n}.png` });
+      ok(/Goal/.test(await page.textContent('#startOv')), `${L}: start card states the goal`);
+      await page.click('#startBtn'); await page.waitForTimeout(200);
+      const pops = await clearPops(page);
+      ok(pops.length >= 2 && /Your firm/.test(pops[0]), `${L}: first-time pop-ups on round 1 (${pops.join(', ')})`);
+      await common(page, L, screen);
+      ok(/Value \d+/.test(await page.textContent('#valPill')), `${L}: running company value is shown`);
+      ok(/Skip/.test(await page.textContent('#main .gk-tip')), `${L}: round-one hint says what to do`);
+      ok(/Up for bidding next/.test(await page.textContent('#main')), `${L}: this round's contracts are previewed before the move`);
+      const skip = await page.evaluate(() => { const r = document.querySelector('.move.skip').getBoundingClientRect(); return r.bottom <= innerHeight; });
+      ok(skip, `${L}: Skip is visible without scrolling`);
+      await shot('move');
+      await page.click('.move.skip'); await page.waitForTimeout(150); await clearPops(page, pops);
+      ok(pops.some(p => /bid for one contract/.test(p)) && pops.some(p => /city picks/.test(p)), `${L}: bidding and the city score are explained once (${pops.join(', ')})`);
+      ok(await page.locator('.contract.best .badge').count() === 1, `${L}: the best-value contract is marked`);
+      ok(/to win/.test(await page.textContent('.bid.fair')) && /profit/.test(await page.textContent('.bid.fair')), `${L}: bid buttons say chance to win and profit`);
+      const easy = await page.evaluate(() => __hustle.odds('fair'));
+      ok(easy > 0.6, `${L}: round 1 is gentle (Fair bid wins ${Math.round(easy * 100)}%)`);
+      await shot('bid');
+      const before = await page.evaluate(() => ({ ...__hustle.S }));
+      await page.click('.bid.pick'); await page.waitForTimeout(150); await clearPops(page, pops);
+      ok((await page.textContent('#rTable')).includes('price') && (await page.textContent('#rWhy')).length > 20, `${L}: the result explains the city score and why you won or lost`);
+      await shot('result');
+      await page.click('#rOk'); await page.waitForTimeout(700); await clearPops(page, pops);
+      await page.click('.move[data-k="community"]'); await page.waitForTimeout(450);
+      const floats = await page.locator('.gk-float').count();
+      ok(floats >= 3, `${L}: +/- pop-ups show what a move changed (${floats})`);
+      await clearPops(page, pops); await page.click('#passBtn'); await page.waitForTimeout(80); await clearPops(page, pops); await page.click('#rOk'); await page.waitForTimeout(80); await clearPops(page, pops);
+      const hard = await page.evaluate(() => { __hustle.S.round = 5; return __hustle.odds('fair'); });
+      await page.evaluate(() => { __hustle.S.round = 2; });
+      ok(hard < easy, `${L}: later rounds are harder than round 1 (${Math.round(hard * 100)}% vs ${Math.round(easy * 100)}%)`);
+      // play the rest, sometimes making moves
+      for (let r = 2; r < 11; r++) {
+        await clearPops(page, pops);
+        if (await page.isVisible('#endOv.show')) break;
+        const mv = page.locator(`.move[data-k="${r === 4 ? 'donate' : 'skip'}"]:not([disabled])`);
+        await ((await mv.count()) ? mv.first().click() : page.click('.move.skip')); await page.waitForTimeout(80); await clearPops(page, pops);
+        const pick = page.locator('.bid.pick:not([disabled])');
+        if (await pick.count()) await pick.first().click(); else await page.click('#passBtn');
+        await page.waitForTimeout(80); await clearPops(page, pops);
+        await page.click('#rOk'); await page.waitForTimeout(80);
+      }
+      await page.waitForSelector('#endOv.show', { timeout: 3000 });
+      const sum = await page.innerText('#endSum');
+      ok(/How you did/i.test(sum) && /Helped most/i.test(sum) && /Hurt most/i.test(sum) && /Tip/i.test(sum), `${L}: end summary has all four parts`);
+      ok(pops.some(p => /Why your credits went down/.test(p)) && pops.some(p => /Public Opinion/.test(p)), `${L}: credits and Opinion explained when they first change (${pops.join(', ')})`);
+      await shot('end');
+      await page.click('#againBtn'); await page.waitForTimeout(150);
+      ok(!(await page.locator('#main .gk-tip').count()) && !(await popOpen(page)), `${L}: hints fade after the first game`);
+    },
+  },
 };
 
 (async () => {

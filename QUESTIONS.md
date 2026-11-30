@@ -30,3 +30,13 @@ Questions that came up during a run. Each has a recommended answer, and the run 
 **What I did:** before, any full-speed contact was a tackle, which was most contacts. With the officer following the finger instantly that rule would tackle everyone, so now: tap a marcher or drag onto them slowly = escort, swipe fast through them (or use Charge) = tackle. The rule "gentle = escort, fast = tackle" is the same; the numbers changed (`TACKLE_SPEED`).
 
 **Recommended:** keep it and adjust `TACKLE_SPEED` after a playtest (higher = harder to tackle by accident).
+
+### Q6. In the 10-round games, how long should hints last?
+**What I did:** in Contract Hustle and Mayor's Desk a "round" is one decision, so "hints during the first round" would be gone after one tap. Hints there last for the **first full game** and then turn off (the toggle in the "?" guide turns them back on). In the arcade games, hints last for the first level.
+
+**Recommended:** keep it. Say if you'd rather they stop after round 3 or so.
+
+### Q7. Contract Hustle: the first two rounds are now easier. OK?
+**What I did:** round 1 only offers small one-round jobs the public likes, and the two rival firms bid high in rounds 1 and 2, so a Fair bid usually wins (before, a Fair bid in round 1 won about a quarter of the time, so a new player's first try usually failed). From round 3 everything is as before. Scores come out roughly 20 to 30 higher than before.
+
+**Recommended:** keep it. `EASY_ROUNDS` at the top of the file switches it off.

@@ -23,10 +23,10 @@ Stage 1 is the priority and comes first, in this order. Stage 2 follows in the s
 | 5 | Street Clash, protester side: goal, legend for police units, round-one hints | 30 min | done |
 | 6 | Street Clash: goal banner, "?" guide, Hints toggle, easy first round, end-of-round summary | 30 min | done |
 | 7 | Street Clash: test phone + desktop, README, publish | 20 min | done |
-| 8 | Contract Hustle: play through by reading the code, list every confusing point here | 20 min | todo |
-| 9 | Contract Hustle: goal banner, first-time pop-ups, "?" guide | 30 min | todo |
-| 10 | Contract Hustle: round-one hints (best contract, what to fix), action feedback | 30 min | todo |
-| 11 | Contract Hustle: easy first round, end summary, test, README, publish | 30 min | todo |
+| 8 | Contract Hustle: play through by reading the code, list every confusing point here | 20 min | done |
+| 9 | Contract Hustle: goal banner, first-time pop-ups, "?" guide | 30 min | done |
+| 10 | Contract Hustle: round-one hints (best contract, what to fix), action feedback | 30 min | done |
+| 11 | Contract Hustle: easy first round, end summary, test, README, publish | 30 min | done |
 | 12 | Mayor's Desk: read the code, list confusing points here | 20 min | todo |
 | 13 | Mayor's Desk: decision previews ("Likely: budget down, approval up") and one-line consequence after each decision | 30 min | todo |
 | 14 | Mayor's Desk: goal banner, first-time pop-ups, "?" guide, round-one hints | 30 min | todo |
@@ -84,9 +84,13 @@ Not live: Train Switcher's Cars theme and vehicle types (branch `claude/serene-b
 16. Low Opinion states (one contract only, frozen out) don't say how to recover.
 17. The end card gives a total and a tiny breakdown, with no word on what helped, what hurt or what to try next.
 
+All 17 fixed: 1 goal banner + running value pill; 2 contracts previewed before the move; 3 numbers on move cards incl. leak cost; 4 pop-ups for the meters and the city score; 5 caption under the Opinion bar and shaded zones; 6 "84% to win / profit +14" and a ⚠ thin-margin note; 7 "Pay ~39 now · paid your bid in 1 round", chips on the result, a pop-up the first time credits drop; 8 ⭐ Best value badge and tip; 9 "Finishes after round 10: only half the pay counts" flag, tip and end tip; 10 "leaves too little to bid" flag and a tip; 11 score breakdown per firm and a "why" line with a fix; 12 "Also this round" heading; 13 +/- pop-ups on every meter; 14 warm-up rounds; 15 credits moved to the 🪙 pill, help replaced by the "?" guide; 16 tips and pop-ups say how to recover; 17 summary.
+
 ## Log
 - Step 0: `main` only holds CLAUDE.md and README.md. The games are on `claude/intelligent-lamport-sbfavc`, which is what the live site serves (index, Street Clash and Train Switcher on the live link are byte-identical to that branch). Working branch fast-forwarded to it. Plan and QUESTIONS.md written. Next: step 1, read Street Clash.
 - Steps 1 to 7, Street Clash done. A shared guide kit (`tools/guide-kit.html`, stamped into each game by `node tools/apply-guide-kit.js`, so every game stays one self-contained file) provides the goal banner, "?" guide, first-time pop-ups, hints with the on/off toggle, +/- pop-ups and the summary block. Street Clash changes are listed under "Confusing points" above and in its README. Police movement: the officer now follows the pointer at `DRAG_FOLLOW` (1600 px/s, effectively instant); a tackle needs a fast swipe (`TACKLE_SPEED` 600 px/s) or the Charge; a tap or slow contact escorts. Protester keeps running speed (cops chase at 78% of it), see QUESTIONS.md Q4. Bug caught in testing: knockback could slide the player into a barrier and trap them; fixed. Tests: new `tools/smoke-guided.js street-clash` 99/99 on 360x640, 320x568 and 1280x800; `tools/smoke-city-hall.js street-clash` 68/68 (old tests now set `gk.off` so pop-ups don't block their bots). Next: step 8, Contract Hustle.
+- Street Clash published: `main` and the Pages branch both fast-forwarded to 89b99fb.
+- Steps 8 to 11, Contract Hustle done (see the list above and its README). "Round one" for hints is the first full game here (10 short rounds), since a single round is one click; noted in QUESTIONS.md Q6. The kit gained inline tips (`GK.tip`) for turn-based screens and keeps +/- pop-ups on screen. Tests: `smoke-guided.js contract-hustle` 84/84 on three screens, `smoke-city-hall.js contract-hustle` 272/272. Next: step 12, Mayor's Desk.
 
 ---
 

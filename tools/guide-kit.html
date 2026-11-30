@@ -136,7 +136,8 @@ function GuideKit(o) {
     if (!at) return; const r = at.getBoundingClientRect ? at.getBoundingClientRect() : null;
     const f = el('div', 'gk-float' + (good === true ? ' gk-good' : good === false ? ' gk-bad' : ''), text);
     f.style.left = Math.max(30, Math.min(innerWidth - 30, r ? r.left + r.width / 2 : at.x)) + 'px'; f.style.top = Math.max(22, r ? r.top + 4 : at.y) + 'px';
-    d.body.append(f); setTimeout(() => f.remove(), 1150); if (r) api.bump(at);
+    d.body.append(f); const fr = f.getBoundingClientRect(); if (fr.right > innerWidth - 4) f.style.left = (parseFloat(f.style.left) - (fr.right - innerWidth + 4)) + 'px'; else if (fr.left < 4) f.style.left = (parseFloat(f.style.left) + 4 - fr.left) + 'px'; // keep it on screen
+    setTimeout(() => f.remove(), 1150); if (r) api.bump(at);
   };
   // delta(el, n, unit): "+3" in green or "-2" in red at the element
   api.delta = (at, n, unit) => { if (n) api.float(at, (n > 0 ? '+' : '−') + Math.abs(n) + (unit || ''), n > 0); };

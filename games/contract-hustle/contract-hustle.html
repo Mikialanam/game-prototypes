@@ -13,25 +13,28 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
   body { display: flex; flex-direction: column; height: 100dvh; max-width: 480px; margin: 0 auto; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
   header { display: flex; align-items: center; gap: 8px; }
-  header h1 { font-size: 17px; margin: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pill { background: var(--panel); border-radius: 999px; padding: 6px 10px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .pill { background: var(--panel); border-radius: 999px; padding: 6px 10px; font-size: 14px; font-weight: 700; white-space: nowrap; min-height: 44px; display: flex; align-items: center; }
+  #valPill { flex: 1; justify-content: flex-end; color: var(--accent); }
+  #creditsBtn { box-shadow: inset 0 0 0 2px #fff2; }
   #stats { background: var(--panel); border-radius: 14px; padding: 8px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
   #stats .wide { grid-column: 1 / 3; }
   .lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
   .lbl b { color: var(--text); }
   .bar { position: relative; height: 10px; border-radius: 5px; background: #0d0b08; overflow: hidden; }
-  .bar.tall { height: 14px; border-radius: 7px; }
+  .bar.tall { height: 14px; border-radius: 7px; background: linear-gradient(to right, #5a1818 0 20%, #57401a 20% 35%, #0d0b08 35%); }
+  .opcap { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
   .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; transition: width .4s, background .4s; }
   .bar .line { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff6; }
-  #mayor { display: flex; gap: 8px; align-items: center; background: var(--panel); border-radius: 14px; padding: 6px 10px; font-size: 13px; line-height: 1.3; }
-  #mayor .face { font-size: 26px; }
-  #mayor b { display: block; font-size: 13px; }
+  #mayor { display: flex; gap: 8px; align-items: center; background: var(--panel); border-radius: 14px; padding: 4px 10px; font-size: 12px; line-height: 1.25; }
+  #mayor .face { font-size: 22px; }
+  #mayor b { font-size: 12px; margin-right: 4px; }
   #main { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
   h3.step { margin: 2px 0 0; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
-  .moves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .moves { display: grid; grid-template-columns: 1fr; gap: 8px; }
   button { font: inherit; color: inherit; border: 0; cursor: pointer; }
-  .move { background: var(--panel2); border-radius: 14px; padding: 10px; text-align: left; min-height: 92px; }
-  .move b { font-size: 15px; display: block; } .move span { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.3; }
+  .move { background: var(--panel2); border-radius: 14px; padding: 9px 12px; text-align: left; min-height: 60px; }
+  .move > b { font-size: 15px; display: block; } .move > span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .move.skip { min-height: 50px; background: var(--panel); box-shadow: inset 0 0 0 2px #fff2; } .move.skip.pick { box-shadow: 0 0 0 3px var(--good); }
   .move .c { color: var(--accent); font-weight: 800; }
   .move:disabled { opacity: .4; }
   .move:active, .bid:active { transform: translateY(2px); }
@@ -40,16 +43,25 @@
   .contract .ic { font-size: 32px; }
   .contract h4 { margin: 0; font-size: 16px; }
   .contract .facts { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .contract .facts b { color: var(--text); }
+  .contract.best { outline: 2px solid var(--good); }
+  .badge { display: inline-block; background: var(--good); color: #062b16; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; margin-left: 4px; vertical-align: 2px; white-space: nowrap; }
+  .badge.warn { background: var(--bad); color: #2b0606; margin-left: 0; }
+  .peek { font-size: 13px; color: var(--muted); background: var(--panel); border-radius: 12px; padding: 8px 10px; line-height: 1.45; } .peek b { color: var(--text); }
+  .thinNote { font-size: 12px; color: var(--warn); margin: 6px 2px 0; line-height: 1.35; }
+  .why { background: var(--panel2); border-radius: 12px; padding: 8px 10px; text-align: left; font-size: 14px !important; color: var(--text) !important; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+  .chip { background: var(--panel2); border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700; } .chip.up { color: var(--good); } .chip.dn { color: var(--bad); }
+  .also { font-size: 12px !important; text-transform: uppercase; letter-spacing: 1px; margin: 12px 0 0 !important; }
   .up { color: var(--good); font-weight: 700; } .dn { color: var(--bad); font-weight: 700; }
   .bids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
   .bid { min-height: 58px; border-radius: 12px; font-weight: 800; font-size: 15px; line-height: 1.15; padding: 4px; }
-  .bid small { display: block; font-size: 11px; font-weight: 600; opacity: .85; margin-top: 2px; }
+  .bid small { display: block; font-size: 11px; font-weight: 700; opacity: .9; margin-top: 2px; line-height: 1.2; }
   .bid.low { background: #ff8a5c; color: #2b0d00; } .bid.fair { background: var(--accent); color: #2b1c00; } .bid.high { background: #b48cff; color: #1a0b35; }
   .bid:disabled { opacity: .35; }
+  .bid.pick { box-shadow: 0 0 0 3px var(--good); }
   .pass { min-height: 54px; border-radius: 14px; background: var(--panel); font-weight: 700; font-size: 15px; }
   .frozen { background: #3a1f1f; border: 2px solid var(--bad); border-radius: 16px; padding: 14px; text-align: center; font-size: 15px; line-height: 1.4; }
-  #tools { display: grid; grid-template-columns: 1fr 52px; gap: 8px; }
-  .tool { min-height: 48px; border-radius: 12px; background: var(--panel); font-size: 15px; font-weight: 700; }
   .overlay { position: fixed; inset: 0; background: rgba(10,8,5,.9); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .overlay.show { display: flex; }
   .sheet { background: var(--panel); border-radius: 20px; padding: 20px 16px; width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; text-align: center; }
@@ -59,7 +71,8 @@
   .sheet .btn.alt { background: var(--panel2); color: var(--text); }
   .crisisBox { background: #3a2a1a; border-radius: 12px; padding: 10px; margin: 10px 0; text-align: left; font-size: 14px; }
   table.reveal { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
-  table.reveal td { padding: 8px 6px; border-bottom: 1px solid #fff1; text-align: left; }
+  table.reveal td { padding: 8px 6px; border-bottom: 1px solid #fff1; text-align: left; vertical-align: top; }
+  table.reveal td small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; line-height: 1.3; }
   table.reveal td.n { text-align: right; font-variant-numeric: tabular-nums; }
   table.reveal tr.win td { color: var(--good); font-weight: 800; }
   .news { text-align: left; background: #f3ecd9; color: #1d1a12; border-radius: 6px; padding: 10px 12px; margin-top: 8px; font-family: Georgia, serif; }
@@ -73,27 +86,24 @@
 </head>
 <body>
 <header>
-  <h1>🏗️ Contract Hustle</h1>
   <div class="pill" id="roundPill">Round 1/10</div>
-  <div class="pill" id="cashPill">🪙 0</div>
+  <button class="pill" id="creditsBtn" aria-label="Credits. Tap for more"><span id="cashPill">🪙 0</span>&nbsp;＋</button>
+  <div class="pill" id="valPill">📈 Value 0</div>
 </header>
 <div id="stats">
-  <div class="wide"><div class="lbl"><span>Public Opinion of your firm</span><b id="opNum">50</b></div><div class="bar tall"><i id="opBar"></i><div class="line" style="left:35%"></div><div class="line" style="left:20%"></div></div></div>
-  <div><div class="lbl"><span>⭐ Reputation</span><b id="repNum">0</b></div><div class="bar"><i id="repBar" style="background:var(--blue)"></i></div></div>
-  <div><div class="lbl"><span>🤝 Connections</span><b id="connNum">0</b></div><div class="bar"><i id="connBar" style="background:#b48cff"></i></div></div>
+  <div class="wide" id="opBox"><div class="lbl"><span>Public Opinion of your firm</span><b id="opNum">50</b></div><div class="bar tall"><i id="opBar"></i><div class="line" style="left:35%"></div><div class="line" style="left:20%"></div></div><div class="opcap">Under 35: one contract only · under 20: frozen out</div></div>
+  <div id="repBox"><div class="lbl"><span>⭐ Reputation</span><b id="repNum">0</b></div><div class="bar"><i id="repBar" style="background:var(--blue)"></i></div></div>
+  <div id="connBox"><div class="lbl"><span>🤝 Connections</span><b id="connNum">0</b></div><div class="bar"><i id="connBar" style="background:#b48cff"></i></div></div>
 </div>
-<div id="mayor"><div class="face" id="mFace">🙂</div><div><b id="mName">Mayor Dale Fenwick</b><span id="mLine"></span></div></div>
+<div id="mayor"><div class="face" id="mFace">🙂</div><div><b id="mName">Mayor Fenwick:</b><span id="mLine"></span></div></div>
 <div id="main"></div>
-<div id="tools">
-  <button class="tool" id="creditsBtn">🪙 Get credits</button>
-  <button class="tool" id="helpBtn" aria-label="Help">?</button>
-</div>
 
 <div class="overlay show" id="startOv"><div class="sheet">
   <div style="font-size:48px">🏗️</div>
   <h2>Contract Hustle</h2>
-  <p>You run <b>Halden Build Co.</b>, a construction firm in Port Halden. Ten rounds of city contracts. Win them on price, reputation and who you know.</p>
-  <p>The mayor watches the polls. If the public turns on you, the contracts dry up.</p>
+  <p>You run <b>Halden Build Co.</b>, a construction firm in Port Halden.</p>
+  <p style="color:var(--text)"><b>Goal:</b> grow your company's value over 10 rounds by winning city contracts at a profit.</p>
+  <p><b>Each round:</b> 1. an optional move, 2. bid for a contract. Keep the public on your side, or the mayor stops calling.</p>
   <div class="crisisBox"><b>📰 Today in Port Halden:</b> <span id="todayCrisis"></span><br><span class="fine" style="color:var(--muted)" id="todayEffect"></span></div>
   <button class="btn" id="startBtn">Open for business</button>
   <p class="fine" id="bestLine"></p>
@@ -103,7 +113,9 @@
   <h2 id="rTitle">Bids are in</h2>
   <p id="rSub"></p>
   <table class="reveal" id="rTable"></table>
+  <p class="why" id="rWhy"></p>
   <p id="rLine"></p>
+  <div class="chips" id="rChips"></div>
   <div id="rNews"></div>
   <button class="btn" id="rOk">Next round</button>
 </div></div>
@@ -119,16 +131,6 @@
 </div></div>
 <div class="overlay" id="adOv"><div class="sheet"><h2>📺 Ad placeholder</h2><p>A short rewarded ad would play here.</p><p id="adCount" style="font-size:40px;color:var(--text)">3</p></div></div>
 
-<div class="overlay" id="helpOv"><div class="sheet" style="text-align:left">
-  <h2 style="text-align:center">How it works</h2>
-  <p>• Each round: make one <b>move</b> (optional), then <b>bid</b> on a contract or take small private jobs.</p>
-  <p>• The city scores every bid on <b>price</b>, <b>reputation</b> and <b>connections</b>, plus how the mayor feels about you. Two rival firms bid too.</p>
-  <p>• Winning: you pay the build cost now and get paid your bid when it's finished. <b>Lowball</b> bids win more but leave a thin margin and a risk of cutting corners (cracks, bad press).</p>
-  <p>• <b>Public Opinion</b> of your firm moves with what you build and how you play. Under 35 the mayor only lets you see one contract; under 20 you're frozen out.</p>
-  <p>• Score = company value after 10 rounds: cash + half of any unpaid work + reputation × 2 + connections.</p>
-  <button class="btn" id="helpClose">Got it</button>
-</div></div>
-
 <div class="overlay" id="endOv"><div class="sheet">
   <div style="font-size:52px" id="endIcon">🏁</div>
   <h2>Ten rounds done</h2>
@@ -137,11 +139,164 @@
   <p>company value</p>
   <p class="fine" id="endBreak"></p>
   <div class="newbest" id="endBest"></div>
+  <div id="endSum"></div>
   <button class="btn" id="againBtn">Play again</button>
   <button class="btn alt" id="homeBtn">All games</button>
 </div></div>
 <div id="toast"></div>
 
+<!-- GUIDE-KIT:START (the same block is embedded in every game. Edit tools/guide-kit.html, then run: node tools/apply-guide-kit.js) -->
+<style id="gkStyle">
+  .gk-goal { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 10px; min-height: 48px; background: #0b1020; color: #fff; border-bottom: 2px solid var(--gk-accent, #ffd23f);
+    font: 600 13px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; position: relative; z-index: 5; flex: none; }
+  .gk-goal.gk-fixed { position: fixed; left: 0; right: 0; top: 0; z-index: 30; }
+  .gk-goaltxt { flex: 1; min-width: 0; } .gk-goaltxt b { color: var(--gk-accent, #ffd23f); }
+  .gk-q { flex: none; width: 44px; height: 44px; min-height: 44px; border-radius: 50%; border: 0; margin: 0; padding: 0; background: var(--gk-accent, #ffd23f); color: #1a1400; font: 900 21px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+  .gk-q:active { transform: scale(.92); }
+  .gk-pop, .gk-guide { position: fixed; inset: 0; display: none; justify-content: center; padding: 12px; background: rgba(5, 8, 18, .6); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: manipulation; }
+  .gk-pop { z-index: 90; align-items: flex-end; } .gk-pop.gk-top { align-items: flex-start; padding-top: 64px; } .gk-guide { z-index: 95; align-items: center; background: rgba(5, 8, 18, .86); }
+  .gk-pop.gk-show, .gk-guide.gk-show { display: flex; }
+  .gk-card { width: 100%; max-width: 400px; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px 14px 12px; box-shadow: 0 10px 40px #000a; border: 3px solid var(--gk-accent, #ffd23f); text-align: left; animation: gkIn .22s ease-out; margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .gk-card .gk-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .gk-card .gk-ic { font-size: 34px; line-height: 1; flex: none; }
+  .gk-card .gk-tt { font-size: 18px; font-weight: 900; line-height: 1.15; } .gk-card .gk-new { display: block; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #8a6d00; }
+  .gk-card .gk-tx { font-size: 15px; line-height: 1.4; color: #33334a; } .gk-card .gk-tx b { color: #1b1b2a; }
+  .gk-btn { display: block; width: 100%; min-height: 50px; margin: 10px 0 0; border: 0; border-radius: 13px; background: #1b1b2a; color: #fff; font: 800 17px system-ui, sans-serif; cursor: pointer; padding: 6px 10px; box-shadow: none; }
+  .gk-btn.gk-alt { background: #e9e4d2; color: #1b1b2a; min-height: 46px; font-size: 15px; } .gk-btn:active { transform: scale(.98); }
+  .gk-sheet { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px; text-align: left; animation: gkIn .2s ease-out; }
+  .gk-sheet h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; } .gk-sheet h4 { margin: 10px 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #7a7460; }
+  .gk-sheet p { margin: 4px 0; font-size: 14px; line-height: 1.4; color: #33334a; } .gk-sheet b { color: #1b1b2a; }
+  .gk-leg { display: flex; align-items: flex-start; gap: 9px; padding: 4px 0; font-size: 14px; line-height: 1.3; color: #33334a; } .gk-leg > i, .gk-leg > span:first-child { flex: none; width: 28px; text-align: center; font-style: normal; font-size: 19px; line-height: 1.1; }
+  .gk-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; border: 2px solid #0003; }
+  .gk-togs { display: flex; gap: 8px; margin-top: 8px; } .gk-togs .gk-btn { margin-top: 0; }
+  .gk-hint { position: fixed; left: 8px; right: 8px; margin: 0 auto; max-width: 440px; z-index: 40; display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100;
+    font: 700 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 0 6px 18px #0007; pointer-events: none; text-align: left; }
+  .gk-hint.gk-show { display: flex; animation: gkIn .25s ease-out; } .gk-hint.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-hint .gk-hi { font-size: 20px; flex: none; }
+  .gk-arrow { position: fixed; z-index: 41; font-size: 34px; line-height: 1; pointer-events: none; transform: translate(-50%, -100%); animation: gkBob .7s ease-in-out infinite; text-shadow: 0 2px 6px #000a; display: none; }
+  .gk-arrow.gk-show { display: block; }
+  .gk-spot { outline: 3px solid var(--gk-accent, #ffd23f) !important; outline-offset: 3px; animation: gkPulse .8s ease-in-out infinite; }
+  .gk-float { position: fixed; z-index: 99; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 900 17px system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 2px 3px #000, 0 0 8px #000a; animation: gkFloat 1.1s ease-out forwards; }
+  .gk-float.gk-good { color: #5dea9d; } .gk-float.gk-bad { color: #ff7d73; }
+  .gk-bump { animation: gkBump .35s ease-out; } .gk-flashgood { animation: gkFlashG .5s ease-out; } .gk-flashbad { animation: gkFlashB .5s ease-out; }
+  .gk-tip { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100; font: 700 13.5px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; }
+  .gk-tip.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-tip > span:first-child { flex: none; font-size: 17px; line-height: 1.1; } .gk-tip b { color: inherit; }
+  .gk-sum { text-align: left; margin: 10px 0 4px; border-radius: 14px; overflow: hidden; font: 600 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1b2a; }
+  .gk-sum > div { padding: 8px 11px; background: #fffdf5; } .gk-sum > div + div { border-top: 1px solid #0001; } .gk-sum small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; opacity: .65; }
+  .gk-sum .gk-s-good { background: #e3f8ea; } .gk-sum .gk-s-bad { background: #fde7e3; } .gk-sum .gk-s-tip { background: #fff3bf; }
+  @keyframes gkIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes gkBob { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
+  @keyframes gkPulse { 0%, 100% { outline-color: var(--gk-accent, #ffd23f); } 50% { outline-color: transparent; } }
+  @keyframes gkFloat { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 70% { opacity: 1; } 100% { opacity: 0; margin-top: -42px; } }
+  @keyframes gkBump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  @keyframes gkFlashG { 0% { box-shadow: 0 0 0 0 #4fd18b; background-color: #4fd18b55; } 100% { box-shadow: 0 0 0 12px #4fd18b00; } }
+  @keyframes gkFlashB { 0% { box-shadow: 0 0 0 0 #ff6b6b; background-color: #ff6b6b55; } 100% { box-shadow: 0 0 0 12px #ff6b6b00; } }
+  @media (prefers-reduced-motion: reduce) { .gk-arrow, .gk-spot, .gk-bump, .gk-card, .gk-sheet { animation: none; } }
+</style>
+<script id="gkScript">
+// Guide kit: goal banner, first-time pop-ups, "?" guide, round-one hints, +/- pop-ups, end-of-round summary.
+// GuideKit({ id, accent, goal, guide, host, fixed, hintTop, toggles, onPause }) returns the API used by the game.
+function GuideKit(o) {
+  const d = document, KEY = 'gk.' + o.id;
+  let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+  st.seen = st.seen || {}; st.rounds = st.rounds || {};
+  try { if (localStorage.getItem('gk.off')) st.hints = false; } catch (e) {} // automated tests of the plain game set gk.off to skip pop-ups and hints
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const el = (tag, cls, html) => { const e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  if (o.accent) d.documentElement.style.setProperty('--gk-accent', o.accent);
+  const api = { scope: 'main', store: st };
+  // ---- goal banner with the "?" button ----
+  const goal = el('div', 'gk-goal' + (o.fixed ? ' gk-fixed' : '')), goalTxt = el('div', 'gk-goaltxt', o.goal || ''), q = el('button', 'gk-q', '?');
+  q.type = 'button'; q.id = 'gkHelp'; q.setAttribute('aria-label', 'How to play'); goal.id = 'gkGoal'; goal.append(goalTxt, q);
+  if (o.before) o.before.parentNode.insertBefore(goal, o.before); else (o.host || d.body).prepend(goal);
+  api.goal = html => { if (goalTxt.innerHTML !== html) goalTxt.innerHTML = html; };
+  api.goalEl = goal;
+  // ---- pause bookkeeping (real-time games skip their update while api.busy) ----
+  let open = 0;
+  const setOpen = n => { const was = open > 0; open = Math.max(0, open + n); if (o.onPause && was !== open > 0) o.onPause(open > 0); };
+  Object.defineProperty(api, 'busy', { get: () => open > 0 });
+  // ---- hints on/off ("auto" = on until the first round of this scope has been finished) ----
+  api.hintsOn = scope => st.hints === true || (st.hints !== false && !(st.rounds[scope || api.scope] > 0));
+  api.setHints = on => { st.hints = !!on; save(); if (!on) hideHint(); drawTogs(); };
+  api.roundDone = scope => { scope = scope || api.scope; st.rounds[scope] = (st.rounds[scope] || 0) + 1; save(); hideHint(); };
+  api.rounds = scope => st.rounds[scope || api.scope] || 0;
+  // ---- first-time pop-ups (queued, one at a time) ----
+  const pop = el('div', 'gk-pop'), queue = []; let cur = null; d.body.append(pop);
+  function nextPop() {
+    if (cur && cur.target) cur.target.classList.remove('gk-spot');
+    cur = queue.shift();
+    if (!cur) { pop.classList.remove('gk-show'); setOpen(-1); return; }
+    pop.classList.toggle('gk-top', !!cur.top);
+    pop.innerHTML = `<div class="gk-card" role="dialog" aria-live="polite"><div class="gk-hd"><div class="gk-ic">${cur.icon || '💡'}</div><div class="gk-tt"><span class="gk-new">${cur.tag || 'New'}</span>${cur.title}</div></div><div class="gk-tx">${cur.text}</div><button type="button" class="gk-btn" id="gkOk">${cur.btn || 'Got it'}</button></div>`;
+    if (cur.target) cur.target.classList.add('gk-spot');
+    const c = cur; pop.querySelector('#gkOk').onclick = () => { nextPop(); if (c.then) c.then(); };
+  }
+  // first(key, {icon, title, text, target, top, tag, btn, then, always}) -> true if it was shown (or queued)
+  api.first = (key, p) => {
+    if (st.seen[key] && !p.always) return false;
+    if (st.hints === false && !p.always) return false;
+    st.seen[key] = 1; save(); queue.push(p); hideHint();
+    if (!cur) { setOpen(1); pop.classList.add('gk-show'); nextPop(); }
+    return true;
+  };
+  api.seen = key => !!st.seen[key];
+  api.mark = key => { st.seen[key] = 1; save(); };
+  // ---- hint bubble, optionally with a bouncing arrow on a target element or point ----
+  const hint = el('div', 'gk-hint'), arrow = el('div', 'gk-arrow', '👇'), shown = {}; let hintT = 0, hintAt = 0, hintTarget = null, hintKey = '';
+  d.body.append(hint, arrow);
+  function hideHint() { hint.classList.remove('gk-show'); arrow.classList.remove('gk-show'); if (hintTarget) hintTarget.classList.remove('gk-spot'); hintTarget = null; hintKey = ''; clearTimeout(hintT); }
+  api.hideHint = key => { if (!key || key === hintKey) hideHint(); };
+  // hint(text, {key, max, every, ms, target, point, warn, icon, urgent}) -> true if shown
+  api.hint = (text, p) => {
+    p = p || {}; if (!api.hintsOn(p.scope) || open > 0) return false;
+    const now = Date.now(), k = p.key || text, s = shown[k] || (shown[k] = { n: 0, t: 0 });
+    if (s.n >= (p.max || 1) || now - s.t < (p.every || 12) * 1000) return false;
+    if (hint.classList.contains('gk-show') && now - hintAt < 2600 && !p.urgent) return false;
+    hideHint(); s.n++; s.t = now; hintAt = now; hintKey = k;
+    hint.className = 'gk-hint gk-show' + (p.warn ? ' gk-warn' : ''); hint.innerHTML = `<span class="gk-hi">${p.icon || (p.warn ? '⚠️' : '💡')}</span><span>${text}</span>`;
+    const top = o.hintTop ? o.hintTop() : goal.getBoundingClientRect().bottom + 6; hint.style.top = Math.round(top) + 'px';
+    let pt = p.point; if (p.target) { const r = p.target.getBoundingClientRect(); pt = { x: r.left + r.width / 2, y: r.top - 2 }; hintTarget = p.target; p.target.classList.add('gk-spot'); }
+    if (pt) { arrow.style.left = pt.x + 'px'; arrow.style.top = pt.y + 'px'; arrow.textContent = p.arrow || '👇'; arrow.classList.add('gk-show'); }
+    hintT = setTimeout(hideHint, p.ms || 5200); return true;
+  };
+  // tip(text, warn): the same hint as an inline block (for turn-based screens). Returns '' when hints are off.
+  api.tip = (text, warn, scope) => api.hintsOn(scope) && text ? `<div class="gk-tip${warn ? ' gk-warn' : ''}"><span>${warn ? '⚠️' : '💡'}</span><span>${text}</span></div>` : '';
+  // ---- "?" guide: one screen, plus the Hints toggle and any game toggles (e.g. sound) ----
+  const guide = el('div', 'gk-guide'); d.body.append(guide);
+  let guideHtml = o.guide || '';
+  api.setGuide = html => { guideHtml = html; };
+  function drawTogs() {
+    const box = guide.querySelector('.gk-togs'); if (!box) return;
+    box.innerHTML = `<button type="button" class="gk-btn gk-alt" id="gkHintTog">💡 Hints: ${api.hintsOn() ? 'On' : 'Off'}</button>` + (o.toggles || []).map((t, i) => `<button type="button" class="gk-btn gk-alt" data-i="${i}" id="gkTog${i}">${t.label()}</button>`).join('');
+    box.querySelector('#gkHintTog').onclick = () => api.setHints(!api.hintsOn());
+    box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { o.toggles[+b.dataset.i].tap(); drawTogs(); });
+  }
+  api.openGuide = () => {
+    if (guide.classList.contains('gk-show')) return;
+    guide.innerHTML = `<div class="gk-sheet" role="dialog"><h3>${o.title || 'How to play'}</h3><div id="gkGuideBody">${typeof guideHtml === 'function' ? guideHtml() : guideHtml}</div><div class="gk-togs"></div><button type="button" class="gk-btn" id="gkClose">Back to the game</button></div>`;
+    drawTogs(); guide.querySelector('#gkClose').onclick = api.closeGuide; guide.classList.add('gk-show'); hideHint(); setOpen(1);
+  };
+  api.closeGuide = () => { if (!guide.classList.contains('gk-show')) return; guide.classList.remove('gk-show'); setOpen(-1); };
+  q.onclick = api.openGuide;
+  // ---- feedback: floating +/- text at an element or page point; quick bump / flash on the thing that changed ----
+  api.bump = e => { if (!e) return; e.classList.remove('gk-bump'); void e.offsetWidth; e.classList.add('gk-bump'); };
+  api.flash = (e, good) => { if (!e) return; const c = good === false ? 'gk-flashbad' : 'gk-flashgood'; e.classList.remove('gk-flashgood', 'gk-flashbad'); void e.offsetWidth; e.classList.add(c); };
+  api.float = (at, text, good) => {
+    if (!at) return; const r = at.getBoundingClientRect ? at.getBoundingClientRect() : null;
+    const f = el('div', 'gk-float' + (good === true ? ' gk-good' : good === false ? ' gk-bad' : ''), text);
+    f.style.left = Math.max(30, Math.min(innerWidth - 30, r ? r.left + r.width / 2 : at.x)) + 'px'; f.style.top = Math.max(22, r ? r.top + 4 : at.y) + 'px';
+    d.body.append(f); const fr = f.getBoundingClientRect(); if (fr.right > innerWidth - 4) f.style.left = (parseFloat(f.style.left) - (fr.right - innerWidth + 4)) + 'px'; else if (fr.left < 4) f.style.left = (parseFloat(f.style.left) + 4 - fr.left) + 'px'; // keep it on screen
+    setTimeout(() => f.remove(), 1150); if (r) api.bump(at);
+  };
+  // delta(el, n, unit): "+3" in green or "-2" in red at the element
+  api.delta = (at, n, unit) => { if (n) api.float(at, (n > 0 ? '+' : '−') + Math.abs(n) + (unit || ''), n > 0); };
+  // ---- end-of-round summary block (returns HTML for the game's own end card) ----
+  api.summary = s => `<div class="gk-sum">${s.did ? `<div><small>How you did</small>${s.did}</div>` : ''}${s.helped ? `<div class="gk-s-good"><small>👍 Helped most</small>${s.helped}</div>` : ''}${s.hurt ? `<div class="gk-s-bad"><small>👎 Hurt most</small>${s.hurt}</div>` : ''}${s.tip ? `<div class="gk-s-tip"><small>💡 Tip for next time</small>${s.tip}</div>` : ''}</div>`;
+  // biggest positive and biggest negative entry of a {label: number} tally -> [bestLabel, bestValue, worstLabel, worstValue]
+  api.extremes = t => { let b = null, w = null; for (const k in t) { if (t[k] > 0 && (!b || t[k] > t[b])) b = k; if (t[k] < 0 && (!w || t[k] < t[w])) w = k; } return [b, b ? t[b] : 0, w, w ? t[w] : 0]; };
+  api.reset = () => { st = { seen: {}, rounds: {} }; api.store = st; save(); };
+  return api;
+}
+</script>
+<!-- GUIDE-KIT:END -->
 <script>
 // ================= TUNABLE CONSTANTS =================
 const ROUNDS            = 10;
@@ -166,7 +321,8 @@ const PRIVATE_JOB_PAY   = 5;     // pass on city work and take small private job
 const AD_CREDITS        = 15;
 const REP_VALUE         = 2;     // company value per reputation point
 const CONN_VALUE        = 1;     // company value per connection point
-const SOUND_ON          = true;
+const SOUND_ON          = true;  // master switch; players can also turn sound off in the ? guide
+const EASY_ROUNDS       = { 1: [0.93, 1.00], 2: [0.87, 0.98] }; // warm-up: how high the rivals bid (share of budget) in rounds 1 and 2. Later rounds: 0.80 to 0.97
 const MOVES = {
   donate:    { icon: '🎗️', name: "Donate to the mayor's campaign", cost: 20, eff: { conn: 12, op: -3 }, note: 'Connections ▲▲, Opinion ▼ (it is public record)' },
   community: { icon: '🛝', name: 'Fund a community playground',   cost: 20, eff: { rep: 6, op: 8 }, note: 'Good press: Opinion ▲▲, Reputation ▲' },
@@ -180,9 +336,11 @@ const MOVES = {
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } };
   const save = s => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const sign = n => (n > 0 ? '+' : '−') + Math.abs(n);
+  let S, store = load();
   let ac = null;
   function beep(freq, dur = 0.08, type = 'triangle', vol = 0.12) {
-    if (!SOUND_ON) return;
+    if (!SOUND_ON || store.sound === false) return;
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = freq; g.gain.value = vol;
       g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
@@ -227,30 +385,55 @@ const MOVES = {
   const crisis = CRISES[Math.floor(rng(hash('hustle' + today))() * CRISES.length)];
   const M = Object.assign({ cost: 1, mayor: 1, towerHit: 1, roadPay: 1, lobbyRisk: 1, budget: 1, community: 1, noTransit: false }, crisis.mod);
 
-  let S, store = load();
+  // ---------- guide: goal banner, "?" guide, first-time pop-ups, hints ----------
+  const soundLabel = () => store.sound !== false ? '🔊 Sound: On' : '🔇 Sound: Off';
+  const GK = GuideKit({ id: 'contracthustle', accent: '#ffb020', before: document.querySelector('header'),
+    goal: `<b>Grow your company's value</b> in ${ROUNDS} rounds by winning city contracts at a profit. Lose the public (Opinion under ${DIM_OPINION}) and the work dries up.`,
+    toggles: [{ label: soundLabel, tap: () => { store = load(); store.sound = store.sound === false; save(store); if (store.sound) sfx.good(); } }],
+    guide: () => `<p><b>Goal:</b> the highest company value after ${ROUNDS} rounds. Value = credits + half of any unpaid work + Reputation × ${REP_VALUE} + Connections.</p>
+      <h4>Each round</h4>
+      <div class="gk-leg"><i>1️⃣</i><span><b>Move (optional):</b> spend credits to raise one of your numbers.</span></div>
+      <div class="gk-leg"><i>2️⃣</i><span><b>Bid:</b> pick one contract and a price. You pay the build cost now and get your bid when it's finished.</span></div>
+      <h4>Your numbers</h4>
+      <div class="gk-leg"><i>🪙</i><span><b>Credits:</b> your cash. You need the build cost in hand to bid.</span></div>
+      <div class="gk-leg"><i>📊</i><span><b>Public Opinion:</b> the mayor favours popular firms. Under ${DIM_OPINION} you see one contract only, under ${FROZEN_OPINION} none.</span></div>
+      <div class="gk-leg"><i>⭐</i><span><b>Reputation</b> and 🤝 <b>Connections</b> add to the city's score for every bid you make, and count toward your final value.</span></div>
+      <h4>Bids</h4>
+      <p><b>Lowball</b> usually wins but the profit is thin, and thin jobs crack ${Math.round(CORNER_RISK * 100)}% of the time (Opinion ${CORNER_HIT.op}, Reputation ${CORNER_HIT.rep}). <b>Fair</b> is balanced. <b>Premium</b> pays most and rarely wins.</p>
+      <h4>Watch out</h4>
+      <p>A job that finishes after round ${ROUNDS} only counts half. The public dislikes towers, VIP boxes and car parks.</p>` });
+  window.__gk = GK;
+
   window.__hustle = { get S() { return S; }, M, crisis, RIVALS, odds: c => odds(c) };
 
   function newGame() {
     S = { round: 1, cash: START_CASH, op: START_OPINION, rep: START_REP, conn: START_CONN, phase: 'move', jobs: [], exposures: [],
-      offers: [], adUsed: false, won: 0, lost: 0, cracks: 0, done: false, news: [] };
+      offers: [], adUsed: false, won: 0, lost: 0, cracks: 0, done: false, news: [], tally: {}, bids: 0, passes: 0, leaks: 0, lateJobs: 0, broke: 0, lowOp: START_OPINION };
+    shown = null; hold = false;
     rollOffers(); render();
   }
   function budgetOf(c) { return Math.round(c.budget * M.budget * (c.kind === 'road' ? M.roadPay : 1)); }
   function costOf(c) { return Math.round(budgetOf(c) * (c.costShare || COST_SHARE) * M.cost / (c.kind === 'road' ? M.roadPay : 1)); }
   function rollOffers() {
-    const pool = CONTRACTS.filter(c => !(M.noTransit && c.kind === 'transit')).sort(() => Math.random() - .5);
-    S.offers = pool.slice(0, 2);
+    let pool = CONTRACTS.filter(c => !(M.noTransit && c.kind === 'transit'));
+    if (S.round === 1) pool = pool.filter(c => c.rounds === 1 && c.opWin > 0); // warm-up: small, quick jobs the public likes
+    S.offers = pool.sort(() => Math.random() - .5).slice(0, 2);
   }
   const visibleOffers = () => S.op < FROZEN_OPINION ? [] : S.op < DIM_OPINION ? S.offers.slice(0, 1) : S.offers;
   function apply(e) {
     for (const k in e) { if (k === 'op') S.op = clamp(S.op + e[k], 0, 100); else if (k === 'rep') S.rep = clamp(S.rep + e[k], 0, 100); else if (k === 'conn') S.conn = clamp(S.conn + e[k], 0, 100); else if (k === 'cash') S.cash += e[k]; }
+    S.lowOp = Math.min(S.lowOp, S.op);
   }
   const opWinOf = c => c.opWin < 0 && c.kind === 'tower' ? Math.round(c.opWin * M.towerHit) : c.opWin;
+  const tally = (label, n) => { S.tally[label] = (S.tally[label] || 0) + n; };
+  const worth = e => (e.rep || 0) * REP_VALUE + (e.conn || 0) * CONN_VALUE; // what a change in your numbers adds to company value
+  const finishes = c => S.round + c.rounds <= ROUNDS + 1;                   // will it be done (and paid in full) before the game ends?
 
   // ---------- city scoring ----------
   const mayorBias = () => (S.op - 50) * MAYOR_BIAS * M.mayor;
-  function scoreFor(bidShare, rep, conn, bias) { return PRICE_WEIGHT * (1 - bidShare) * 100 + REP_WEIGHT * rep + CONN_WEIGHT * conn + bias; }
-  function rivalShare() { return 0.80 + Math.random() * 0.17; }
+  function parts(bidShare, rep, conn, bias) { return { price: PRICE_WEIGHT * (1 - bidShare) * 100, rep: REP_WEIGHT * rep, conn: CONN_WEIGHT * conn, mayor: bias }; }
+  function scoreFor(bidShare, rep, conn, bias) { const p = parts(bidShare, rep, conn, bias); return p.price + p.rep + p.conn + p.mayor; }
+  function rivalShare() { const e = EASY_ROUNDS[S.round] || [0.80, 0.97]; return e[0] + Math.random() * (e[1] - e[0]); } // rivals bid high in the first rounds
   function odds(level) { // estimate your chance at a bid level by simulation
     let w = 0; const N = 300;
     for (let i = 0; i < N; i++) {
@@ -259,7 +442,25 @@ const MOVES = {
     }
     return w / N;
   }
-  const oddsWord = p => `<b>${Math.round(p * 100)}%</b>`;
+  const LEVEL_NAME = { low: 'Lowball', fair: 'Fair', high: 'Premium' };
+  const thinAt = (c, l) => { const bid = Math.round(budgetOf(c) * BID_LEVELS[l]); return (bid - costOf(c)) / bid < CORNER_MARGIN; };
+  // what a bid is worth on average, in value points: chance × (profit, less the average damage from cracks; half pay if it can't finish in time)
+  function expected(c, l, p) {
+    const bid = Math.round(budgetOf(c) * BID_LEVELS[l]), cost = costOf(c);
+    const gain = (finishes(c) ? bid : bid / 2) - cost + (finishes(c) ? worth({ rep: c.repDone }) : 0);
+    return p * (gain + (thinAt(c, l) ? CORNER_RISK * (worth(CORNER_HIT) - worth({ rep: c.repDone }) + CORNER_HIT.op) : 0));
+  }
+
+  // ---------- +/- pop-ups on whatever changed since the player last saw the board ----------
+  let shown = null, hold = false;
+  function flush() {
+    const cur = { cash: S.cash, op: Math.round(S.op), rep: S.rep, conn: S.conn, val: value().total };
+    if (hold || document.querySelector('.overlay.show')) { if (!shown) shown = cur; return; }
+    if (shown) [['cash', 'creditsBtn', '🪙'], ['op', 'opNum', ''], ['rep', 'repNum', ''], ['conn', 'connNum', ''], ['val', 'valPill', '']].forEach(([k, id, unit], i) => {
+      const d = cur[k] - shown[k]; if (d) setTimeout(() => { GK.delta($(id), d, unit); GK.flash($(k === 'op' ? 'opBox' : k === 'rep' ? 'repBox' : k === 'conn' ? 'connBox' : id), k === 'cash' ? d > 0 : d > 0); }, i * 110);
+    });
+    shown = cur;
+  }
 
   // ---------- render ----------
   function mayorMood() {
@@ -269,9 +470,11 @@ const MOVES = {
     if (S.op >= FROZEN_OPINION) return ['😬', '"I can\'t be seen with you right now. One contract, max."'];
     return ['🙈', '"Who? Never heard of them." (You\'re frozen out of city work.)'];
   }
+  function effText(e) { const n = { conn: 'Connections', rep: 'Reputation', op: 'Opinion' }; return Object.keys(e).map(k => `<span class="${e[k] > 0 ? 'up' : 'dn'}">${n[k]} ${sign(e[k])}</span>`).join(' · '); }
+  function moveEff(k) { const e = { ...MOVES[k].eff }; if (k === 'community') e.op = Math.round(e.op * M.community); return e; }
   function render() {
     $('roundPill').textContent = `Round ${Math.min(S.round, ROUNDS)}/${ROUNDS}`;
-    $('cashPill').textContent = '🪙 ' + S.cash;
+    $('cashPill').textContent = '🪙 ' + S.cash; $('valPill').textContent = '📈 Value ' + value().total;
     $('opNum').textContent = Math.round(S.op); $('opBar').style.width = S.op + '%';
     $('opBar').style.background = S.op >= 50 ? 'var(--good)' : S.op >= DIM_OPINION ? 'var(--warn)' : 'var(--bad)';
     $('repNum').textContent = S.rep; $('repBar').style.width = S.rep + '%';
@@ -279,90 +482,154 @@ const MOVES = {
     const [f, l] = mayorMood(); $('mFace').textContent = f; $('mLine').textContent = l;
     const main = $('main');
     if (S.phase === 'move') {
-      main.innerHTML = `<h3 class="step">1 · Make a move (optional)</h3><div class="moves">` +
-        Object.entries(MOVES).map(([k, m]) => `<button class="move" data-k="${k}" ${m.cost > S.cash ? 'disabled' : ''}><b>${m.icon} ${m.name}</b><span><span class="c">${m.cost}🪙</span> · ${k === 'lobby' && M.lobbyRisk > 1 ? m.note.replace('30%', Math.round(m.risk * M.lobbyRisk * 100) + '%') : m.note}</span></button>`).join('') +
-        `<button class="move" data-k="skip"><b>⏭️ Skip</b><span>Save your credits for the bid.</span></button></div>` + jobsLine();
-      main.querySelectorAll('.move').forEach(b => b.onclick = () => doMove(b.dataset.k));
+      const offers = visibleOffers(), cheapest = offers.length ? Math.min(...offers.map(costOf)) : 0, lobbyRisk = Math.round(MOVES.lobby.risk * M.lobbyRisk * 100);
+      const short = k => offers.length && S.cash >= cheapest && S.cash - MOVES[k].cost < cheapest; // this move would leave too little to build anything
+      main.innerHTML = `<h3 class="step">Step 1 of 2 · Make a move (optional)</h3>` + GK.tip(...moveTip(offers, cheapest)) +
+        `<div class="moves"><button class="move skip${S.round === 1 && GK.hintsOn() ? ' pick' : ''}" data-k="skip"><b>⏭️ Skip the move</b><span>Free. Keep your credits for the bid.</span></button>` +
+        Object.entries(MOVES).map(([k, m]) => `<button class="move" data-k="${k}" ${m.cost > S.cash ? 'disabled' : ''}><b>${m.icon} ${m.name}</b><span><span class="c">${m.cost}🪙</span> → ${effText(moveEff(k))}${k === 'lobby' ? `<br>${lobbyRisk}% risk of a leak: ${effText(m.exposed)}` : k === 'donate' ? ' (public record)' : ''}${short(k) ? '<br><span class="badge warn">⚠ leaves too little to bid</span>' : ''}</span></button>`).join('') + `</div>` +
+        (offers.length ? `<div class="peek">Up for bidding next: ${offers.map(c => `<b>${c.icon} ${c.name}</b> (build cost ~${costOf(c)}🪙)`).join(' · ')}</div>` : '') + jobsLine();
+      main.querySelectorAll('.move').forEach(b => b.onclick = () => doMove(b.dataset.k, b));
     } else if (S.phase === 'bid') {
-      const offers = visibleOffers();
-      let h = `<h3 class="step">2 · Bid for a contract</h3>`;
-      if (!offers.length) h += `<div class="frozen">🙈 <b>Frozen out.</b><br>The mayor won't return your calls. Public Opinion is under ${FROZEN_OPINION}. Fund something nice to win them back.</div>`;
+      const P = { low: odds('low'), fair: odds('fair'), high: odds('high') }, best = bestBid(visibleOffers(), P);
+      const offers = visibleOffers().slice().sort((a, z) => GK.hintsOn() && best ? (z === best.c) - (a === best.c) : 0); // with hints on, the recommended contract is shown first
+      let h = `<h3 class="step">Step 2 of 2 · Bid for one contract</h3>` + GK.tip(...bidTip(offers, P, best));
+      if (!offers.length) h += `<div class="frozen">🙈 <b>Frozen out.</b><br>The mayor won't return your calls. Public Opinion is under ${FROZEN_OPINION}. Pass this round, then fund the playground (Opinion ${sign(moveEff('community').op)}) to win them back.</div>`;
+      let anyThin = false;
       offers.forEach((c, i) => {
-        const cost = costOf(c), b = budgetOf(c), ow = opWinOf(c);
-        h += `<div class="contract"><div class="top"><div class="ic">${c.icon}</div><div><h4>${c.name}</h4><div class="facts">City budget <b>${b}🪙</b> · your cost ~<b>${cost}🪙</b> · ${c.rounds} round${c.rounds > 1 ? 's' : ''}<br>Public: ${ow > 0 ? `<span class="up">likes it (+${ow})</span>` : ow < 0 ? `<span class="dn">hates it (${ow})</span>` : 'shrugs'}${c.opDone ? ` · <span class="up">+${c.opDone} when done</span>` : ''}</div></div></div><div class="bids">` +
+        const cost = costOf(c), b = budgetOf(c), ow = opWinOf(c), late = !finishes(c), isBest = best && best.c === c && GK.hintsOn();
+        h += `<div class="contract${isBest ? ' best' : ''}"><div class="top"><div class="ic">${c.icon}</div><div><h4>${c.name}${isBest ? '<span class="badge">⭐ Best value</span>' : ''}</h4><div class="facts">Pay <b>~${cost}🪙 now</b> to build · paid your bid in <b>${c.rounds} round${c.rounds > 1 ? 's' : ''}</b><br>Public: ${ow > 0 ? `<span class="up">likes it (Opinion +${ow})</span>` : ow < 0 ? `<span class="dn">hates it (Opinion ${sign(ow)})</span>` : 'shrugs'}${c.opDone ? ` · <span class="up">+${c.opDone} more when done</span>` : ''}${late ? `<br><span class="badge warn">⚠ Finishes after round ${ROUNDS}: only half the pay counts</span>` : ''}</div></div></div><div class="bids">` +
           Object.keys(BID_LEVELS).map(l => {
-            const amt = Math.round(b * BID_LEVELS[l]), p = odds(l), can = S.cash >= cost;
-            return `<button class="bid ${l}" data-i="${i}" data-l="${l}" ${can ? '' : 'disabled'}>${l === 'low' ? 'Lowball' : l === 'fair' ? 'Fair' : 'Premium'} ${amt}<small>${can ? 'odds ' + oddsWord(p) + ' · +' + (amt - cost) : 'need ' + cost + '🪙'}</small></button>`;
+            const amt = Math.round(b * BID_LEVELS[l]), can = S.cash >= cost, thin = thinAt(c, l); if (thin && can) anyThin = true;
+            return `<button class="bid ${l}${isBest && best.l === l ? ' pick' : ''}" data-i="${i}" data-l="${l}" ${can ? '' : 'disabled'}>${LEVEL_NAME[l]} ${amt}<small>${can ? `${Math.round(P[l] * 100)}% to win<br>profit +${amt - cost}${thin ? ' ⚠' : ''}` : 'need ' + cost + '🪙<br>to build'}</small></button>`;
           }).join('') + `</div></div>`;
       });
-      h += `<button class="pass" id="passBtn">🔧 Pass: small private jobs (+${PRIVATE_JOB_PAY}🪙)</button>` + jobsLine();
+      if (anyThin) h += `<p class="thinNote">⚠ Thin profit: the crew may cut corners. ${Math.round(CORNER_RISK * 100)}% chance of cracks when it's finished (Opinion ${sign(CORNER_HIT.op)}, Reputation ${sign(CORNER_HIT.rep)}).</p>`;
+      h += `<button class="pass" id="passBtn">🔧 Pass: small private jobs (+${PRIVATE_JOB_PAY}🪙, no risk)</button>` + jobsLine();
       main.innerHTML = h;
       main.querySelectorAll('.bid').forEach(b => b.onclick = () => doBid(offers[+b.dataset.i], b.dataset.l));
       $('passBtn').onclick = () => doPass();
     } else main.innerHTML = '';
+    flush(); if (!hold && !S.done) tour();
   }
   function jobsLine() {
     if (!S.jobs.length) return '';
-    return `<p class="fine" style="color:var(--muted);margin:2px 4px">🚧 Building: ${S.jobs.map(j => `${j.c.icon} ${j.c.name} (paid ${j.bid}🪙 in ${j.due - S.round} round${j.due - S.round === 1 ? '' : 's'})`).join(', ')}</p>`;
+    return `<p class="fine" id="jobsLine" style="color:var(--muted);margin:2px 4px">🚧 Building now: ${S.jobs.map(j => `${j.c.icon} ${j.c.name} (pays you <b style="color:var(--text)">${j.bid}🪙</b> in ${j.due - S.round} round${j.due - S.round === 1 ? '' : 's'})`).join(', ')}</p>`;
+  }
+
+  // ---------- hints: what to do next, what you're missing, what needs fixing ----------
+  function moveTip(offers, cheapest) {
+    const playOp = sign(moveEff('community').op), left = ROUNDS - S.round + 1;
+    if (S.op < FROZEN_OPINION) return [`You're frozen out of city work. Fix that first: <b>🛝 the playground</b> gives Opinion ${playOp}.`, true];
+    if (S.op < DIM_OPINION + 6) return [`Public Opinion is ${Math.round(S.op)} and dropping, fix that next: <b>🛝 the playground</b> gives ${playOp}. Under ${DIM_OPINION} you only get one contract to bid on.`, true];
+    if (offers.length && S.cash < cheapest) return [`You have ${S.cash}🪙 and the cheapest build costs ${cheapest}🪙. <b>Skip</b> the move and pass this round: your running jobs will pay out soon.`, true];
+    if (S.round === 1) return ['First round: your rivals are busy, so a Fair bid should win. No move needed yet. Tap <b>Skip</b> and look at the contracts.', false];
+    if (left <= 1) return ['Last round: a move can\'t earn its cost back now. <b>Skip</b> unless you need it to win this bid.', false];
+    const pf = odds('fair');
+    if (pf < 0.4) { const weakConn = S.conn * CONN_WEIGHT < S.rep * REP_WEIGHT; return [`A Fair bid only wins about ${Math.round(pf * 100)}% of the time right now. ${weakConn && S.op >= 45 ? `<b>🎗️ Donate</b>: +${MOVES.donate.eff.conn} Connections lifts every bid from now on.` : `<b>🛝 The playground</b> lifts Reputation and Opinion, which helps every bid from now on.`}`, false]; }
+    if (S.round <= 3) return ['Moves are investments: more Reputation or Connections means better odds on <b>every</b> later bid. They also count toward your final value.', false];
+    return ['', false];
+  }
+  function bestBid(offers, P) { // the contract and price with the best expected gain that you can afford
+    let best = null;
+    offers.forEach(c => { if (S.cash < costOf(c)) return; Object.keys(BID_LEVELS).forEach(l => { let ev = expected(c, l, P[l]); if (opWinOf(c) < 0) ev += P[l] * opWinOf(c) * (S.op < 50 ? 2 : 1); if (!best || ev > best.ev) best = { c, l, ev }; }); });
+    return best && best.ev > PRIVATE_JOB_PAY ? best : null;
+  }
+  function bidTip(offers, P, best) {
+    if (!offers.length) return [`Nothing to bid on this round. <b>Pass</b> (+${PRIVATE_JOB_PAY}🪙), then fund the playground next round.`, true];
+    if (offers.every(c => S.cash < costOf(c))) return [`You can't afford either build cost. <b>Pass</b> this round (+${PRIVATE_JOB_PAY}🪙) and wait for your running jobs to pay out.`, true];
+    if (!best) return [`Neither contract is worth it right now${offers.some(c => !finishes(c)) ? ' (they finish after the last round, so only half the pay counts)' : ''}. <b>Pass</b> is the safe choice.`, true];
+    const c = best.c, bid = Math.round(budgetOf(c) * BID_LEVELS[best.l]), profit = bid - costOf(c), other = offers.find(o => o !== c);
+    let why = other && S.cash >= costOf(other) ? (profit / c.rounds >= (Math.round(budgetOf(other) * BID_LEVELS[best.l]) - costOf(other)) / other.rounds ? 'pays the most for the least time' : opWinOf(other) < 0 ? 'keeps the public on your side' : 'adds the most overall (profit plus the Reputation it earns)') : 'is your best option';
+    return [`<b>${c.icon} ${c.name}</b> ${why}. Bid <b>${LEVEL_NAME[best.l]}</b>: about ${Math.round(P[best.l] * 100)}% to win, +${profit}🪙${c.rounds > 1 ? ` in ${c.rounds} rounds` : ' next round'}.` + (opWinOf(c) < 0 ? ` The public won't like it (Opinion ${sign(opWinOf(c))}).` : '') + (c.rounds > 1 && S.cash - costOf(c) < 35 ? ` It ties up your credits: you'd have ${S.cash - costOf(c)}🪙 left for the next ${c.rounds - 1} round${c.rounds > 2 ? 's' : ''}.` : ''), false];
+  }
+
+  // ---------- first-time pop-ups: each thing is explained once, when it first matters ----------
+  function tour() {
+    if (S.phase === 'move') {
+      if (GK.first('welcome', { icon: '🏗️', title: 'Your firm in 20 seconds', tag: 'Start here', text: `You start with <b>${START_CASH} credits</b> (🪙). Every round has two steps: <b>1.</b> an optional move, <b>2.</b> a bid for a city contract.<br>After ${ROUNDS} rounds, your <b>company value</b> (📈 top right) is your score.` })) GK.first('moves', { icon: '🎯', title: 'Step 1: a move', target: document.querySelector('.moves'), text: 'A move spends credits to raise one of your numbers. It\'s optional, and each card shows exactly what it changes.<br><b>First round? Tap Skip</b> and look at the contracts.' });
+      if (S.jobs.length && GK.first('building', { icon: '🚧', title: 'Why your credits went down', target: $('jobsLine'), text: 'You paid the <b>build cost</b> up front. The city pays your full <b>bid</b> when the job is finished (see "Building now"). Keep enough credits spare for the next build.' })) return;
+      if (Math.round(S.op) !== START_OPINION && GK.first('opinion', { icon: '📊', title: 'Public Opinion of your firm', target: $('opBox'), text: `What you build and how you play moves it. The mayor favours popular firms in every bid.<br>Drop <b>under ${DIM_OPINION}</b> and you only see one contract a round. <b>Under ${FROZEN_OPINION}</b> you're frozen out.` })) return;
+      if (S.op < DIM_OPINION && S.op >= FROZEN_OPINION && GK.first('dim', { icon: '😬', title: 'The mayor is keeping a distance', text: `Public Opinion is under ${DIM_OPINION}, so you only get <b>one contract</b> to bid on. The playground (Opinion ${sign(moveEff('community').op)}) is the quickest way back.` })) return;
+      if (S.op < FROZEN_OPINION && GK.first('frozen', { icon: '🙈', title: 'Frozen out', text: `Public Opinion is under ${FROZEN_OPINION}: <b>no city contracts</b> until it recovers. Fund the playground and take private jobs meanwhile.` })) return;
+    } else if (S.phase === 'bid') {
+      if (GK.first('bid', { icon: '📝', title: 'Step 2: bid for one contract', target: document.querySelector('.contract'), text: 'Pick a contract and a price. You <b>pay the build cost now</b> and the city pays your <b>bid when it\'s finished</b>.<br>A lower bid wins more often but earns less. Each button shows your chance and your profit.' }))
+        GK.first('score', { icon: '🏛️', title: 'How the city picks a winner', target: $('repBox').parentNode, text: 'Every bid gets a city score: <b>price</b> (cheaper scores higher) + ⭐ <b>Reputation</b> + 🤝 <b>Connections</b>. The mayor adds a bonus for popular firms. Two rival firms bid against you every time.' });
+    }
   }
 
   // ---------- actions ----------
-  function doMove(k) {
+  function doMove(k, btn) {
     sfx.tap();
     if (k !== 'skip') {
       const m = MOVES[k]; S.cash -= m.cost;
-      const e = { ...m.eff }; if (k === 'community') e.op = Math.round(e.op * M.community);
-      apply(e);
+      const e = moveEff(k);
+      apply(e); tally(k === 'donate' ? 'Donations' : k === 'community' ? 'Community playgrounds' : 'Lobbying lunches', worth(e) - m.cost);
       if (k === 'lobby' && Math.random() < m.risk * M.lobbyRisk) S.exposures.push(S.round + 1);
       toast(`${m.icon} ${k === 'donate' ? 'Donation logged.' : k === 'community' ? 'Ribbon cut! Kids cheer.' : 'Lunch was long. Wine was expensive.'}`);
     }
     S.phase = 'bid'; render();
   }
   function doBid(c, level) {
-    const b = budgetOf(c), bid = Math.round(b * BID_LEVELS[level]);
-    const mine = scoreFor(BID_LEVELS[level], S.rep, S.conn, mayorBias()) + (Math.random() * 2 - 1) * SCORE_NOISE;
-    const rows = [{ name: 'Halden Build Co. (you)', bid, score: mine, me: true }];
-    RIVALS.forEach(r => { const sh = rivalShare(); rows.push({ name: r.icon + ' ' + r.name, bid: Math.round(b * sh), score: scoreFor(sh, r.rep, r.conn, 0) + (Math.random() * 2 - 1) * SCORE_NOISE }); });
+    const b = budgetOf(c), bid = Math.round(b * BID_LEVELS[level]), before = { cash: S.cash, op: S.op };
+    const luck = () => (Math.random() * 2 - 1) * SCORE_NOISE, row = (name, bid, share, rep, conn, bias, me) => { const p = parts(share, rep, conn, bias), l = luck(); return { name, bid, p, luck: l, score: p.price + p.rep + p.conn + p.mayor + l, me }; };
+    const rows = [row('Halden Build Co. (you)', bid, BID_LEVELS[level], S.rep, S.conn, mayorBias(), true)];
+    RIVALS.forEach(r => { const sh = rivalShare(); rows.push(row(r.icon + ' ' + r.name, Math.round(b * sh), sh, r.rep, r.conn, 0, false)); });
     rows.sort((a, z) => z.score - a.score);
-    const win = rows[0].me;
-    let line;
+    const win = rows[0].me, me = rows.find(r => r.me);
+    S.bids++;
+    let line, why, chips = [];
     if (win) {
       const est = costOf(c), real = Math.round(est * (1 + (Math.random() * 2 - 1) * COST_WOBBLE));
       S.cash -= real; S.won++;
-      const thin = (bid - real) / bid < CORNER_MARGIN;
-      S.jobs.push({ c, bid, due: S.round + c.rounds, cracks: thin && Math.random() < CORNER_RISK });
+      const thin = (bid - real) / bid < CORNER_MARGIN, late = !finishes(c);
+      S.jobs.push({ c, bid, real, due: S.round + c.rounds, cracks: thin && Math.random() < CORNER_RISK });
+      if (late) S.lateJobs++;
       apply({ op: opWinOf(c) });
-      line = `You won! Build cost ${real}🪙 paid now; the city pays you ${bid}🪙 in ${c.rounds} round${c.rounds > 1 ? 's' : ''}.${thin ? ' <b style="color:var(--warn)">Thin margin: the crew may cut corners.</b>' : ''}`;
+      const edge = ['price', 'rep', 'conn', 'mayor'].map(k => [k, me.p[k] - rows[1].p[k]]).sort((a, z) => z[1] - a[1])[0];
+      why = `You won by ${Math.max(1, Math.round(me.score - rows[1].score))} point${Math.round(me.score - rows[1].score) === 1 ? '' : 's'}. Your <b>${{ price: 'price', rep: 'Reputation', conn: 'Connections', mayor: 'standing with the mayor' }[edge[0]]}</b> made the difference.`;
+      line = `Build cost <b>${real}🪙</b> paid now. The city pays you <b>${bid}🪙</b> in ${c.rounds} round${c.rounds > 1 ? 's' : ''}: <b>profit +${bid - real}</b>.${thin ? ' <b style="color:var(--warn)">Thin margin: the crew may cut corners.</b>' : ''}${late ? ` <b style="color:var(--warn)">It won't be finished by round ${ROUNDS}, so only half counts.</b>` : ''}`;
+      chips = [[`🪙 −${real} now`, false], [`🪙 +${bid} in ${c.rounds} round${c.rounds > 1 ? 's' : ''}`, true]];
+      if (opWinOf(c)) chips.push([`Opinion ${sign(opWinOf(c))}`, opWinOf(c) > 0]);
       sfx.good();
-    } else { S.lost++; line = `${rows[0].name.replace(/^\S+ /, '')} got it. ${rows[0].bid < bid ? 'They were cheaper.' : 'They had better friends or a better name.'}`; sfx.bad(); }
-    showResult(`${c.icon} ${c.name}`, rows, line, win);
+    } else {
+      S.lost++;
+      const w = rows[0], gap = ['price', 'rep', 'conn', 'mayor'].map(k => [k, w.p[k] - me.p[k]]).sort((a, z) => z[1] - a[1])[0];
+      const fix = { price: 'A lower bid would have closed the gap.', rep: 'Build Reputation: 🛝 fund a playground, or finish jobs without cracks.', conn: 'Build Connections: 🎗️ a donation adds ' + MOVES.donate.eff.conn + '.', mayor: 'Raise Public Opinion: the mayor backs popular firms.' }[gap[0]];
+      why = `You lost by ${Math.max(1, Math.round(w.score - me.score))} point${Math.round(w.score - me.score) === 1 ? '' : 's'}. ${gap[1] > 0.5 ? `${w.name.replace(/^\S+ /, '')} beat you most on <b>${{ price: 'price', rep: 'Reputation', conn: 'Connections', mayor: 'the mayor\'s favour' }[gap[0]]}</b> (${Math.round(w.p[gap[0]])} points to your ${Math.round(me.p[gap[0]])}). ${fix}` : 'It came down to luck this time.'}`;
+      line = 'Nothing spent, nothing earned this round.'; chips = [['No change', null]]; sfx.bad();
+    }
+    showResult(`${c.icon} ${c.name}`, rows, line, win, why, chips);
+    if (win && S.jobs[S.jobs.length - 1] && (bid - S.jobs[S.jobs.length - 1].real) / bid < CORNER_MARGIN) GK.first('thin', { icon: '🧱', title: 'Thin margin', top: true, text: `Your profit on this job is under ${Math.round(CORNER_MARGIN * 100)}% of the bid, so the crew may cut corners. There's a <b>${Math.round(CORNER_RISK * 100)}% chance of cracks</b> when it's finished: Opinion ${CORNER_HIT.op}, Reputation ${CORNER_HIT.rep}. A Fair bid avoids that.` });
   }
-  function doPass() { S.cash += PRIVATE_JOB_PAY; sfx.cash(); showResult('Private jobs', null, `Kitchens, sheds and one very fancy dog house: +${PRIVATE_JOB_PAY}🪙.`, false); }
+  function doPass() { if (visibleOffers().length && visibleOffers().every(c => S.cash < costOf(c))) S.broke++; S.cash += PRIVATE_JOB_PAY; S.passes++; tally('Private jobs', PRIVATE_JOB_PAY); sfx.cash(); showResult('Private jobs', null, `Kitchens, sheds and one very fancy dog house.`, false, '', [[`🪙 +${PRIVATE_JOB_PAY}`, true]]); }
 
-  function showResult(title, rows, line, win) {
-    S.phase = 'result'; render();
+  function showResult(title, rows, line, win, why, chips) {
+    S.phase = 'result'; hold = true; render();
+    const pts = r => `price ${Math.round(r.p.price)} + reputation ${Math.round(r.p.rep)} + connections ${Math.round(r.p.conn)}${Math.round(r.p.mayor) ? ` ${r.p.mayor > 0 ? '+' : '−'} mayor ${Math.abs(Math.round(r.p.mayor))}` : ''}${Math.round(r.luck) ? ` ${r.luck > 0 ? '+' : '−'} luck ${Math.abs(Math.round(r.luck))}` : ''}`;
     $('rTitle').textContent = rows ? (win ? '🎉 Contract won' : 'Contract lost') : '🔧 Quiet round';
     $('rSub').textContent = title;
-    $('rTable').innerHTML = rows ? `<tr><td><b>Firm</b></td><td class="n"><b>Bid</b></td><td class="n"><b>City score</b></td></tr>` + rows.map((r, i) => `<tr class="${i === 0 ? 'win' : ''}"><td>${i === 0 ? '🏆 ' : ''}${r.name}</td><td class="n">${r.bid}</td><td class="n">${Math.round(r.score)}</td></tr>`).join('') : '';
+    $('rTable').innerHTML = rows ? `<tr><td><b>Firm</b></td><td class="n"><b>Bid</b></td><td class="n"><b>City score</b></td></tr>` + rows.map((r, i) => `<tr class="${i === 0 ? 'win' : ''}"><td>${i === 0 ? '🏆 ' : ''}${r.name}<small>${pts(r)}</small></td><td class="n">${r.bid}</td><td class="n">${Math.round(r.score)}</td></tr>`).join('') : '';
+    $('rWhy').innerHTML = why || ''; $('rWhy').style.display = why ? '' : 'none';
     $('rLine').innerHTML = line;
+    $('rChips').innerHTML = (chips || []).map(([t, good]) => `<span class="chip ${good === true ? 'up' : good === false ? 'dn' : ''}">${t}</span>`).join('');
     // end of round: jobs finishing, exposures, then next round's news
     const news = [];
     S.round++;
     S.jobs = S.jobs.filter(j => {
       if (j.due > S.round) return true;
-      if (j.cracks) { apply(CORNER_HIT); S.cash += j.bid; S.cracks++; news.push({ h: `CRACKS FOUND IN ${j.c.name.toUpperCase()}`, s: 'Inspectors blame "creative" concrete. Halden Build is paid, but nobody is happy.', e: `Paid ${j.bid}🪙 · Opinion ${CORNER_HIT.op} · Reputation ${CORNER_HIT.rep}`, bad: true }); }
-      else { apply({ op: j.c.opDone, rep: j.c.repDone }); S.cash += j.bid; news.push({ h: `${j.c.name.toUpperCase()} OPENS ON TIME`, s: 'The mayor cuts the ribbon. Somebody brings cake.', e: `Paid ${j.bid}🪙${j.c.opDone ? ' · Opinion +' + j.c.opDone : ''} · Reputation +${j.c.repDone}` }); }
+      if (j.cracks) { apply(CORNER_HIT); S.cash += j.bid; S.cracks++; tally(`Profit from ${j.c.name}`, j.bid - j.real); tally('Cracks in thin-margin jobs', worth(CORNER_HIT)); news.push({ h: `CRACKS FOUND IN ${j.c.name.toUpperCase()}`, s: 'Inspectors blame "creative" concrete. Halden Build is paid, but nobody is happy.', e: `Paid ${j.bid}🪙 · Opinion ${CORNER_HIT.op} · Reputation ${CORNER_HIT.rep}`, bad: true }); }
+      else { apply({ op: j.c.opDone, rep: j.c.repDone }); S.cash += j.bid; tally(`Profit from ${j.c.name}`, j.bid - j.real + worth({ rep: j.c.repDone })); news.push({ h: `${j.c.name.toUpperCase()} OPENS ON TIME`, s: 'The mayor cuts the ribbon. Somebody brings cake.', e: `Paid ${j.bid}🪙${j.c.opDone ? ' · Opinion +' + j.c.opDone : ''} · Reputation +${j.c.repDone}` }); }
       return false;
     });
-    S.exposures = S.exposures.filter(r => { if (r <= S.round) { apply(MOVES.lobby.exposed); news.push({ h: 'BUILDER\'S BOOZY LUNCH WITH OFFICIALS LEAKED', s: 'The receipt included a 400-credit bottle and "dessert for the committee".', e: 'Opinion −15 · Reputation −8 · Connections −10', bad: true }); return false; } return true; });
+    S.exposures = S.exposures.filter(r => { if (r <= S.round) { apply(MOVES.lobby.exposed); S.leaks++; tally('The leaked lobbying lunch', worth(MOVES.lobby.exposed)); news.push({ h: 'BUILDER\'S BOOZY LUNCH WITH OFFICIALS LEAKED', s: 'The receipt included a 400-credit bottle and "dessert for the committee".', e: 'Opinion −15 · Reputation −8 · Connections −10', bad: true }); return false; } return true; });
     if (S.op < FROZEN_OPINION) news.push({ h: 'MAYOR CUTS TIES WITH HALDEN BUILD', s: '"We are reviewing all contracts," says City Hall.', e: 'No city contracts until opinion recovers', bad: true });
-    $('rNews').innerHTML = news.map(n => `<div class="news"><b>${n.h}</b><span>${n.s}</span><em style="color:${n.bad ? '#b3261e' : '#1d6b3a'}">${n.e}</em></div>`).join('');
+    $('rNews').innerHTML = (news.length ? '<p class="also">Also this round</p>' : '') + news.map(n => `<div class="news"><b>${n.h}</b><span>${n.s}</span><em style="color:${n.bad ? '#b3261e' : '#1d6b3a'}">${n.e}</em></div>`).join('');
     if (news.some(n => n.bad)) setTimeout(sfx.bad, 300); else if (news.length) setTimeout(sfx.cash, 300);
-    $('rOk').textContent = S.round > ROUNDS ? 'See final value' : 'Next round';
-    $('resultOv').classList.add('show');
+    $('rOk').textContent = S.round > ROUNDS ? 'See final value' : `Next: round ${S.round} of ${ROUNDS}`;
+    $('resultOv').classList.add('show'); $('resultOv').firstElementChild.scrollTop = 0;
   }
   $('rOk').onclick = () => {
-    $('resultOv').classList.remove('show');
+    $('resultOv').classList.remove('show'); hold = false;
     if (S.round > ROUNDS) return endGame();
     S.phase = 'move'; rollOffers(); render();
   };
@@ -371,20 +638,40 @@ const MOVES = {
     const unpaid = S.jobs.reduce((s, j) => s + j.bid, 0);
     return { cash: S.cash, unpaid: Math.round(unpaid / 2), rep: S.rep * REP_VALUE, conn: S.conn * CONN_VALUE, total: S.cash + Math.round(unpaid / 2) + S.rep * REP_VALUE + S.conn * CONN_VALUE };
   }
+  // how you did, what helped most, what hurt most, one tip
+  function summary(v) {
+    S.jobs.forEach(j => tally(`${j.c.name} (not finished in time)`, Math.round(j.bid / 2) - j.real));
+    const [bk, bv, wk, wv] = GK.extremes(S.tally), start = START_CASH + START_REP * REP_VALUE + START_CONN * CONN_VALUE, moveLoss = /Donations|playgrounds|lunches/.test(wk || '');
+    const did = `Company value <b>${v.total}</b>, ${v.total >= start ? 'up' : 'down'} ${Math.abs(v.total - start)} from ${start}. Won <b>${S.won} of ${S.bids}</b> bids. Public Opinion ended at ${Math.round(S.op)}.`;
+    const helped = bk ? `${bk}: <b>+${bv}</b> value` : 'Nothing added value this time.';
+    const hurt = wk ? `${wk}: <b>−${Math.abs(wv)}</b> value${moveLoss ? ' (moves only pay back by winning you bids)' : ''}` : S.lost ? `${S.lost} lost bid${S.lost > 1 ? 's' : ''}: rounds with no income` : 'Nothing. A clean game.';
+    const tip = S.cracks ? `Thin-margin jobs cracked ${S.cracks} time${S.cracks > 1 ? 's' : ''}. When a bid shows ⚠, go one price level up.`
+      : S.leaks ? 'The lobbying lunch leaked. A donation costs more but can\'t blow up in your face.'
+      : S.lateJobs || S.jobs.length ? `A job that isn't finished by round ${ROUNDS} only counts half. In the last rounds, pick 1-round jobs.`
+      : S.lowOp < DIM_OPINION ? `Opinion fell under ${DIM_OPINION}, which cost you contracts to bid on. Avoid towers and car parks, or balance them with a playground.`
+      : S.bids && S.lost / S.bids > 0.5 ? 'You lost more than half your bids. Raise Reputation or Connections early: they lift every later bid.'
+      : S.broke >= 2 ? `For ${S.broke} rounds you couldn't afford any build. Before taking a big job, check you'll have credits left to bid while it's being built.`
+      : S.passes >= 4 ? 'You passed a lot. Even a Lowball win on a small job beats +5 from private jobs.'
+      : moveLoss ? 'Moves cost more than they add unless they win you bids. Make them early, not late.'
+      : v.cash > 150 ? 'You finished with a lot of unspent credits. Bigger contracts in the middle rounds would have put them to work.'
+      : 'Try a bigger contract in rounds 3 to 7, while there\'s still time for it to finish and pay in full.';
+    return GK.summary({ did, helped, hurt, tip });
+  }
   function endGame() {
-    S.done = true; S.phase = 'end'; render();
-    const v = value(), best = store.best || 0, isBest = v.total > best;
+    S.done = true; S.phase = 'end'; hold = true; render();
+    const v = value(); store = load(); const best = store.best || 0, isBest = v.total > best;
     if (isBest) { store.best = v.total; save(store); }
     $('endScore').textContent = v.total;
     $('endBreak').textContent = `Cash ${v.cash} + unpaid work ${v.unpaid} + reputation ${v.rep} + connections ${v.conn}`;
     $('endLine').textContent = S.op >= 60 ? 'The city loves you. The mayor wants a photo.' : S.op >= DIM_OPINION ? 'Solid. Nobody is writing songs about you, but nobody is protesting either.' : 'Rich-ish, but the public is not a fan. Next mayor might not be either.';
     $('endIcon').textContent = S.op >= 60 ? '🏆' : S.op >= DIM_OPINION ? '🏁' : '😬';
     $('endBest').textContent = isBest ? '★ New best!' : `Best: ${best}`;
-    $('endOv').classList.add('show'); sfx.end();
+    $('endSum').innerHTML = summary(v); GK.roundDone();
+    $('endOv').classList.add('show'); $('endOv').firstElementChild.scrollTop = 0; sfx.end();
   }
 
   // ---------- credits placeholders ----------
-  $('creditsBtn').onclick = () => { if (!S || S.done) return; $('adAmt').textContent = AD_CREDITS; $('adBtn').disabled = S.adUsed; $('adBtn').style.opacity = S.adUsed ? .4 : 1; $('credOv').classList.add('show'); };
+  $('creditsBtn').onclick = () => { if (!S || S.done || S.phase === 'none') return; $('adAmt').textContent = AD_CREDITS; $('adBtn').disabled = S.adUsed; $('adBtn').style.opacity = S.adUsed ? .4 : 1; $('credOv').classList.add('show'); };
   $('credClose').onclick = () => $('credOv').classList.remove('show');
   $('adBtn').onclick = () => {
     if (S.adUsed) return; S.adUsed = true; $('credOv').classList.remove('show'); $('adOv').classList.add('show');
@@ -396,13 +683,12 @@ const MOVES = {
   let toastT;
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
   $('todayCrisis').textContent = crisis.title; $('todayEffect').textContent = crisis.effect + ' A new one every day.';
-  $('bestLine').textContent = store.best ? `Your best company value: ${store.best}` : 'A game takes about 5 minutes.';
+  $('bestLine').textContent = store.best ? `Your best company value: ${store.best}` : 'A game takes about 5 minutes. The first round is a gentle one, with tips.';
   $('startBtn').onclick = () => { $('startOv').classList.remove('show'); sfx.tap(); newGame(); };
-  $('helpBtn').onclick = () => $('helpOv').classList.add('show'); $('helpClose').onclick = () => $('helpOv').classList.remove('show');
   $('againBtn').onclick = () => { $('endOv').classList.remove('show'); store = load(); newGame(); };
   $('homeBtn').onclick = () => { location.href = '../../index.html'; };
   // show an empty board behind the start screen
-  S = { round: 1, cash: START_CASH, op: START_OPINION, rep: START_REP, conn: START_CONN, phase: 'none', jobs: [], offers: [] }; render();
+  S = { round: 1, cash: START_CASH, op: START_OPINION, rep: START_REP, conn: START_CONN, phase: 'none', jobs: [], offers: [], tally: {}, lowOp: START_OPINION }; hold = true; render();
 })();
 </script>
 </body>
