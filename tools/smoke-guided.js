@@ -405,6 +405,41 @@ const GAMES = {
       ok(!(await page.evaluate(() => __gk.hintsOn())), `${L}: hints fade after the first round`);
     },
   },
+  'property-tycoon': {
+    file: 'property-tycoon/property-tycoon.html',
+    async run(page, L, screen) {
+      const shot = n => page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-${n}.png` });
+      const T = k => page.evaluate(k => __tycoon[k], k);
+      ok(/Goal/.test(await page.textContent('#startOv')), `${L}: start card states the goal`);
+      await page.click('#startBtn'); await page.waitForTimeout(400);
+      const pops = await clearPops(page);
+      ok(pops.includes('Buy your first property'), `${L}: first-time pop-up (${pops.join(', ')})`);
+      await common(page, L, screen);
+      await shot('start');
+      await page.locator('.prop').nth(0).locator('button').click(); await page.waitForTimeout(150);
+      ok(await page.locator('.gk-float').count() >= 1, `${L}: buying shows what it cost`);
+      await page.waitForTimeout(500); await clearPops(page, pops);
+      ok(pops.includes('Rent'), `${L}: rent bar explained after the first purchase (${pops.join(', ')})`);
+      await page.waitForTimeout(400);
+      const btn = await page.locator('.prop').nth(1).locator('button').textContent();
+      ok(/in \d+/.test(btn), `${L}: a button you can't afford yet says how long to wait ("${btn}")`);
+      ok(await page.locator('.prop.best').count() === 1 && await page.locator('.prop.best .bestTag').isVisible(), `${L}: best-value purchase is marked`);
+      await shot('best');
+      await page.evaluate(() => __tycoon.give(40)); await page.waitForTimeout(500); await clearPops(page, pops);
+      ok(pops.includes('Upgrades'), `${L}: upgrades explained when first affordable (${pops.join(', ')})`);
+      await page.evaluate(() => __tycoon.give(5000)); await page.waitForTimeout(500); await clearPops(page, pops);
+      await page.locator('.prop').nth(1).locator('button').click(); await page.waitForTimeout(300); await clearPops(page, pops);
+      await page.locator('.prop').nth(2).locator('button').click(); await page.waitForTimeout(1600);
+      const rep = await popOpen(page) ? await page.innerText('.gk-pop .gk-card') : '';
+      ok(/How you did/i.test(rep) && /Helped most/i.test(rep) && /Hurt most/i.test(rep) && /Tip/i.test(rep), `${L}: progress report at the third property has all four parts`);
+      await shot('report');
+      await clearPops(page, pops);
+      ok(!(await page.evaluate(() => __gk.hintsOn())) , `${L}: hints fade after the first report`);
+      await page.waitForTimeout(300);
+      ok(await page.locator('.prop.best').count() === 0, `${L}: the best-value mark goes with the hints`);
+      ok(await T('perSec') > 0 && await T('running'), `${L}: the game keeps running`);
+    },
+  },
 };
 
 (async () => {
