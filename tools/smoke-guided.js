@@ -521,6 +521,42 @@ const GAMES = {
       ok(await page.isVisible('#resultOv.show') && !(await popOpen(page)), `${L}: coming back the same day shows the result, no warm-ups`);
     },
   },
+  'pulse': {
+    file: 'pulse/pulse.html',
+    async run(page, L, screen) {
+      const shot = n => page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-${n}.png` });
+      const P = k => page.evaluate(k => __pulse[k], k);
+      const tapWhenLinedUp = async () => { await page.waitForFunction(() => __pulse.state !== 'play' || Math.abs(__pulse.ringR - __pulse.targetR) <= __pulse.win * 0.3, null, { timeout: 8000, polling: 'raf' }); await page.mouse.click(screen.width / 2, screen.height * 0.6); await page.waitForTimeout(120); };
+      ok(/Goal/.test(await page.textContent('#startOv')), `${L}: start card states the goal`);
+      await page.click('#playBtn'); await page.waitForTimeout(250);
+      const r0 = await P('ringR'); await page.waitForTimeout(300);
+      ok(await popOpen(page) && Math.abs(await P('ringR') - r0) < 0.5, `${L}: the ring waits while the first pop-up is open`);
+      const pops = await clearPops(page);
+      ok(pops.includes('Tap when the rings meet'), `${L}: first-time pop-up (${pops.join(', ')})`);
+      await common(page, L, screen);
+      // the first ring is slow: it takes well over a second to line up
+      const t0 = Date.now(); await tapWhenLinedUp();
+      ok(await P('rings') >= 1 || await P('state') === 'play', `${L}: a tap on the line scores`);
+      const fb = await page.textContent('#feedback');
+      ok(/(PERFECT|GOOD) \+\d/.test(fb), `${L}: a hit shows what it scored ("${fb}")`);
+      const hint = await page.evaluate(() => (document.querySelector('.gk-hint.gk-show') || {}).textContent || '');
+      ok(/PERFECT|GOOD/.test(hint), `${L}: the first hit is explained ("${hint}")`);
+      await shot('play');
+      await tapWhenLinedUp(); await tapWhenLinedUp(); await tapWhenLinedUp();
+      ok(await P('rings') >= 3, `${L}: warm-up rings are hittable (${await P('rings')} hits)`);
+      // tap far too early: the round ends and says why
+      await page.waitForFunction(() => __pulse.ringR - __pulse.targetR > __pulse.win * 3, null, { timeout: 5000, polling: 'raf' });
+      await page.mouse.click(screen.width / 2, screen.height * 0.6);
+      await page.waitForSelector('#overOv.show', { timeout: 3000 });
+      const sum = await page.innerText('#overSum');
+      ok(/How you did/i.test(sum) && /Helped most/i.test(sum) && /Hurt most/i.test(sum) && /Tip/i.test(sum), `${L}: end summary has all four parts`);
+      ok(/too early/i.test(sum), `${L}: the summary says the miss was too early`);
+      await shot('end');
+      ok(!(await page.evaluate(() => __gk.hintsOn())), `${L}: hints fade after the first round`);
+      const btn = await page.evaluate(() => { const b = document.getElementById('againBtn'); b.scrollIntoView(); const r = b.getBoundingClientRect(); return r.height >= 44 && r.bottom <= innerHeight + 1; });
+      ok(btn, `${L}: Play again is reachable`);
+    },
+  },
 };
 
 (async () => {

@@ -2,6 +2,14 @@
 
 **File:** [`pulse.html`](pulse.html). Open it in any phone browser. There's nothing to install.
 
+## Guided start
+- **Goal banner** with a **?** button (one-screen guide and **Hints on/off**). The game has no sound.
+- **First-time pop-up** that holds the ring until you tap Got it: tap when the rings meet, the faint band is close enough, one miss ends the round.
+- **Warm-up:** the first 3 rings of every round shrink at 60% speed (`EASY_RINGS`, `EASY_SPEED`), then the normal speed-up takes over.
+- **First-round cue:** "TAP!" shows in the middle while the ring is in the hit zone, for the first 3 rings (`CUE_RINGS`).
+- **Feedback:** every hit shows what it scored ("PERFECT +2", "GOOD +1"), and a miss says **TOO EARLY**, **TOO LATE** or **NO TAP**. The first GOOD and the first PERFECT get a one-line explanation.
+- **End card:** how you did, what helped most, why the round ended, and a tip based on whether you tend to tap early or late.
+
 ## How to play
 - A coloured ring shrinks toward a white target ring.
 - Tap **anywhere** on the screen when the two rings line up.

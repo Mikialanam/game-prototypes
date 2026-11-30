@@ -39,7 +39,7 @@ Stage 1 is the priority and comes first, in this order. Stage 2 follows in the s
 | 20 | Property Tycoon: same | 30 min | done |
 | 21 | Train Switcher (young child: very short, visual hints, big arrows): same | 30 min | done |
 | 22 | Glow Grid: same | 25 min | done |
-| 23 | Pulse: same | 20 min | todo |
+| 23 | Pulse: same | 20 min | done |
 | 24 | Math Sprint 60: same | 20 min | todo |
 | 25 | Home page line per game if needed, RUN-LOG, final handover with live links | 15 min | todo |
 
@@ -156,6 +156,12 @@ All 14 fixed: 1 goal banner, "Week 8 of 48", "N left on the desk"; 2 and 14 word
 5. Nothing says that tapping a tile twice undoes it, which is the key to the puzzle. Fixed: hint the first time, and the summary counts wasted taps.
 6. Result card had stars and moves only. Fixed: summary.
 
+### Pulse (already clear: light touch)
+1. A miss ended the round without saying whether you were early or late. Fixed: TOO EARLY / TOO LATE / NO TAP, and in the summary.
+2. The very first ring gives a new player under a second. Fixed: slower first 3 rings, a pop-up that holds the first ring, a "TAP!" cue in the first round.
+3. GOOD and PERFECT showed no points. Fixed: "PERFECT +2", "GOOD +1", plus a one-line explanation the first time.
+4. End card had the score only. Fixed: summary.
+
 ## Log
 - Step 0: `main` only holds CLAUDE.md and README.md. The games are on `claude/intelligent-lamport-sbfavc`, which is what the live site serves (index, Street Clash and Train Switcher on the live link are byte-identical to that branch). Working branch fast-forwarded to it. Plan and QUESTIONS.md written. Next: step 1, read Street Clash.
 - Steps 1 to 7, Street Clash done. A shared guide kit (`tools/guide-kit.html`, stamped into each game by `node tools/apply-guide-kit.js`, so every game stays one self-contained file) provides the goal banner, "?" guide, first-time pop-ups, hints with the on/off toggle, +/- pop-ups and the summary block. Street Clash changes are listed under "Confusing points" above and in its README. Police movement: the officer now follows the pointer at `DRAG_FOLLOW` (1600 px/s, effectively instant); a tackle needs a fast swipe (`TACKLE_SPEED` 600 px/s) or the Charge; a tap or slow contact escorts. Protester keeps running speed (cops chase at 78% of it), see QUESTIONS.md Q4. Bug caught in testing: knockback could slide the player into a barrier and trap them; fixed. Tests: new `tools/smoke-guided.js street-clash` 99/99 on 360x640, 320x568 and 1280x800; `tools/smoke-city-hall.js street-clash` 68/68 (old tests now set `gk.off` so pop-ups don't block their bots). Next: step 8, Contract Hustle.
@@ -172,6 +178,7 @@ All 14 fixed: 1 goal banner, "Week 8 of 48", "N left on the desk"; 2 and 14 word
 - Merge a City published (8656ab9). Step 20, Property Tycoon done. Tests: `smoke-guided.js property-tycoon` 69/69, `smoke-test-2.js property-tycoon` ok. Next: step 21, Train Switcher (merge the unpublished Cars and vehicle types work first, see QUESTIONS.md Q2).
 - Property Tycoon published (a49ca46). Step 21, Train Switcher: merged `claude/serene-brahmagupta-k4uwiz` (Cars theme, vehicle types) into the working branch as planned in QUESTIONS.md Q2, then added the visual guided start. Fixed a flaky old test on the way: `smoke-train-controls.js` flipped levers on a live level 4, where an earlier flip could send a vehicle the wrong way and end the level before the next lever was tried; it now restarts the level for each lever (91/91 three runs in a row). Tests: `smoke-guided.js train-switcher` 69/69, `smoke-train-switcher.js` ok, `smoke-train-wait.js` ok, `smoke-test-2.js train-switcher` ok. Next: step 22, Glow Grid.
 - Train Switcher published (a341800). Step 22, Glow Grid done. Tests: `smoke-guided.js glow-grid` 78/78 (one run lost saved data on a page reload, the same Chromium file-storage flake as before; two clean reruns), `smoke-test.js` ok. Next: step 23, Pulse.
+- Glow Grid published (9b219e8). Step 23, Pulse done. Tests: `smoke-guided.js pulse` 69/69, `smoke-test.js` ok (its fixed 915ms wait before the first tap became 1540ms, because the first rings are slower now). Next: step 24, Math Sprint 60.
 
 ---
 

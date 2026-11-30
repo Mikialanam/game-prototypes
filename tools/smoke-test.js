@@ -66,7 +66,7 @@ const SHOT = require('os').tmpdir() + '/';  // screenshots land in the temp dir
     let hits = 0, best = 0;
     for (let attempt = 0; attempt < 6 && best === 0; attempt++) {
       await page.click(attempt === 0 ? '#playBtn' : '#againBtn');
-      await page.waitForTimeout(915);
+      await page.waitForTimeout(1540);   // the first rings of a round are slow (EASY_SPEED), so the first one lines up about 1.56s in
       await page.mouse.click(195, 300);
       await page.waitForTimeout(150);
       await page.screenshot({ path: SHOT + 'pulse-play.png' });
