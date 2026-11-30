@@ -40,11 +40,17 @@
   button.ghost:active { box-shadow: none; }
   button.ghost.line { border: 2px solid rgba(255,255,255,.2); color: var(--text); }
   /* theme picker: three big buttons, the chosen one lit up */
-  .picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 10px; }
+  .picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 12px 0 10px; }
   .pick { position: relative; min-height: 80px; border: 3px solid transparent; border-radius: 16px; padding: 6px 2px; font-family: inherit;
     background: rgba(255,255,255,.09); color: var(--muted); font-size: 16px; font-weight: 800;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
   .pick .e { font-size: 32px; line-height: 1; }
+  .picker .pick { font-size: 14px; }
+  @media (max-width: 340px) { .picker .pick { font-size: 12.5px; } }
+  /* vehicle type picker: the types of the chosen theme, plus Mix */
+  .tpicker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 2px 0 6px; }
+  .tpicker .pick { min-height: 54px; gap: 2px; font-size: 13px; padding: 4px 2px; }
+  .tpicker .pick .e { font-size: 22px; }
   .dpicker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 8px; }
   .dpicker .pick { min-height: 56px; flex-direction: row; gap: 5px; padding: 6px 2px; white-space: nowrap; }
   @media (max-width: 340px) { .dpicker .pick { font-size: 14px; gap: 3px; } .dpicker .pick .e { font-size: 18px !important; } }
@@ -83,8 +89,13 @@
   @media (max-height: 700px) {
     #startOv .emoji { display: none; } .card { padding: 14px 14px; } .card h2 { font-size: 22px; margin-bottom: 4px; }
     .picker { margin: 6px 0 4px; } .picker .pick { min-height: 64px; gap: 2px; } .picker .pick .e { font-size: 26px; }
-    .dpicker { margin: 2px 0 4px; } .dpicker .pick { min-height: 48px; } .plabel { margin: 6px 0 2px; font-size: 12px; }
+    .dpicker { margin: 2px 0 4px; } .dpicker .pick { min-height: 48px; } .tpicker .pick { min-height: 48px; } .tpicker .pick .e { font-size: 19px; } .plabel { margin: 6px 0 2px; font-size: 12px; }
     .rule { font-size: 15px; line-height: 1.3; margin: 5px 0; } button.btn { min-height: 56px; margin-top: 8px; }
+  }
+  /* very short phones (iPhone SE): four pickers and the Kid rule must still fit without scrolling */
+  @media (max-height: 620px) {
+    .picker .pick { min-height: 52px; gap: 1px; } .picker .pick .e { font-size: 22px; }
+    .tpicker .pick, .dpicker .pick { min-height: 48px; } .tpicker .pick { gap: 0; } .plabel { margin: 3px 0 1px; } .dpicker, .tpicker { margin: 1px 0 3px; }
   }
 </style>
 </head>
@@ -104,6 +115,8 @@
     <div class="emoji" id="startEmoji">🚂</div>
     <h2 class="withgear" id="startTitle">Train Switcher</h2>
     <div class="picker"></div>
+    <p class="plabel">Which <span data-w="one">train</span>?</p>
+    <div class="tpicker"></div>
     <p class="plabel">Who's playing?</p>
     <div class="dpicker"></div>
     <p class="plabel">Speed</p>
@@ -144,6 +157,8 @@
     <button class="gear setOpen" aria-label="Settings">⚙️</button>
     <h2 class="withgear" id="themeHead">Theme, difficulty, speed</h2>
     <div class="picker"></div>
+    <p class="plabel">Which <span data-w="one">train</span>?</p>
+    <div class="tpicker"></div>
     <p class="plabel">Who's playing?</p>
     <div class="dpicker"></div>
     <p class="plabel">Speed</p>
@@ -219,13 +234,24 @@ const DEFAULT_SPEED          = 'normal';
 const DEFAULT_DIFFICULTY     = 'kid'; // difficulty the first time the game is opened (after that the player's pick is saved)
 const MIN_TRAINS             = 3;     // a level never has fewer vehicles than this
 const COLOURS = ['#ff5d5d', '#4da3ff', '#ffcc33', '#b46bff']; // red, blue, yellow, purple: the same in every theme, because matching colours is the game
+// Vehicle types: each theme has its own, picked under the theme (saved per theme). Only the drawing changes: every type is the same
+// length, speed and size, so the game plays the same. The first type of each theme is the default. MIX_TYPE sends a different one each time.
+const VEHICLE_TYPES = {
+  trains: [{ id: 'steam', emoji: '🚂', label: 'Steam' },  { id: 'bullet', emoji: '🚄', label: 'Bullet' }, { id: 'freight', emoji: '🚃', label: 'Freight' }],
+  boats:  [{ id: 'motor', emoji: '🚤', label: 'Motor', name: 'Motor boat' }, { id: 'sail', emoji: '⛵', label: 'Sail', name: 'Sailing boat' }, { id: 'ferry', emoji: '🛳️', label: 'Ferry' }],
+  planes: [{ id: 'jet', emoji: '✈️', label: 'Jet' },      { id: 'prop', emoji: '🛩️', label: 'Prop', name: 'Propeller plane' }, { id: 'heli', emoji: '🚁', label: 'Heli', name: 'Helicopter' }],
+  cars:   [{ id: 'car', emoji: '🚗', label: 'Car' },      { id: 'bus', emoji: '🚌', label: 'Bus' }, { id: 'truck', emoji: '🚚', label: 'Truck' }],
+};
+const MIX_TYPE               = { id: 'mix', emoji: '🎲', label: 'Mix', name: 'A mix of all of them' };
 const DEFAULT_THEME          = 'trains'; // theme shown the first time the game is opened (after that the player's pick is saved)
 // One row per theme. A theme only changes the look and the words; the levels, speeds and rules stay the same.
 //   emoji, label: the picker button.   title: the game's name.   one, many: the vehicle.   place, places: where it goes.
 //   countIcon: shown next to the delivered count.   crashEmoji, crashTitle, oops: the words when an arrow is tapped under a vehicle.
-//   look: which canvas drawings to use: 'rails' (track and trains), 'water' (channel and boats) or 'sky' (dashed route, clouds and planes).
+//   look: which canvas drawings to use: 'rails' (track and trains), 'water' (channel and boats), 'sky' (dashed route, clouds and planes)
+//         or 'road' (roads, junctions, cars and garages).
 //   page: [background, panel, text, quiet text] colours of the header and cards.   ground: [top, bottom] colours of the play area.
 //   path: three route colours. rails: [bed, sleepers, rails]. water: [banks, water, ripples]. sky: [lane glow, dashes, stars and clouds].
+//         road: [kerbs, tarmac, centre line].
 //   sw: [button, rim, arrow] colours of the switch button. Keep them away from the four COLOURS.
 const THEMES = {
   trains: { emoji: '🚂', label: 'Trains', title: 'Train Switcher', one: 'train', many: 'trains', place: 'station', places: 'stations', countIcon: '🚉',
@@ -240,6 +266,10 @@ const THEMES = {
             crashEmoji: '🌀', crashTitle: 'Whoops!', oops: 'or it spins out', look: 'sky',
             page: ['#101a3d', '#1f2d60', '#f2f5ff', '#aab7e2'], ground: ['#101c4a', '#2c4390'],
             path: ['#ffffff', '#ffffff', '#ffffff'], sw: ['#ffffff', '#c4d0ea', '#14235a'] },
+  cars:   { emoji: '🚗', label: 'Cars', title: 'Car Switcher', one: 'car', many: 'cars', place: 'garage', places: 'garages', countIcon: '🅿️',
+            crashEmoji: '💥', crashTitle: 'Bump!', oops: 'or it bumps', look: 'road',
+            page: ['#1f2a33', '#2c3a46', '#f2f6fa', '#a9b8c6'], ground: ['#5f9c4a', '#4c853b'],
+            path: ['#d5d8dc', '#4a4f57', '#ffffff'], sw: ['#ffffff', '#3a3f47', '#2a2e35'] },
 };
 // Switch controls (picked in Settings, saved on the device). Every mode moves the same switches; only the way you move them changes.
 //   rail: tap the branch of track you want; the switch swings onto it.   lever: push the lever beside each switch, like a toy train set.
@@ -341,6 +371,12 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
   const bestOf = () => (load().bests || {})[diffName] || 0;
   let ctrlName = CONTROLS[load().controls] ? load().controls : CONTROLS[DEFAULT_CONTROLS] ? DEFAULT_CONTROLS : 'arrow', C = CONTROLS[ctrlName];
   let themeName = THEMES[load().theme] ? load().theme : THEMES[DEFAULT_THEME] ? DEFAULT_THEME : Object.keys(THEMES)[0], T = THEMES[themeName];
+  // vehicle type for the current theme (saved per theme in `types`); 'mix' = each vehicle gets its own type when it comes in
+  const typesOf = name => VEHICLE_TYPES[name] && VEHICLE_TYPES[name].length ? VEHICLE_TYPES[name] : [{ id: 'default', emoji: THEMES[name].emoji, label: THEMES[name].label }];
+  const savedType = name => { const t = (load().types || {})[name]; return t === MIX_TYPE.id || typesOf(name).some(x => x.id === t) ? t : typesOf(name)[0].id; };
+  let typeName = savedType(themeName);
+  // the drawing to use for a vehicle: the picked type, or its own random one in Mix
+  const kindOf = t => typeName === MIX_TYPE.id ? typesOf(themeName)[t.kind % typesOf(themeName).length].id : typeName;
   const cv = $('cv'), ctx = cv.getContext('2d'); let W = 0, H = 0;
   const P = id => ({ x: nodes[id].x * W, y: nodes[id].y * H });
   const dist = (a, b) => Math.hypot(P(a).x - P(b).x, P(a).y - P(b).y);
@@ -439,7 +475,7 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
     let target = nodes[stationIds[Math.floor(Math.random() * stationIds.length)]];
     if (spawned === 0 && firstColour) target = Object.values(nodes).find(n => n.kind === 'station' && n.colour === firstColour) || target;
     const first = nodes.e.next[0];
-    trains.push({ colour: target.colour, route: ['e', first], cum: [0, dist('e', first)], d: 0, go: {} });   // go: switches the player has let it through (Kid)
+    trains.push({ colour: target.colour, route: ['e', first], cum: [0, dist('e', first)], d: 0, go: {}, kind: Math.floor(Math.random() * 12) });   // kind: its type in Mix   // go: switches the player has let it through (Kid)
     spawned++;
   }
 
@@ -571,7 +607,27 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
     document.querySelectorAll('[data-w]').forEach(el => el.textContent = T[el.dataset.w]);
     $('howTo').textContent = C.how;
     document.querySelectorAll('.picker .pick').forEach(b => { const on = b.dataset.theme === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    typeName = savedType(name); buildTypePickers();
     renderCard(); if (cfg) updateBar();
+    return true;
+  }
+  // ---------- vehicle types: the picker shows the current theme's types plus Mix ----------
+  function buildTypePickers() {
+    document.querySelectorAll('.tpicker').forEach(box => {
+      box.textContent = '';
+      [...typesOf(themeName), MIX_TYPE].forEach(k => {
+        const b = document.createElement('button'), e = document.createElement('span'), l = document.createElement('span'), on = k.id === typeName;
+        b.type = 'button'; b.className = 'pick' + (on ? ' on' : ''); b.dataset.type = k.id; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', k.name || k.label);
+        e.className = 'e'; e.textContent = k.emoji; l.textContent = k.label;
+        b.append(e, l); b.addEventListener('click', () => { setType(k.id); beep(560, .06); buzz(6); }); box.appendChild(b);
+      });
+    });
+  }
+  function setType(name, remember = true) {
+    if (name !== MIX_TYPE.id && !typesOf(themeName).some(k => k.id === name)) return false;
+    typeName = name;
+    if (remember) { const s = load(); s.types = s.types || {}; s.types[themeName] = name; save(s); }   // saved per theme
+    document.querySelectorAll('.tpicker .pick').forEach(b => { const on = b.dataset.type === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     return true;
   }
   function openThemes() {
@@ -732,7 +788,107 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
     paint(); ctx.restore();
   }
 
-  // ---------- the three looks: same game, different drawings ----------
+  // ---------- vehicle types (VEHICLE_TYPES): every drawing is seen from above, nose to the right (+x), about the same size ----------
+  // Trains are drawn one car at a time (c = 0 is the engine), each car centred on its own spot on the track, 22px apart.
+  function trainCar(k, c, colour) {
+    ctx.lineJoin = 'round';
+    if (k === 'bullet') {   // a sleek high-speed train: long cars that touch, a pointed white nose, a dark window band
+      if (c === 0) { ctx.beginPath(); ctx.moveTo(-11, -8.5); ctx.lineTo(4, -8.5); ctx.quadraticCurveTo(18, -7, 20, 0); ctx.quadraticCurveTo(18, 7, 4, 8.5); ctx.lineTo(-11, 8.5); ctx.closePath(); }
+      else roundRect(-11.5, -8.5, 23, 17, 3);
+      ctx.fillStyle = colour; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(-11, -2, c === 0 ? 14 : 22, 4);                    // white stripe along the roof
+      if (c === 0) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(8, -7.5); ctx.quadraticCurveTo(18, -6, 19.5, 0); ctx.quadraticCurveTo(18, 6, 8, 7.5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#16202c'; ctx.beginPath(); ctx.ellipse(9, 0, 3, 6, 0, 0, Math.PI * 2); ctx.fill(); }   // nose and windscreen
+      return;
+    }
+    if (k === 'freight') {   // a boxy diesel engine, then open wagons carrying logs and coal
+      if (c === 0) { ctx.fillStyle = colour; roundRect(-10, -9, 21, 18, 3); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = 'rgba(0,0,0,.35)'; roundRect(-9, -7, 8, 14, 2); ctx.fill();                                 // the cab
+        ctx.fillStyle = 'rgba(255,255,255,.4)'; for (let x = 1; x < 9; x += 3.5) ctx.fillRect(x, -6, 1.6, 12);    // radiator grille
+        ctx.fillStyle = '#ffe680'; circle(10, -5, 2); ctx.fill(); circle(10, 5, 2); ctx.fill(); return; }
+      ctx.fillStyle = colour; roundRect(-10, -9, 20, 18, 2); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(-7, -6, 14, 12);                                                // inside the wagon
+      if (c % 2) { ctx.fillStyle = '#9a6a3c'; [-3.5, 0, 3.5].forEach(y => { roundRect(-7, y - 1.6, 14, 3.2, 1.6); ctx.fill(); }); }   // logs
+      else { ctx.fillStyle = '#2b2b2b'; [[-4, -2], [0, 2], [4, -2], [-3, 3], [3, 3], [0, -3]].forEach(([x, y]) => { circle(x, y, 2.4); ctx.fill(); }); }   // coal
+      return;
+    }
+    // steam (the original): little cars with windows; the engine has a lamp, a chimney, and puffs of smoke
+    ctx.fillStyle = colour; roundRect(-10, -9, 20, 18, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 2; ctx.stroke();
+    if (c === 0) { ctx.fillStyle = '#fff'; circle(6, 0, 3.5); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.45)'; circle(-3, 0, 3); ctx.fill();
+      for (let i = 0; i < 3; i++) { const f = (clock * 1.2 + i / 3) % 1; ctx.fillStyle = `rgba(235,240,245,${(1 - f) * .55})`; circle(-3 - f * 26, Math.sin(f * 5 + i) * 3, 3 + f * 6); ctx.fill(); } }
+    else { ctx.fillStyle = 'rgba(255,255,255,.35)'; roundRect(-6, -4.5, 12, 9, 2); ctx.fill(); }
+  }
+  // Boats
+  function sailBoat(t) {   // a sailing boat: a slim pointed hull, a mast and a white sail swinging gently to one side
+    const sway = Math.sin(clock * 1.6 + t.d * .02) * .12;
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; line(-29, -4, -46, -8); line(-29, 4, -46, 8);   // the wake
+    ctx.beginPath(); ctx.moveTo(-28, -8); ctx.lineTo(6, -10); ctx.quadraticCurveTo(26, -8, 33, 0); ctx.quadraticCurveTo(26, 8, 6, 10); ctx.lineTo(-28, 8); ctx.closePath();
+    ctx.lineJoin = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.fillStyle = t.colour; ctx.fill();
+    ctx.fillStyle = 'rgba(120,80,40,.5)'; roundRect(-24, -5, 40, 10, 4); ctx.fill();                                    // wooden deck
+    ctx.save(); ctx.translate(6, 0); ctx.rotate(.35 + sway);                                                            // the sail and its boom
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-34, 0); ctx.quadraticCurveTo(-18, -17, 0, 0); ctx.closePath();
+    ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 2.5; line(0, 0, -34, 0); ctx.restore();
+    ctx.fillStyle = '#6b4a2b'; circle(6, 0, 3); ctx.fill();                                                             // mast
+  }
+  function ferry(t) {   // a ferry: a wide hull in the colour, white decks with rows of windows, a funnel
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; line(-31, -7, -50, -12); line(-31, 7, -50, 12);
+    ctx.beginPath(); ctx.moveTo(-31, -12); ctx.lineTo(16, -12); ctx.quadraticCurveTo(31, -11, 34, 0); ctx.quadraticCurveTo(31, 11, 16, 12); ctx.lineTo(-31, 12); ctx.quadraticCurveTo(-34, 0, -31, -12); ctx.closePath();
+    ctx.lineJoin = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = t.colour; ctx.fill();
+    ctx.fillStyle = '#ffffff'; roundRect(-25, -7.5, 38, 15, 4); ctx.fill();                                            // upper deck
+    ctx.fillStyle = '#26323e'; for (let x = -21; x < 10; x += 6) { ctx.fillRect(x, -6, 3, 2.6); ctx.fillRect(x, 3.4, 3, 2.6); }   // windows
+    ctx.fillStyle = t.colour; roundRect(-12, -3.5, 9, 7, 2.5); ctx.fill(); ctx.fillStyle = '#1d1d1d'; roundRect(-11, -2, 7, 4, 2); ctx.fill();   // funnel
+    ctx.fillStyle = '#26323e'; roundRect(15, -5, 4, 10, 2); ctx.fill();                                                 // bridge window
+  }
+  // Planes
+  function propPlane(t) {   // a little propeller plane: straight wings, a spinning propeller on the nose
+    const shapes = [
+      () => roundRect(-4, -27, 11, 54, 4),                                                                              // wings
+      () => roundRect(-30, -11, 7, 22, 3),                                                                              // tail
+      () => { ctx.beginPath(); ctx.ellipse(-3, 0, 26, 6, 0, 0, Math.PI * 2); },                                         // body
+    ];
+    ctx.lineJoin = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; shapes.forEach(s => { s(); ctx.stroke(); });
+    ctx.fillStyle = t.colour; shapes.forEach(s => { s(); ctx.fill(); });
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; roundRect(-4, 4, 11, 23, 4); ctx.fill();
+    ctx.fillStyle = '#0d1a3a'; ctx.beginPath(); ctx.ellipse(9, 0, 4.5, 3, 0, 0, Math.PI * 2); ctx.fill();               // cockpit
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; circle(25, 0, 11); ctx.fill();                                            // the blur of the propeller
+    ctx.save(); ctx.translate(25, 0); ctx.scale(.35, 1); ctx.rotate(clock * 25); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; line(0, -11, 0, 11); ctx.restore();
+    ctx.fillStyle = '#ffffff'; circle(24, 0, 2.6); ctx.fill();
+  }
+  function helicopter(t) {   // a helicopter: a round cabin, a tail with a little rotor, and big blades whirling on top
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8; line(-6, 0, -30, 0); ctx.strokeStyle = t.colour; ctx.lineWidth = 4.5; line(-6, 0, -30, 0);   // tail boom
+    ctx.save(); ctx.translate(-30, 0); ctx.rotate(clock * 30); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5; line(-7, 0, 7, 0); ctx.restore();   // tail rotor
+    ctx.beginPath(); ctx.ellipse(4, 0, 15, 11, 0, 0, Math.PI * 2); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.fillStyle = t.colour; ctx.fill();   // cabin
+    ctx.fillStyle = '#0d1a3a'; ctx.beginPath(); ctx.ellipse(13, 0, 5, 7, 0, 0, Math.PI * 2); ctx.fill();                  // windscreen
+    ctx.fillStyle = 'rgba(255,255,255,.09)'; circle(3, 0, 29); ctx.fill();                                              // the blur of the blades
+    ctx.save(); ctx.translate(3, 0); ctx.rotate(clock * 14); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3;
+    line(-29, 0, 29, 0); line(0, -29, 0, 29); ctx.restore();
+    ctx.fillStyle = '#1d1d1d'; circle(3, 0, 3.5); ctx.fill();
+  }
+  // Cars
+  function bus(t) {   // a long bus: windows down both sides, a big windscreen at the front
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; roundRect(-32, -12, 64, 26, 6); ctx.fill();
+    ctx.fillStyle = '#1d1d1d'; [[-24, -14], [-24, 10], [17, -14], [17, 10]].forEach(([x, y]) => { roundRect(x, y, 10, 4, 2); ctx.fill(); });
+    ctx.lineJoin = 'round'; ctx.fillStyle = t.colour; roundRect(-32, -12, 64, 24, 6); ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = 'rgba(15,25,35,.7)'; for (let x = -27; x < 16; x += 8) { ctx.fillRect(x, -10, 6, 3); ctx.fillRect(x, 7, 6, 3); }   // side windows
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; roundRect(-27, -5, 44, 10, 3); ctx.fill();                                  // roof
+    ctx.fillStyle = 'rgba(15,25,35,.8)'; roundRect(22, -10, 6, 20, 2); ctx.fill();                                      // windscreen
+    ctx.fillStyle = '#fff6b0'; circle(30.5, -8, 2.3); ctx.fill(); circle(30.5, 8, 2.3); ctx.fill();
+  }
+  function truck(t) {   // a lorry: a cab at the front and a big box behind it, both in the colour
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; roundRect(-32, -12, 63, 26, 5); ctx.fill();
+    ctx.fillStyle = '#1d1d1d'; [[-27, -14], [-27, 10], [-14, -14], [-14, 10], [18, -14], [18, 10]].forEach(([x, y]) => { roundRect(x, y, 9, 4, 2); ctx.fill(); });
+    ctx.lineJoin = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+    ctx.fillStyle = t.colour; roundRect(-32, -12, 44, 24, 3); ctx.fill(); ctx.stroke();                                  // the box
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-29, -2, 38, 4);                                              // stripe on the roof
+    ctx.fillStyle = t.colour; roundRect(14, -11, 17, 22, 5); ctx.fill(); ctx.stroke();                                  // the cab
+    ctx.fillStyle = 'rgba(15,25,35,.75)'; roundRect(23, -9, 5, 18, 2); ctx.fill();                                      // windscreen
+    ctx.fillStyle = '#fff6b0'; circle(30, -8, 2.3); ctx.fill(); circle(30, 8, 2.3); ctx.fill();
+  }
+
+  // ---------- the looks: same game, different drawings ----------
   // ground(): background.  paths(E): every stretch of route (E[n].on = false for the closed side of a switch).
   // closed(e, g): the "off" mark on a closed branch, g px out from the switch.  rim(r): decoration on the switch button.
   // vehicle(t), home(n, p, s): the vehicle and its destination.  burst: r,g,b of the crash puff.
@@ -758,14 +914,12 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
       },
       rim() {},
       vehicle(t) {
+        const k = kindOf(t);
         for (let c = CAR_COUNT - 1; c >= 0; c--) {
           const p = pointAt(t, t.d - c * CAR_SPACING);
           ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang);
           if (crashAt) ctx.rotate(Math.sin(crashAt.t * 30 + c) * .3);
-          ctx.fillStyle = t.colour; roundRect(-10, -9, 20, 18, 4); ctx.fill();
-          ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 2; ctx.stroke();
-          if (c === 0) { ctx.fillStyle = '#fff'; circle(6, 0, 3.5); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.45)'; circle(-3, 0, 3); ctx.fill(); }
-          else { ctx.fillStyle = 'rgba(255,255,255,.35)'; roundRect(-6, -4.5, 12, 9, 2); ctx.fill(); }
+          trainCar(k, c, t.colour);
           ctx.restore();
         }
       },
@@ -800,7 +954,8 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(5, r * .13); ctx.lineCap = 'butt';
         for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(0, 0, r - ctx.lineWidth / 2, i * Math.PI / 2 + .45, i * Math.PI / 2 + 1.12); ctx.stroke(); }
       },
-      vehicle(t) { body(t, () => {
+      vehicle(t) { const k = kindOf(t); body(t, () => {
+        if (k === 'sail') return sailBoat(t); if (k === 'ferry') return ferry(t);
         const wob = Math.sin(clock * 9 + t.d * .05) * 1.5;       // the wake
         ctx.lineCap = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.5)';
         ctx.beginPath(); ctx.moveTo(-31, -6); ctx.lineTo(-52, -11 + wob); ctx.moveTo(-31, 6); ctx.lineTo(-52, 11 - wob); ctx.stroke();
@@ -843,7 +998,8 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
         ctx.strokeStyle = T.sw[2]; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
         for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); line(c * (r - 3), s * (r - 3), c * (r - r * .12), s * (r - r * .12)); }
       },
-      vehicle(t) { body(t, () => {
+      vehicle(t) { const k = kindOf(t); body(t, () => {
+        if (k === 'prop') return propPlane(t); if (k === 'heli') return helicopter(t);
         const trail = ctx.createLinearGradient(-30, 0, -66, 0); trail.addColorStop(0, 'rgba(255,255,255,.55)'); trail.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.strokeStyle = trail; ctx.lineWidth = 5; ctx.lineCap = 'round'; line(-32, 0, -66, 0);
         const shapes = [
@@ -864,6 +1020,50 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
         ctx.fillStyle = '#ffffff'; circle(x + 9.5 * s, y + h - 10 * s, 4.5 * s); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.45)'; circle(x + 9.5 * s, y + h - 10 * s, 2 * s); ctx.fill();   // control tower
       },
     },
+    road: {
+      burst: '255,170,60',
+      ground() { ground();
+        let n = 0; decor.forEach(o => { if (o.clear < 40) return;
+          if (o.k < .5 && n < 14) { n++; const r = 8 + o.k * 12;   // round bushes
+            ctx.fillStyle = 'rgba(0,0,0,.16)'; circle(o.x + 3, o.y + 4, r); ctx.fill();
+            ctx.fillStyle = '#3e7a30'; circle(o.x, o.y, r); ctx.fill(); ctx.fillStyle = '#5a9a44'; circle(o.x - r * .3, o.y - r * .3, r * .5); ctx.fill(); }
+          else if (o.k > .8) { ctx.fillStyle = o.k > .9 ? '#fff6a8' : '#ffffff'; circle(o.x, o.y, 2.2); ctx.fill(); } }); },   // little flowers
+      paths(E) {
+        ctx.lineCap = 'round'; ctx.strokeStyle = T.path[0]; ctx.lineWidth = 40; E.forEach(e => line(e.A.x, e.A.y, e.B.x, e.B.y));   // kerbs
+        ctx.strokeStyle = T.path[1]; ctx.lineWidth = 33; E.forEach(e => line(e.A.x, e.A.y, e.B.x, e.B.y));                            // tarmac
+        ctx.lineCap = 'butt'; ctx.strokeStyle = T.path[2]; ctx.lineWidth = 3; ctx.globalAlpha = .85; ctx.setLineDash([12, 12]);       // dashed centre line
+        E.forEach(e => { const a = along(e, 22), b = along(e, e.L - 22); if (e.L > 50) line(a.x, a.y, b.x, b.y); });
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
+      },
+      closed(e, g) {
+        const a = along(e, g), b = along(e, e.L); ctx.lineCap = 'butt'; ctx.strokeStyle = 'rgba(10,14,18,.5)'; ctx.lineWidth = 34; line(a.x, a.y, b.x, b.y);
+        [-11, 0, 11].forEach(o => { const p = along(e, g + 6, o);   // three traffic cones across the road
+          ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.moveTo(p.x, p.y - 8); ctx.lineTo(p.x + 5.5, p.y + 6); ctx.lineTo(p.x - 5.5, p.y + 6); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(p.x - 3.2, p.y - 1, 6.4, 2.6); });
+      },
+      rim(r) {   // a thin white ring inside the rim, like a road sign
+        ctx.strokeStyle = 'rgba(58,63,71,.35)'; ctx.lineWidth = 2; circle(0, 0, r * .8); ctx.stroke();
+      },
+      vehicle(t) { const k = kindOf(t); body(t, () => {   // a little car seen from above, nose to the right
+        if (k === 'bus') return bus(t); if (k === 'truck') return truck(t);
+        ctx.fillStyle = 'rgba(0,0,0,.25)'; roundRect(-27, -12, 56, 26, 9); ctx.fill();                          // shadow
+        ctx.fillStyle = '#1d1d1d'; [[-17, -14], [-17, 10], [12, -14], [12, 10]].forEach(([x, y]) => { roundRect(x, y, 11, 4, 2); ctx.fill(); });   // wheels
+        ctx.lineJoin = 'round'; ctx.fillStyle = t.colour; roundRect(-27, -12, 55, 24, 9); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = 'rgba(15,25,35,.75)'; roundRect(3, -9, 9, 18, 3); ctx.fill(); roundRect(-19, -8.5, 6, 17, 3); ctx.fill();   // windscreens
+        ctx.fillStyle = 'rgba(255,255,255,.28)'; roundRect(-12, -9, 14, 18, 3); ctx.fill();                       // roof
+        ctx.fillStyle = '#fff6b0'; circle(26, -7, 2.6); ctx.fill(); circle(26, 7, 2.6); ctx.fill();                  // headlights
+      }); },
+      home(n, p, s) {   // a garage: the road runs in through the open door at the top
+        const w = 62 * s, h = 44 * s, x = p.x - w / 2, y = p.y - 14 * s, d = 18 * s;
+        ctx.fillStyle = 'rgba(0,0,0,.25)'; roundRect(x + 2, y + 4, w, h, 8 * s); ctx.fill();
+        ctx.fillStyle = n.colour; roundRect(x, y, w, h, 8 * s); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(x + 6 * s, y + h * .55, w - 12 * s, 3 * s);           // roof ridge
+        ctx.fillStyle = '#3a3f47'; roundRect(p.x - d, y - 2 * s, d * 2, 20 * s, 4 * s); ctx.fill();               // the open door
+        ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; for (let k = 1; k < 4; k++) line(p.x - d + 3, y - 2 * s + k * 5 * s, p.x + d - 3, y - 2 * s + k * 5 * s);
+        ctx.fillStyle = '#ffffff'; ctx.font = `900 ${15 * s}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('P', p.x, y + h * .78);
+      },
+    },
   };
 
   const ease = k => k * k * (3 - 2 * k);
@@ -875,6 +1075,15 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
     const len = pointsLen(s) * (1 + s.pulse * .1), ang = branchAngle(s, 0) + (branchAngle(s, 1) - branchAngle(s, 0)) * ease(s.anim);
     if (s.pulse > 0) { ctx.strokeStyle = `rgba(255,255,255,${s.pulse * .9})`; ctx.lineWidth = 5; circle(x, y, 24 + (1 - s.pulse) * 30); ctx.stroke(); }
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    if (T.look === 'road') {   // roads: the moving piece is a big painted arrow on the tarmac (a white block would look like a car)
+      const shape = () => { ctx.beginPath(); ctx.moveTo(-10, -7); ctx.lineTo(len - 8, -7); ctx.lineTo(len - 8, -15); ctx.lineTo(len + 12, 0); ctx.lineTo(len - 8, 15); ctx.lineTo(len - 8, 7); ctx.lineTo(-10, 7); ctx.closePath(); };
+      ctx.lineJoin = 'round'; ctx.save(); ctx.translate(0, 4); shape(); ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.fill(); ctx.restore();
+      shape(); ctx.fillStyle = busy ? '#8a9199' : T.sw[0]; ctx.fill(); ctx.strokeStyle = busy ? '#ff5d5d' : T.sw[1]; ctx.lineWidth = 3; ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = busy ? '#ff5d5d' : T.sw[1]; circle(x, y, 10); ctx.fill(); ctx.fillStyle = '#ffffff'; circle(x, y, 4); ctx.fill();
+      if (busy && (s.shake > 0 || Math.sin(clock * 10) > 0)) { ctx.strokeStyle = 'rgba(255,93,93,.55)'; ctx.lineWidth = 4; circle(x, y, len * .7); ctx.stroke(); }
+      return;
+    }
     ctx.fillStyle = 'rgba(0,0,0,.32)'; roundRect(-11, -11 + 4, len + 13, 22, 9); ctx.fill();                       // shadow
     ctx.fillStyle = busy ? '#3b4046' : T.sw[0]; roundRect(-11, -11, len + 13, 22, 9); ctx.fill();               // the moving piece
     ctx.strokeStyle = busy ? '#ff5d5d' : T.sw[1]; ctx.lineWidth = 3.5; ctx.stroke();
@@ -1116,6 +1325,8 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
   // test hook (a peek for the automated smoke tests; setTheme and start are for tests only)
   window.__trains = { get phase() { return phase; }, get level() { return level; },
     get theme() { return themeName; }, setTheme(name) { return setTheme(name); },
+    get type() { return typeName; }, setType(name) { return setType(name); }, get types() { return [...typesOf(themeName).map(k => k.id), MIX_TYPE.id]; },
+    get kinds() { return trains.map(kindOf); },
     get difficulty() { return diffName; }, setDifficulty(name) { return setDifficulty(name); }, get crash() { return D.crash; }, get speed() { return speedName; }, setSpeed(name) { return setSpeed(name); }, cfg(n) { return levelCfg(n); },
     get hint() { const h = tut && tut.spot, r = cv.getBoundingClientRect(); return { on: hintOn, t: tut ? tut.t : null, flipped: !!(tut && tut.flipped),
       spot: h ? { x: r.left + h.x, y: r.top + h.y, slide: h.slide } : null, caption: $('hint').classList.contains('show') ? $('hint').textContent : '' }; },
