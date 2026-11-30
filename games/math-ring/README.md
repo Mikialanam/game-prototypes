@@ -4,6 +4,15 @@
 
 **Pitch:** a quick workout for your brain.
 
+## Guided start
+The game was already fairly clear, so this is a light touch:
+- **Goal banner** with a **?** button: one-screen guide (clock, level, Fast and streak tags, the ring, the ad placeholder), **Hints on/off** and **Sound on/off**.
+- **First-time pop-ups** that stop the clock: the clock (first run), levelling up (first level-up), the ring (before it starts shrinking the first time). Time spent in a pop-up doesn't count toward answer speed.
+- **Hints on the first run:** the first wrong answer ("the right answer is the green one"), two misses in a row ("a guess costs 3s"), the first fast answer (what the ⚡ and 🔥 tags do), low time, a nearly full clock.
+- **End card:** how you did, what helped most, what hurt most and one tip, above the existing stats.
+- Small phones: slightly shorter answer buttons under 620px tall so nothing runs off the screen with the banner.
+- The start was already gentle (single-digit sums, adaptive level), so difficulty is unchanged.
+
 ## How to play
 - One maths question at a time. Tap one of the four big answers.
 - A clock runs the whole time. A right answer adds **+2s**; a wrong one takes **−3s** (and flashes the right answer so you learn it).

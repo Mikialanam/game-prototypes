@@ -81,6 +81,9 @@
   #adCount { font-size: 64px; font-weight: 800; color: #fff; }
 
   #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+  #oSum { text-align: left; }
+  @media (max-height: 620px) { header { padding: 6px 16px 0; } h1 { font-size: 17px; } .ans { min-height: 68px; font-size: 30px; } #q { min-height: 96px; } main { gap: 8px; padding-top: 4px; } .card { padding: 16px 16px; } .big { font-size: 54px; } }
+  .card { max-height: 100%; overflow-y: auto; }
 </style>
 </head>
 <body>
@@ -107,6 +110,7 @@
     <p class="sub">A quick workout for your brain.</p>
     <p class="rule">Tap the right answer. <b style="color:var(--good)">Right = +time</b>, <b style="color:var(--bad)">wrong = −time</b>.</p>
     <p class="rule">Clock hits zero? Hit the <b style="color:var(--ring)">ring</b> once to keep going.</p>
+    <p class="sub"><b>Goal:</b> as many right answers as you can before the clock runs out. It starts easy and gets harder as you get them right.</p>
     <button class="btn primary" id="startBtn">Start</button>
   </div>
 </div>
@@ -150,6 +154,7 @@
     <div class="newbest" id="oNew"></div>
     <p class="sub" id="oBest">Best 0</p>
     <div class="stats"><div><b id="oAcc">0%</b><span>accuracy</span></div><div><b id="oLevel">1</b><span>level reached</span></div><div><b id="oAvg">–</b><span>per answer</span></div><div><b id="oSaves">0</b><span>saves used</span></div></div>
+    <div id="oSum"></div>
     <p class="sub">🧠 Nice workout. Come back tomorrow to keep your mind sharp.</p>
     <button class="btn primary" id="againBtn">Play again</button>
   </div>
@@ -157,6 +162,159 @@
 
 <canvas id="fx"></canvas>
 
+<!-- GUIDE-KIT:START (the same block is embedded in every game. Edit tools/guide-kit.html, then run: node tools/apply-guide-kit.js) -->
+<style id="gkStyle">
+  .gk-goal { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 10px; min-height: 48px; background: #0b1020; color: #fff; border-bottom: 2px solid var(--gk-accent, #ffd23f);
+    font: 600 13px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; position: relative; z-index: 5; flex: none; }
+  .gk-goal.gk-fixed { position: fixed; left: 0; right: 0; top: 0; z-index: 30; }
+  .gk-goaltxt { flex: 1; min-width: 0; } .gk-goaltxt b { color: var(--gk-accent, #ffd23f); }
+  .gk-q { flex: none; width: 44px; height: 44px; min-height: 44px; border-radius: 50%; border: 0; margin: 0; padding: 0; background: var(--gk-accent, #ffd23f); color: #1a1400; font: 900 21px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+  .gk-q:active { transform: scale(.92); }
+  .gk-pop, .gk-guide { position: fixed; inset: 0; display: none; justify-content: center; padding: 12px; background: rgba(5, 8, 18, .6); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: manipulation; }
+  .gk-pop { z-index: 90; align-items: flex-end; } .gk-pop.gk-top { align-items: flex-start; padding-top: 64px; } .gk-guide { z-index: 95; align-items: center; background: rgba(5, 8, 18, .86); }
+  .gk-pop.gk-show, .gk-guide.gk-show { display: flex; }
+  .gk-card { width: 100%; max-width: 400px; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px 14px 12px; box-shadow: 0 10px 40px #000a; border: 3px solid var(--gk-accent, #ffd23f); text-align: left; animation: gkIn .22s ease-out; margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .gk-card .gk-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .gk-card .gk-ic { font-size: 34px; line-height: 1; flex: none; }
+  .gk-card .gk-tt { font-size: 18px; font-weight: 900; line-height: 1.15; } .gk-card .gk-new { display: block; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #8a6d00; }
+  .gk-card .gk-tx { font-size: 15px; line-height: 1.4; color: #33334a; } .gk-card .gk-tx b { color: #1b1b2a; }
+  .gk-btn { display: block; width: 100%; min-height: 50px; margin: 10px 0 0; border: 0; border-radius: 13px; background: #1b1b2a; color: #fff; font: 800 17px system-ui, sans-serif; cursor: pointer; padding: 6px 10px; box-shadow: none; }
+  .gk-btn.gk-alt { background: #e9e4d2; color: #1b1b2a; min-height: 46px; font-size: 15px; } .gk-btn:active { transform: scale(.98); }
+  .gk-sheet { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px; text-align: left; animation: gkIn .2s ease-out; }
+  .gk-sheet h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; } .gk-sheet h4 { margin: 10px 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #7a7460; }
+  .gk-sheet p { margin: 4px 0; font-size: 14px; line-height: 1.4; color: #33334a; } .gk-sheet b { color: #1b1b2a; }
+  .gk-leg { display: flex; align-items: flex-start; gap: 9px; padding: 4px 0; font-size: 14px; line-height: 1.3; color: #33334a; } .gk-leg > i, .gk-leg > span:first-child { flex: none; width: 28px; text-align: center; font-style: normal; font-size: 19px; line-height: 1.1; }
+  .gk-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; border: 2px solid #0003; }
+  .gk-togs { display: flex; gap: 8px; margin-top: 8px; } .gk-togs .gk-btn { margin-top: 0; }
+  .gk-hint { position: fixed; left: 8px; right: 8px; margin: 0 auto; max-width: 440px; z-index: 40; display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100;
+    font: 700 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 0 6px 18px #0007; pointer-events: none; text-align: left; }
+  .gk-hint.gk-show { display: flex; animation: gkIn .25s ease-out; } .gk-hint.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-hint .gk-hi { font-size: 20px; flex: none; }
+  .gk-arrow { position: fixed; z-index: 41; font-size: 34px; line-height: 1; pointer-events: none; transform: translate(-50%, -100%); animation: gkBob .7s ease-in-out infinite; text-shadow: 0 2px 6px #000a; display: none; }
+  .gk-arrow.gk-show { display: block; }
+  .gk-spot { outline: 3px solid var(--gk-accent, #ffd23f) !important; outline-offset: 3px; animation: gkPulse .8s ease-in-out infinite; }
+  .gk-float { position: fixed; z-index: 99; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 900 17px system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 2px 3px #000, 0 0 8px #000a; animation: gkFloat 1.1s ease-out forwards; }
+  .gk-float.gk-good { color: #5dea9d; } .gk-float.gk-bad { color: #ff7d73; }
+  .gk-bump { animation: gkBump .35s ease-out; } .gk-flashgood { animation: gkFlashG .5s ease-out; } .gk-flashbad { animation: gkFlashB .5s ease-out; }
+  .gk-tip { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100; font: 700 13.5px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; }
+  .gk-tip.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-tip > span:first-child { flex: none; font-size: 17px; line-height: 1.1; } .gk-tip b { color: inherit; }
+  .gk-sum { text-align: left; margin: 10px 0 4px; border-radius: 14px; overflow: hidden; font: 600 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1b2a; }
+  .gk-sum > div { padding: 8px 11px; background: #fffdf5; } .gk-sum > div + div { border-top: 1px solid #0001; } .gk-sum small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; opacity: .65; }
+  .gk-sum .gk-s-good { background: #e3f8ea; } .gk-sum .gk-s-bad { background: #fde7e3; } .gk-sum .gk-s-tip { background: #fff3bf; }
+  @keyframes gkIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes gkBob { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
+  @keyframes gkPulse { 0%, 100% { outline-color: var(--gk-accent, #ffd23f); } 50% { outline-color: transparent; } }
+  @keyframes gkFloat { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 70% { opacity: 1; } 100% { opacity: 0; margin-top: -42px; } }
+  @keyframes gkBump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  @keyframes gkFlashG { 0% { box-shadow: 0 0 0 0 #4fd18b; background-color: #4fd18b55; } 100% { box-shadow: 0 0 0 12px #4fd18b00; } }
+  @keyframes gkFlashB { 0% { box-shadow: 0 0 0 0 #ff6b6b; background-color: #ff6b6b55; } 100% { box-shadow: 0 0 0 12px #ff6b6b00; } }
+  @media (max-width: 380px) { .gk-hint { font-size: 13px; padding: 6px 10px; gap: 6px; } .gk-hint .gk-hi { font-size: 17px; } }
+  @media (prefers-reduced-motion: reduce) { .gk-arrow, .gk-spot, .gk-bump, .gk-card, .gk-sheet { animation: none; } }
+</style>
+<script id="gkScript">
+// Guide kit: goal banner, first-time pop-ups, "?" guide, round-one hints, +/- pop-ups, end-of-round summary.
+// GuideKit({ id, accent, goal, guide, host, fixed, hintTop, toggles, onPause }) returns the API used by the game.
+function GuideKit(o) {
+  const d = document, KEY = 'gk.' + o.id;
+  let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+  st.seen = st.seen || {}; st.rounds = st.rounds || {};
+  const off = !!window.__GK_OFF; if (off) st.hints = false; // automated tests of the plain game set window.__GK_OFF to skip pop-ups and hints
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const el = (tag, cls, html) => { const e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  if (o.accent) d.documentElement.style.setProperty('--gk-accent', o.accent);
+  const api = { scope: 'main', store: st, off };
+  // ---- goal banner with the "?" button ----
+  const goal = el('div', 'gk-goal' + (o.fixed ? ' gk-fixed' : '')), goalTxt = el('div', 'gk-goaltxt', o.goal || ''), q = el('button', 'gk-q', '?');
+  q.type = 'button'; q.id = 'gkHelp'; q.setAttribute('aria-label', 'How to play'); goal.id = 'gkGoal'; goal.append(goalTxt, q);
+  if (o.before) o.before.parentNode.insertBefore(goal, o.before); else (o.host || d.body).prepend(goal);
+  api.goal = html => { if (goalTxt.innerHTML !== html) goalTxt.innerHTML = html; };
+  api.goalEl = goal;
+  // ---- pause bookkeeping (real-time games skip their update while api.busy) ----
+  let open = 0;
+  const setOpen = n => { const was = open > 0; open = Math.max(0, open + n); if (o.onPause && was !== open > 0) o.onPause(open > 0); };
+  Object.defineProperty(api, 'busy', { get: () => open > 0 });
+  // ---- hints on/off ("auto" = on until the first round of this scope has been finished) ----
+  api.hintsOn = scope => st.hints === true || (st.hints !== false && !(st.rounds[scope || api.scope] > 0));
+  api.setHints = on => { st.hints = !!on; save(); if (!on) hideHint(); drawTogs(); };
+  api.roundDone = scope => { scope = scope || api.scope; st.rounds[scope] = (st.rounds[scope] || 0) + 1; save(); hideHint(); };
+  api.rounds = scope => st.rounds[scope || api.scope] || 0;
+  // ---- first-time pop-ups (queued, one at a time) ----
+  const pop = el('div', 'gk-pop'), queue = []; let cur = null; d.body.append(pop);
+  function nextPop() {
+    if (cur && cur.target) cur.target.classList.remove('gk-spot');
+    cur = queue.shift();
+    if (!cur) { pop.classList.remove('gk-show'); setOpen(-1); return; }
+    pop.classList.toggle('gk-top', !!cur.top);
+    pop.innerHTML = `<div class="gk-card" role="dialog" aria-live="polite"><div class="gk-hd"><div class="gk-ic">${cur.icon || '💡'}</div><div class="gk-tt"><span class="gk-new">${cur.tag || 'New'}</span>${cur.title}</div></div><div class="gk-tx">${cur.text}</div><button type="button" class="gk-btn" id="gkOk">${cur.btn || 'Got it'}</button></div>`;
+    if (cur.target) cur.target.classList.add('gk-spot');
+    const c = cur; pop.querySelector('#gkOk').onclick = () => { nextPop(); if (c.then) c.then(); };
+  }
+  // first(key, {icon, title, text, target, top, tag, btn, then, always}) -> true if it was shown (or queued)
+  api.first = (key, p) => {
+    if (st.seen[key] && !p.always) return false;
+    if (st.hints === false && !p.always) return false;
+    st.seen[key] = 1; save(); queue.push(p); hideHint();
+    if (!cur) { setOpen(1); pop.classList.add('gk-show'); nextPop(); }
+    return true;
+  };
+  api.seen = key => !!st.seen[key];
+  api.mark = key => { st.seen[key] = 1; save(); };
+  // ---- hint bubble, optionally with a bouncing arrow on a target element or point ----
+  const hint = el('div', 'gk-hint'), arrow = el('div', 'gk-arrow', '👇'), shown = {}; let hintT = 0, hintAt = 0, hintTarget = null, hintKey = '';
+  d.body.append(hint, arrow);
+  function hideHint() { hint.classList.remove('gk-show'); arrow.classList.remove('gk-show'); if (hintTarget) hintTarget.classList.remove('gk-spot'); hintTarget = null; hintKey = ''; clearTimeout(hintT); }
+  api.hideHint = key => { if (!key || key === hintKey) hideHint(); };
+  // hint(text, {key, max, every, ms, target, point, warn, icon, urgent}) -> true if shown
+  api.hint = (text, p) => {
+    p = p || {}; if (!api.hintsOn(p.scope) || open > 0) return false;
+    const now = Date.now(), k = p.key || text, s = shown[k] || (shown[k] = { n: 0, t: 0 });
+    if (s.n >= (p.max || 1) || now - s.t < (p.every || 12) * 1000) return false;
+    if (hint.classList.contains('gk-show') && now - hintAt < 2600 && !p.urgent) return false;
+    hideHint(); s.n++; s.t = now; hintAt = now; hintKey = k;
+    hint.className = 'gk-hint gk-show' + (p.warn ? ' gk-warn' : ''); hint.innerHTML = `<span class="gk-hi">${p.icon || (p.warn ? '⚠️' : '💡')}</span><span>${text}</span>`;
+    const top = o.hintTop ? o.hintTop() : goal.getBoundingClientRect().bottom + 6; hint.style.top = Math.round(top) + 'px';
+    let pt = p.point; if (p.target) { const r = p.target.getBoundingClientRect(); pt = { x: r.left + r.width / 2, y: r.top - 2 }; hintTarget = p.target; p.target.classList.add('gk-spot'); }
+    if (pt) { arrow.style.left = pt.x + 'px'; arrow.style.top = pt.y + 'px'; arrow.textContent = p.arrow || '👇'; arrow.classList.add('gk-show'); }
+    hintT = setTimeout(hideHint, p.ms || 5200); return true;
+  };
+  // tip(text, warn): the same hint as an inline block (for turn-based screens). Returns '' when hints are off.
+  api.tip = (text, warn, scope) => api.hintsOn(scope) && text ? `<div class="gk-tip${warn ? ' gk-warn' : ''}"><span>${warn ? '⚠️' : '💡'}</span><span>${text}</span></div>` : '';
+  // ---- "?" guide: one screen, plus the Hints toggle and any game toggles (e.g. sound) ----
+  const guide = el('div', 'gk-guide'); d.body.append(guide);
+  let guideHtml = o.guide || '';
+  api.setGuide = html => { guideHtml = html; };
+  function drawTogs() {
+    const box = guide.querySelector('.gk-togs'); if (!box) return;
+    box.innerHTML = `<button type="button" class="gk-btn gk-alt" id="gkHintTog">💡 Hints: ${api.hintsOn() ? 'On' : 'Off'}</button>` + (o.toggles || []).map((t, i) => `<button type="button" class="gk-btn gk-alt" data-i="${i}" id="gkTog${i}">${t.label()}</button>`).join('');
+    box.querySelector('#gkHintTog').onclick = () => api.setHints(!api.hintsOn());
+    box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { o.toggles[+b.dataset.i].tap(); drawTogs(); });
+  }
+  api.openGuide = () => {
+    if (guide.classList.contains('gk-show')) return;
+    guide.innerHTML = `<div class="gk-sheet" role="dialog"><h3>${o.title || 'How to play'}</h3><div id="gkGuideBody">${typeof guideHtml === 'function' ? guideHtml() : guideHtml}</div><div class="gk-togs"></div><button type="button" class="gk-btn" id="gkClose">Back to the game</button></div>`;
+    drawTogs(); guide.querySelector('#gkClose').onclick = api.closeGuide; guide.classList.add('gk-show'); hideHint(); setOpen(1);
+  };
+  api.closeGuide = () => { if (!guide.classList.contains('gk-show')) return; guide.classList.remove('gk-show'); setOpen(-1); };
+  q.onclick = api.openGuide;
+  // ---- feedback: floating +/- text at an element or page point; quick bump / flash on the thing that changed ----
+  api.bump = e => { if (!e) return; e.classList.remove('gk-bump'); void e.offsetWidth; e.classList.add('gk-bump'); };
+  api.flash = (e, good) => { if (!e) return; const c = good === false ? 'gk-flashbad' : 'gk-flashgood'; e.classList.remove('gk-flashgood', 'gk-flashbad'); void e.offsetWidth; e.classList.add(c); };
+  api.float = (at, text, good) => {
+    if (!at) return; const r = at.getBoundingClientRect ? at.getBoundingClientRect() : null;
+    const f = el('div', 'gk-float' + (good === true ? ' gk-good' : good === false ? ' gk-bad' : ''), text);
+    f.style.left = Math.max(30, Math.min(innerWidth - 30, r ? r.left + r.width / 2 : at.x)) + 'px'; f.style.top = Math.max(22, r ? r.top + 4 : at.y) + 'px';
+    d.body.append(f); const fr = f.getBoundingClientRect(); if (fr.right > innerWidth - 4) f.style.left = (parseFloat(f.style.left) - (fr.right - innerWidth + 4)) + 'px'; else if (fr.left < 4) f.style.left = (parseFloat(f.style.left) + 4 - fr.left) + 'px'; // keep it on screen
+    setTimeout(() => f.remove(), 1150); if (r) api.bump(at);
+  };
+  // delta(el, n, unit): "+3" in green or "-2" in red at the element
+  api.delta = (at, n, unit) => { if (n) api.float(at, (n > 0 ? '+' : '−') + Math.abs(n) + (unit || ''), n > 0); };
+  // ---- end-of-round summary block (returns HTML for the game's own end card) ----
+  api.summary = s => `<div class="gk-sum">${s.did ? `<div><small>How you did</small>${s.did}</div>` : ''}${s.helped ? `<div class="gk-s-good"><small>👍 Helped most</small>${s.helped}</div>` : ''}${s.hurt ? `<div class="gk-s-bad"><small>👎 Hurt most</small>${s.hurt}</div>` : ''}${s.tip ? `<div class="gk-s-tip"><small>💡 Tip for next time</small>${s.tip}</div>` : ''}</div>`;
+  // biggest positive and biggest negative entry of a {label: number} tally -> [bestLabel, bestValue, worstLabel, worstValue]
+  api.extremes = t => { let b = null, w = null; for (const k in t) { if (t[k] > 0 && (!b || t[k] > t[b])) b = k; if (t[k] < 0 && (!w || t[k] < t[w])) w = k; } return [b, b ? t[b] : 0, w, w ? t[w] : 0]; };
+  api.reset = () => { st = { seen: {}, rounds: {} }; api.store = st; save(); };
+  return api;
+}
+</script>
+<!-- GUIDE-KIT:END -->
 <script>
 // ================= TUNABLE CONSTANTS =================
 const START_TIME      = 30;    // seconds on the clock when a run starts
@@ -195,7 +353,7 @@ const RING_START      = 0.46;  // ring start size (fraction of the screen's shor
 const RING_TARGET     = 0.18;  // white target ring size (fraction)
 const RING_SPEED      = 0.22;  // shrink speed (fraction per second)
 const RING_WINDOW     = 0.05;  // hit tolerance (fraction); bigger = easier
-const SOUND_ON        = true;
+const SOUND_ON        = true;  // master switch; players can also turn sound off in the ? guide
 // =====================================================
 
 (() => {
@@ -207,10 +365,27 @@ const SOUND_ON        = true;
   const hide = id => $(id).classList.remove('show');
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
+  // ---------- guide: goal banner, "?" guide, first-time pop-ups, first-run hints ----------
+  let pauseAt = 0;
+  const GK = GuideKit({ id: 'mathring', accent: '#ffd54d', before: document.querySelector('header'),
+    hintTop: () => document.querySelector('header').getBoundingClientRect().top + 1, // hints sit over the title row, clear of the clock
+    goal: `<b>Get as many right as you can</b> before the clock hits zero. Right = +${CORRECT_BONUS}s, wrong = −${WRONG_PENALTY}s.`,
+    toggles: [{ label: () => load().muted ? '🔇 Sound: Off' : '🔊 Sound: On', tap: () => { const s = load(); s.muted = !s.muted; save(s); if (!s.muted) beep(660, .08, 'triangle'); } }],
+    // a pop-up or the guide stops the clock, and the time it was open doesn't count toward your answer speed
+    onPause: p => { if (p) pauseAt = performance.now(); else { const d = performance.now() - pauseAt; lastT = performance.now(); qShown += d; } },
+    guide: () => `<p><b>Goal:</b> the most right answers before the clock runs out. Your score is the number you got right.</p>
+      <div class="gk-leg"><i>⏱️</i><span><b>The clock</b> starts at ${START_TIME}s (it can hold ${MAX_TIME}s). Right answer: <b>+${CORRECT_BONUS}s</b>. Wrong answer: <b>−${WRONG_PENALTY}s</b>, and the right one flashes green.</span></div>
+      <div class="gk-leg"><i>📈</i><span><b>Level:</b> questions get harder as you answer right. A wrong answer makes them a bit easier again.</span></div>
+      <div class="gk-leg"><i>⚡</i><span><b>Fast!</b> A quick right answer raises the level sooner. ${STREAK_FOR_BONUS} fast ones in a row start a 🔥 streak that raises it faster still.</span></div>
+      <div class="gk-leg"><i>⭕</i><span><b>The ring:</b> when the clock hits zero, tap as the shrinking blue ring meets the white one to win +${RING_EXTENSION}s. Once per run.</span></div>
+      <div class="gk-leg"><i>▶</i><span><b>Ad button:</b> a placeholder. It gives +${AD_EXTENSION}s once per run.</span></div>` });
+  window.__gk = GK;
+  let wrongRow = 0, ringWon = null, hintLow = false;
+
   // ---------- sound ----------
   let ac = null;
   function beep(freq, dur = 0.08, type = 'sine', vol = 0.15) {
-    if (!SOUND_ON) return;
+    if (!SOUND_ON || load().muted) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       const o = ac.createOscillator(), g = ac.createGain();
@@ -305,10 +480,11 @@ const SOUND_ON        = true;
 
   function startRun() {
     time = START_TIME; score = 0; right = 0; wrong = 0; lock = false; ringUsed = false; adUsed = false; saves = 0;
-    rating = 0; streak = 0; peak = 0; secsSum = 0; lastSecs = 0; pretendSecs = null;
+    rating = 0; streak = 0; peak = 0; secsSum = 0; lastSecs = 0; pretendSecs = null; wrongRow = 0; ringWon = null; hintLow = false;
     ['startOv', 'overOv', 'offerOv', 'ringOv', 'adOv'].forEach(hide);
     $('score').textContent = '0'; showStreak(''); showLevel('');
     nextQ(); resumeQuiz();
+    GK.first('clock', { icon: '⏱️', title: 'The clock', tag: 'Start here', target: $('time'), text: `You start with <b>${START_TIME} seconds</b>. Each right answer adds <b>${CORRECT_BONUS}s</b>; each wrong one takes <b>${WRONG_PENALTY}s</b> away. Tap one of the four answers. The first questions are easy.` });
   }
   function resumeQuiz() { phase = 'quiz'; lastT = performance.now(); requestAnimationFrame(tick); }
 
@@ -323,7 +499,7 @@ const SOUND_ON        = true;
   }
 
   function answer(i) {
-    if (phase !== 'quiz' || lock) return;
+    if (phase !== 'quiz' || lock || GK.busy) return;
     const ok = cur.list[i] === cur.ans;
     const secs = pretendSecs != null ? pretendSecs : (performance.now() - qShown) / 1000; pretendSecs = null;
     const before = level(), rated = rateAnswer(rating, streak, secs, ok);
@@ -339,12 +515,18 @@ const SOUND_ON        = true;
       $('score').textContent = score;
       if (change === 'up') { floatText('Level up!', 'var(--gold)', 'row2'); beep(880, .12, 'triangle'); }
       showStreak(streak >= STREAK_FOR_BONUS ? `🔥 Fast ×${streak}` : streak ? '⚡ Fast!' : '');
-      nextQ();
+      nextQ(); wrongRow = 0;
+      if (change === 'up') GK.first('level', { icon: '📈', title: 'Level up', target: $('levelTag'), text: 'Questions get harder as you answer right, and <b>fast right answers raise the level sooner</b>. A wrong answer brings it back down a little, so it always suits you.' });
+      else if (streak === 1) GK.hint(`⚡ Fast answer! ${STREAK_FOR_BONUS} fast ones in a row start a 🔥 streak that levels you up quicker.`, { key: 'fast', target: $('streakTag') });
+      if (time >= MAX_TIME - 4) GK.hint(`The clock is nearly full (it holds ${MAX_TIME}s). A good moment to go for speed.`, { key: 'full' });
     } else {
       wrong++; addTime(-WRONG_PENALTY); floatText(`−${WRONG_PENALTY}s`, 'var(--bad)');
       q.classList.add('bad'); buzz([30, 30, 30]); beep(160, 0.18, 'square', 0.08);
       btns[i].classList.add('wrong'); btns[cur.list.indexOf(cur.ans)].classList.add('right');
       showStreak(change === 'down' ? '↓ a bit easier' : '', 'down');
+      wrongRow++;
+      if (wrongRow >= 2) GK.hint(`Two misses in a row. A guess costs ${WRONG_PENALTY}s but a right answer only gives ${CORRECT_BONUS}s back: take a second to be sure.`, { key: 'guess', warn: true, max: 2, every: 15 });
+      else GK.hint(`Wrong: −${WRONG_PENALTY}s. The right answer is the green one.`, { key: 'wrong', warn: true });
       lock = true;
       setTimeout(() => { lock = false; q.classList.remove('bad'); if (phase === 'quiz') nextQ(); }, WRONG_PAUSE_MS);
     }
@@ -361,8 +543,10 @@ const SOUND_ON        = true;
 
   function tick(now) {
     if (phase !== 'quiz') return;
+    if (GK.busy) { lastT = now; requestAnimationFrame(tick); return; }
     time -= (now - lastT) / 1000; lastT = now;
     if (time <= 0) { time = 0; drawClock(); outOfTime(); return; }
+    if (time < 8 && !hintLow) { hintLow = true; GK.hint(`Low on time: every right answer adds ${CORRECT_BONUS}s. Stay accurate.`, { key: 'low', warn: true, target: $('time') }); }
     drawClock();
     requestAnimationFrame(tick);
   }
@@ -384,9 +568,12 @@ const SOUND_ON        = true;
     const r = $('ringOv').getBoundingClientRect(); W = r.width; H = r.height;
     cv.width = W * devicePixelRatio; cv.height = H * devicePixelRatio; ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
     ringR = base() * RING_START; ringT = 0; buzz([60, 40, 60]); beep(300, .2, 'sawtooth', .06);
+    GK.hideHint();
+    GK.first('ring', { icon: '⭕', title: 'Last chance: the ring', text: `Time's up, but you get one save per run. The <b>blue ring shrinks</b>. Tap anywhere <b>when it meets the white ring</b> to win +${RING_EXTENSION}s. Too early or too late and it's gone.` });
     let t0 = performance.now();
     requestAnimationFrame(function step(now) {
       const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
+      if (GK.busy) { drawRing(); requestAnimationFrame(step); return; } // the ring waits while its first-time pop-up is open
       ringT += dt;
       if (!ringDone && ringT > RING_DELAY) {
         if ($('ringMsg').textContent === 'Get ready…') $('ringMsg').textContent = 'TAP!';
@@ -416,7 +603,7 @@ const SOUND_ON        = true;
     if (phase !== 'ring' || ringDone || ringT <= RING_DELAY) return;
     ringDone = true;
     const hit = !passed && Math.abs(ringR - base() * RING_TARGET) <= base() * RING_WINDOW;
-    ringResult = hit ? 'hit' : 'miss';
+    ringResult = hit ? 'hit' : 'miss'; ringWon = hit;
     if (hit) {
       $('ringMsg').textContent = `+${RING_EXTENSION}s! 🎉`;
       const cx = W / 2, cy = H * 0.58;
@@ -459,6 +646,17 @@ const SOUND_ON        = true;
     $('oLevel').textContent = peak + 1;
     $('oAvg').textContent = right + wrong ? (secsSum / (right + wrong)).toFixed(1) + 's' : '–';
     $('oSaves').textContent = saves;
+    // how you did, what helped most, what hurt most, one tip
+    const n = right + wrong, acc = n ? Math.round(right / n * 100) : 0, avg = n ? secsSum / n : 0, gained = right * CORRECT_BONUS, lost = wrong * WRONG_PENALTY;
+    $('oSum').innerHTML = GK.summary({
+      did: `<b>${right}</b> right and ${wrong} wrong (${acc}%), up to <b>level ${peak + 1}</b>, at ${avg ? avg.toFixed(1) : '0'}s per answer.`,
+      helped: ringWon && RING_EXTENSION >= gained ? `The ring save: <b>+${RING_EXTENSION}s</b>` : right ? `Right answers: <b>+${gained}s</b> on the clock${ringWon ? `, plus +${RING_EXTENSION}s from the ring` : ''}` : 'Nothing yet. Tap the answer you think is right.',
+      hurt: lost >= 6 || (wrong && lost * 4 >= gained) ? `Wrong answers: <b>−${lost}s</b> (${wrong} mistake${wrong === 1 ? '' : 's'})` : ringWon === false ? `Missing the ring: no +${RING_EXTENSION}s` : avg > 4.5 ? `Slow answers: ${avg.toFixed(1)}s each used up the clock` : 'Nothing much. A clean run.',
+      tip: acc < 80 && wrong >= 2 ? `Slow down a touch. A mistake costs ${WRONG_PENALTY}s, more than a right answer earns.`
+        : ringWon === false ? 'On the ring, tap as the blue ring touches the white one. Watch it shrink first; there is a moment before it starts.'
+        : avg > 4 ? 'You were accurate. Now try answering faster: quick right answers raise the level sooner.'
+        : `Strong run. Next time, try to get past level ${peak + 1}.` });
+    GK.roundDone();
     show('overOv'); updatePill();
     if (isBest && score > 0) { confetti(160); chord(); }
   }

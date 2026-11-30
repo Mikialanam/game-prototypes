@@ -18,7 +18,7 @@ let fails = 0, checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) { fails++; console.log('  FAIL ' + msg); } return cond; };
 const popOpen = page => page.isVisible('.gk-pop.gk-show');
 // dismiss every first-time pop-up that is open, returning their titles
-async function clearPops(page, seen = []) { for (let i = 0; i < 12 && await popOpen(page); i++) { seen.push((await page.textContent('.gk-pop .gk-tt')).replace(/^New/, '')); await page.click('#gkOk'); await page.waitForTimeout(60); } return seen; }
+async function clearPops(page, seen = []) { for (let i = 0; i < 12 && await popOpen(page); i++) { seen.push((await page.textContent('.gk-pop .gk-tt')).replace(/^(New|Start here|City report)/, '')); await page.click('#gkOk'); await page.waitForTimeout(60); } return seen; }
 
 // ---------- checks every game gets ----------
 async function common(page, L, screen) {
@@ -288,6 +288,52 @@ const GAMES = {
       s = await S();
       await page.evaluate(() => { const st = __cb.state; __cb.advance(0.1); });
       ok((await page.evaluate(() => document.getElementById('msg').textContent)) !== undefined, `${L}: the what-to-do-next line still works`);
+    },
+  },
+  'math-ring': {
+    file: 'math-ring/math-ring.html',
+    async run(page, L, screen) {
+      const shot = n => page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-${n}.png` });
+      const M = k => page.evaluate(k => __mathRing[k], k);
+      ok(/Goal/.test(await page.textContent('#startOv')), `${L}: start card states the goal`);
+      await page.click('#startBtn'); await page.waitForTimeout(600);
+      ok(await popOpen(page) && Math.abs(await M('time') - 30) < 0.2, `${L}: the clock waits while the first pop-up is open (${await M('time')})`);
+      const pops = await clearPops(page);
+      ok(pops.includes('The clock'), `${L}: first-time pop-up for the clock (${pops.join(', ')})`);
+      await common(page, L, screen);
+      const fit = await page.evaluate(() => [...document.querySelectorAll('.ans')].every(b => b.getBoundingClientRect().bottom <= innerHeight + 1) && document.getElementById('q').getBoundingClientRect().height >= 80);
+      ok(fit, `${L}: question and all four answers fit on screen`);
+      await shot('play');
+      ok(await M('level') === 0, `${L}: starts on the easiest level`);
+      for (let i = 0; i < 6 && !(await popOpen(page)); i++) { await page.evaluate(() => __mathRing.answerIn(1)); await page.waitForTimeout(120); }
+      await clearPops(page, pops);
+      ok(pops.includes('Level up'), `${L}: level-up explained the first time (${pops.join(', ')})`);
+      ok(await page.locator('.float').count() >= 0 && +(await page.textContent('#score')) >= 2, `${L}: right answers score`);
+      await page.waitForTimeout(600);
+      await page.evaluate(() => __mathRing.answerIn(1, false)); await page.waitForTimeout(150);
+      const hint = await page.evaluate(() => (document.querySelector('.gk-hint.gk-show') || {}).textContent || '');
+      ok(/Wrong/.test(hint), `${L}: first wrong answer gets a hint ("${hint}")`);
+      await shot('hint');
+      await page.waitForTimeout(700);
+      // run the clock out: the ring is explained before it starts moving
+      await page.evaluate(() => { __mathRing.time = 0.15; }); await page.waitForTimeout(700);
+      const r0 = await M('ringR');
+      ok(await popOpen(page), `${L}: the ring is explained the first time`);
+      await page.waitForTimeout(500);
+      ok(Math.abs(await M('ringR') - r0) < 0.5, `${L}: the ring waits while its pop-up is open`);
+      await shot('ring-pop');
+      await clearPops(page, pops);
+      ok(pops.some(p => /ring/.test(p)), `${L}: ring pop-up (${pops.join(', ')})`);
+      await page.waitForFunction(() => __mathRing.phase === 'offer', null, { timeout: 8000 });
+      await page.click('#noAdBtn'); await page.waitForTimeout(200);
+      const sum = await page.innerText('#oSum');
+      ok(/How you did/i.test(sum) && /Helped most/i.test(sum) && /Hurt most/i.test(sum) && /Tip/i.test(sum), `${L}: end summary has all four parts`);
+      const btnOk = await page.evaluate(() => { const b = document.getElementById('againBtn'); b.scrollIntoView(); const r = b.getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.height >= 44; });
+      ok(btnOk, `${L}: Play again is reachable on the end card`);
+      await shot('end');
+      ok(!(await page.evaluate(() => __gk.hintsOn())), `${L}: hints fade after the first run`);
+      await page.click('#againBtn'); await page.waitForTimeout(300);
+      ok(!(await popOpen(page)) && await M('phase') === 'quiz', `${L}: second run starts straight away`);
     },
   },
 };

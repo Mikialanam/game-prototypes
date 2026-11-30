@@ -33,7 +33,7 @@ Stage 1 is the priority and comes first, in this order. Stage 2 follows in the s
 | 15 | Mayor's Desk: easy start, end summary, feedback pop-ups, test, README, publish | 30 min | done |
 | **Stage 2** (every other game, light touch where already clear) | | | |
 | 16 | City Builder: read, list confusing points, apply the standard, test, publish | 2 x 30 min | done |
-| 17 | Math Ring: same | 30 min | todo |
+| 17 | Math Ring: same | 30 min | done |
 | 18 | Tower Drop: same | 25 min | todo |
 | 19 | Merge a City: same | 30 min | todo |
 | 20 | Property Tycoon: same | 30 min | todo |
@@ -111,6 +111,13 @@ All 14 fixed: 1 goal banner, "Week 8 of 48", "N left on the desk"; 2 and 14 word
 4. Nothing points out a merge you're missing. Fixed: idle suggestion that pulses two matching buildings.
 5. No summary of any kind. Fixed: city report at each new tallest building (Skyscraper and up).
 
+### Math Ring (already fairly clear: light touch)
+1. The "Level", "⚡ Fast!", "🔥 Fast ×3" and "↓ a bit easier" tags are never explained. Fixed: pop-up on the first level-up, hint on the first fast answer, guide.
+2. The ring starts moving one second after "Time's up!", so a first-timer reads the instructions while it's already shrinking. Fixed: first-time pop-up that holds the ring until dismissed.
+3. A wrong answer flashes the right one in green without saying so. Fixed: hint the first time.
+4. The end card had numbers but no "what helped, what hurt, what next". Fixed: summary.
+5. No goal on screen during play. Fixed: banner.
+
 ## Log
 - Step 0: `main` only holds CLAUDE.md and README.md. The games are on `claude/intelligent-lamport-sbfavc`, which is what the live site serves (index, Street Clash and Train Switcher on the live link are byte-identical to that branch). Working branch fast-forwarded to it. Plan and QUESTIONS.md written. Next: step 1, read Street Clash.
 - Steps 1 to 7, Street Clash done. A shared guide kit (`tools/guide-kit.html`, stamped into each game by `node tools/apply-guide-kit.js`, so every game stays one self-contained file) provides the goal banner, "?" guide, first-time pop-ups, hints with the on/off toggle, +/- pop-ups and the summary block. Street Clash changes are listed under "Confusing points" above and in its README. Police movement: the officer now follows the pointer at `DRAG_FOLLOW` (1600 px/s, effectively instant); a tackle needs a fast swipe (`TACKLE_SPEED` 600 px/s) or the Charge; a tap or slow contact escorts. Protester keeps running speed (cops chase at 78% of it), see QUESTIONS.md Q4. Bug caught in testing: knockback could slide the player into a barrier and trap them; fixed. Tests: new `tools/smoke-guided.js street-clash` 99/99 on 360x640, 320x568 and 1280x800; `tools/smoke-city-hall.js street-clash` 68/68 (old tests now set `gk.off` so pop-ups don't block their bots). Next: step 8, Contract Hustle.
@@ -120,6 +127,8 @@ All 14 fixed: 1 goal banner, "Week 8 of 48", "N left on the desk"; 2 and 14 word
 - Steps 12 to 15, Mayor's Desk done (see the list above and its README). Every choice now goes Preview then Confirm. On screen "Public Opinion" reads "Public Approval" and credits are "the budget", to match how Miki described it; numbers and rules unchanged (QUESTIONS.md Q8). Small phones: crisis options moved inside the scrolling card so nothing runs off a 320x568 screen. Tests: `smoke-guided.js mayors-desk` 99/99 on three screens, `smoke-city-hall.js mayors-desk` 92/92 (its bot now confirms each choice). Stage 1 complete. Next: Stage 2, step 16, City Builder.
 - Mayor's Desk published (main and Pages branch at d9c645c). Live check: Street Clash and Contract Hustle on the live link are byte-identical to the repo.
 - Step 16, City Builder done. Test-harness note: an init script that writes localStorage made Chromium lose stored data on reload now and then (it failed "settings survive a reload" on the old game file too), so the old tests now set `window.__GK_OFF = true` to skip pop-ups instead. Tests: `smoke-guided.js city-builder` 72/72, `smoke-city-builder.js` 364/364. Next: step 17, Math Ring.
+- City Builder published (1a17707). Session restarted here; resumed from these notes. All old smoke tests now set `window.__GK_OFF` (one Property Tycoon run timed out once on a reload and passed on three reruns: flaky, not a game fault).
+- Step 17, Math Ring done. Tests: `smoke-guided.js math-ring` 81/81, `smoke-math-ring.js` ok. Next: step 18, Tower Drop.
 
 ---
 
