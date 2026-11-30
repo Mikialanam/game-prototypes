@@ -41,7 +41,22 @@ Stage 1 is the priority and comes first, in this order. Stage 2 follows in the s
 | 22 | Glow Grid: same | 25 min | done |
 | 23 | Pulse: same | 20 min | done |
 | 24 | Math Sprint 60: same | 20 min | done |
-| 25 | Home page line per game if needed, RUN-LOG, final handover with live links | 15 min | todo |
+| 25 | Home page line per game if needed, RUN-LOG, final handover with live links | 15 min | done |
+
+## Handover (guided start, 2026-11-30)
+**Done:** all 25 steps. Every game on the live site (12) has the standard: goal banner, first-time pop-ups, "?" guide with Hints on/off, first-round hints, +/- feedback, an end summary (or a milestone report in the two endless games) and a gentle start. The three City Hall games also got their specific fixes (see "Confusing points" below and each game's README).
+
+**How it's built:** one shared kit, `tools/guide-kit.html`, stamped into every game between `GUIDE-KIT:START` and `GUIDE-KIT:END` by `node tools/apply-guide-kit.js` (`--check` reports stale copies). Edit the kit there, never inside a game. Each game calls `GuideKit({...})` near the top of its script and exposes it as `window.__gk`.
+
+**Tests:** `node tools/smoke-guided.js [game ...]` covers the guided start of all 12 games on 360x640, 320x568 and 1280x800 (it takes about 12 minutes for everything). The older suites still pass; they set `window.__GK_OFF` so pop-ups don't block their bots.
+
+**Published:** `main` and the Pages branch `claude/intelligent-lamport-sbfavc` are both at the head of `claude/wizardly-lovelace-gvmyl1`. The live site still deploys from the Pages branch, not `main` (QUESTIONS.md Q1).
+
+**For Miki to decide:** QUESTIONS.md, Q1 to Q9. Each has a recommended answer that the run already followed.
+
+**Not done / left alone:** Train world (QUESTIONS.md Q3). No playtest yet of any of this.
+
+**Known rough edges:** on a 320px-wide phone the goal banner is three lines in some games; hint bubbles sit over the title row for a few seconds; Chromium sometimes loses saved data on a reload of a `file://` page in the tests (a test-harness quirk, seen on the old game files too).
 
 ## Later (not this run)
 - Train world (`train-world/index.html` on branch `claude/jolly-pasteur-tohvw5`): a no-text sandbox toy that isn't on the live site. Left alone, see QUESTIONS.md Q3.
@@ -209,6 +224,21 @@ Stay on scope: only these two Train Switcher additions.
 | 6 | Tests: four themes and every type in the smoke tests; rerun all Train Switcher tests; check screenshots on small phones | 30 min | done |
 | 7 | README, home page line, handover | 10 min | done |
 
+## Handover (guided start, 2026-11-30)
+**Done:** all 25 steps. Every game on the live site (12) has the standard: goal banner, first-time pop-ups, "?" guide with Hints on/off, first-round hints, +/- feedback, an end summary (or a milestone report in the two endless games) and a gentle start. The three City Hall games also got their specific fixes (see "Confusing points" below and each game's README).
+
+**How it's built:** one shared kit, `tools/guide-kit.html`, stamped into every game between `GUIDE-KIT:START` and `GUIDE-KIT:END` by `node tools/apply-guide-kit.js` (`--check` reports stale copies). Edit the kit there, never inside a game. Each game calls `GuideKit({...})` near the top of its script and exposes it as `window.__gk`.
+
+**Tests:** `node tools/smoke-guided.js [game ...]` covers the guided start of all 12 games on 360x640, 320x568 and 1280x800 (it takes about 12 minutes for everything). The older suites still pass; they set `window.__GK_OFF` so pop-ups don't block their bots.
+
+**Published:** `main` and the Pages branch `claude/intelligent-lamport-sbfavc` are both at the head of `claude/wizardly-lovelace-gvmyl1`. The live site still deploys from the Pages branch, not `main` (QUESTIONS.md Q1).
+
+**For Miki to decide:** QUESTIONS.md, Q1 to Q9. Each has a recommended answer that the run already followed.
+
+**Not done / left alone:** Train world (QUESTIONS.md Q3). No playtest yet of any of this.
+
+**Known rough edges:** on a 320px-wide phone the goal banner is three lines in some games; hint bubbles sit over the title row for a few seconds; Chromium sometimes loses saved data on a reload of a `file://` page in the tests (a test-harness quirk, seen on the old game files too).
+
 ## Later (not this run)
 - Playtest with the same child (table in RATING-SHEET.md).
 - Publish once Miki says so.
@@ -247,6 +277,21 @@ Stay on scope: only this Train Switcher change.
 | 4 | Tests: new checks in a smoke test (Kid waits, tap releases, Adult/Expert unchanged); rerun existing Train Switcher tests; screenshots | 30 min | done |
 | 5 | README, handover | 10 min | done |
 
+## Handover (guided start, 2026-11-30)
+**Done:** all 25 steps. Every game on the live site (12) has the standard: goal banner, first-time pop-ups, "?" guide with Hints on/off, first-round hints, +/- feedback, an end summary (or a milestone report in the two endless games) and a gentle start. The three City Hall games also got their specific fixes (see "Confusing points" below and each game's README).
+
+**How it's built:** one shared kit, `tools/guide-kit.html`, stamped into every game between `GUIDE-KIT:START` and `GUIDE-KIT:END` by `node tools/apply-guide-kit.js` (`--check` reports stale copies). Edit the kit there, never inside a game. Each game calls `GuideKit({...})` near the top of its script and exposes it as `window.__gk`.
+
+**Tests:** `node tools/smoke-guided.js [game ...]` covers the guided start of all 12 games on 360x640, 320x568 and 1280x800 (it takes about 12 minutes for everything). The older suites still pass; they set `window.__GK_OFF` so pop-ups don't block their bots.
+
+**Published:** `main` and the Pages branch `claude/intelligent-lamport-sbfavc` are both at the head of `claude/wizardly-lovelace-gvmyl1`. The live site still deploys from the Pages branch, not `main` (QUESTIONS.md Q1).
+
+**For Miki to decide:** QUESTIONS.md, Q1 to Q9. Each has a recommended answer that the run already followed.
+
+**Not done / left alone:** Train world (QUESTIONS.md Q3). No playtest yet of any of this.
+
+**Known rough edges:** on a 320px-wide phone the goal banner is three lines in some games; hint bubbles sit over the title row for a few seconds; Chromium sometimes loses saved data on a reload of a `file://` page in the tests (a test-harness quirk, seen on the old game files too).
+
 ## Later (not this run)
 - Playtest with the same child (table in RATING-SHEET.md).
 
@@ -283,6 +328,21 @@ Stay on scope: only Train Switcher.
 | 5 | Tutorial: the hand demonstrates one flip (the track moves), then hands over to the player and disappears after their flip | 25 min | done |
 | 6 | Tests: extend `smoke-train-controls.js`; rerun both Train Switcher tests and the home-page/other-game smoke test; check screenshots | 25 min | done |
 | 7 | README, handover, check the live link | 10 min | done |
+
+## Handover (guided start, 2026-11-30)
+**Done:** all 25 steps. Every game on the live site (12) has the standard: goal banner, first-time pop-ups, "?" guide with Hints on/off, first-round hints, +/- feedback, an end summary (or a milestone report in the two endless games) and a gentle start. The three City Hall games also got their specific fixes (see "Confusing points" below and each game's README).
+
+**How it's built:** one shared kit, `tools/guide-kit.html`, stamped into every game between `GUIDE-KIT:START` and `GUIDE-KIT:END` by `node tools/apply-guide-kit.js` (`--check` reports stale copies). Edit the kit there, never inside a game. Each game calls `GuideKit({...})` near the top of its script and exposes it as `window.__gk`.
+
+**Tests:** `node tools/smoke-guided.js [game ...]` covers the guided start of all 12 games on 360x640, 320x568 and 1280x800 (it takes about 12 minutes for everything). The older suites still pass; they set `window.__GK_OFF` so pop-ups don't block their bots.
+
+**Published:** `main` and the Pages branch `claude/intelligent-lamport-sbfavc` are both at the head of `claude/wizardly-lovelace-gvmyl1`. The live site still deploys from the Pages branch, not `main` (QUESTIONS.md Q1).
+
+**For Miki to decide:** QUESTIONS.md, Q1 to Q9. Each has a recommended answer that the run already followed.
+
+**Not done / left alone:** Train world (QUESTIONS.md Q3). No playtest yet of any of this.
+
+**Known rough edges:** on a 320px-wide phone the goal banner is three lines in some games; hint bubbles sit over the title row for a few seconds; Chromium sometimes loses saved data on a reload of a `file://` page in the tests (a test-harness quirk, seen on the old game files too).
 
 ## Later (not this run)
 - Playtest with the same child (table in RATING-SHEET.md).
@@ -324,6 +384,21 @@ Stay on scope: only Train Switcher controls this run.
 | 5 | First-time hints (pulsing hand + one-line caption) on level 1, per mode; first vehicle waits a moment | 20 min | done |
 | 6 | Smoke test `tools/smoke-train-controls.js` (all modes, phones, hints, saving); keep existing tests passing; check screenshots | 30 min | done |
 | 7 | README, home page text, RATING-SHEET / RUN-LOG note; final report | 15 min | done |
+
+## Handover (guided start, 2026-11-30)
+**Done:** all 25 steps. Every game on the live site (12) has the standard: goal banner, first-time pop-ups, "?" guide with Hints on/off, first-round hints, +/- feedback, an end summary (or a milestone report in the two endless games) and a gentle start. The three City Hall games also got their specific fixes (see "Confusing points" below and each game's README).
+
+**How it's built:** one shared kit, `tools/guide-kit.html`, stamped into every game between `GUIDE-KIT:START` and `GUIDE-KIT:END` by `node tools/apply-guide-kit.js` (`--check` reports stale copies). Edit the kit there, never inside a game. Each game calls `GuideKit({...})` near the top of its script and exposes it as `window.__gk`.
+
+**Tests:** `node tools/smoke-guided.js [game ...]` covers the guided start of all 12 games on 360x640, 320x568 and 1280x800 (it takes about 12 minutes for everything). The older suites still pass; they set `window.__GK_OFF` so pop-ups don't block their bots.
+
+**Published:** `main` and the Pages branch `claude/intelligent-lamport-sbfavc` are both at the head of `claude/wizardly-lovelace-gvmyl1`. The live site still deploys from the Pages branch, not `main` (QUESTIONS.md Q1).
+
+**For Miki to decide:** QUESTIONS.md, Q1 to Q9. Each has a recommended answer that the run already followed.
+
+**Not done / left alone:** Train world (QUESTIONS.md Q3). No playtest yet of any of this.
+
+**Known rough edges:** on a 320px-wide phone the goal banner is three lines in some games; hint bubbles sit over the title row for a few seconds; Chromium sometimes loses saved data on a reload of a `file://` page in the tests (a test-harness quirk, seen on the old game files too).
 
 ## Later (not this run)
 - Playtest the three modes with the same child and note which one he gets in the first minute.
@@ -369,6 +444,21 @@ Stay on scope: only the three City Hall games this run.
 | 6 | Home page "New", RATING-SHEET.md rows, RUN-LOG.md note; final report | 20 min | done |
 
 Shared rules for all three: made-up city (Port Halden) and parties, even-handed satire, single player, phone portrait, Public Opinion meter 0–100, ~5-minute term, daily crisis seeded by date, credits with buy/ad placeholders that never win outright, tunable constants, `SOUND_ON`, best score in localStorage.
+
+## Handover (guided start, 2026-11-30)
+**Done:** all 25 steps. Every game on the live site (12) has the standard: goal banner, first-time pop-ups, "?" guide with Hints on/off, first-round hints, +/- feedback, an end summary (or a milestone report in the two endless games) and a gentle start. The three City Hall games also got their specific fixes (see "Confusing points" below and each game's README).
+
+**How it's built:** one shared kit, `tools/guide-kit.html`, stamped into every game between `GUIDE-KIT:START` and `GUIDE-KIT:END` by `node tools/apply-guide-kit.js` (`--check` reports stale copies). Edit the kit there, never inside a game. Each game calls `GuideKit({...})` near the top of its script and exposes it as `window.__gk`.
+
+**Tests:** `node tools/smoke-guided.js [game ...]` covers the guided start of all 12 games on 360x640, 320x568 and 1280x800 (it takes about 12 minutes for everything). The older suites still pass; they set `window.__GK_OFF` so pop-ups don't block their bots.
+
+**Published:** `main` and the Pages branch `claude/intelligent-lamport-sbfavc` are both at the head of `claude/wizardly-lovelace-gvmyl1`. The live site still deploys from the Pages branch, not `main` (QUESTIONS.md Q1).
+
+**For Miki to decide:** QUESTIONS.md, Q1 to Q9. Each has a recommended answer that the run already followed.
+
+**Not done / left alone:** Train world (QUESTIONS.md Q3). No playtest yet of any of this.
+
+**Known rough edges:** on a 320px-wide phone the goal banner is three lines in some games; hint bubbles sit over the title row for a few seconds; Chromium sometimes loses saved data on a reload of a `file://` page in the tests (a test-harness quirk, seen on the old game files too).
 
 ## Later (not this run)
 - More roles in the same city (protester leader, police chief, campaign funder) and multiplayer where each friend plays one part.
@@ -427,6 +517,21 @@ Working branch: `claude/awesome-sagan-qgefe9`, kept rebased on the GitHub Pages 
 | 5 | City Builder v1, part 2: tenants, deals, jobs and skills, away | 30 min | done (written with part 1) |
 | 6 | City Builder smoke test on phones (all-on, all-off, mixed flags); fix layout | 30 min | done |
 | 7 | Home page "New", RATING-SHEET.md, RUN-LOG.md, README; final report | 20 min | done |
+
+## Handover (guided start, 2026-11-30)
+**Done:** all 25 steps. Every game on the live site (12) has the standard: goal banner, first-time pop-ups, "?" guide with Hints on/off, first-round hints, +/- feedback, an end summary (or a milestone report in the two endless games) and a gentle start. The three City Hall games also got their specific fixes (see "Confusing points" below and each game's README).
+
+**How it's built:** one shared kit, `tools/guide-kit.html`, stamped into every game between `GUIDE-KIT:START` and `GUIDE-KIT:END` by `node tools/apply-guide-kit.js` (`--check` reports stale copies). Edit the kit there, never inside a game. Each game calls `GuideKit({...})` near the top of its script and exposes it as `window.__gk`.
+
+**Tests:** `node tools/smoke-guided.js [game ...]` covers the guided start of all 12 games on 360x640, 320x568 and 1280x800 (it takes about 12 minutes for everything). The older suites still pass; they set `window.__GK_OFF` so pop-ups don't block their bots.
+
+**Published:** `main` and the Pages branch `claude/intelligent-lamport-sbfavc` are both at the head of `claude/wizardly-lovelace-gvmyl1`. The live site still deploys from the Pages branch, not `main` (QUESTIONS.md Q1).
+
+**For Miki to decide:** QUESTIONS.md, Q1 to Q9. Each has a recommended answer that the run already followed.
+
+**Not done / left alone:** Train world (QUESTIONS.md Q3). No playtest yet of any of this.
+
+**Known rough edges:** on a 320px-wide phone the goal banner is three lines in some games; hint bubbles sit over the title row for a few seconds; Chromium sometimes loses saved data on a reload of a `file://` page in the tests (a test-harness quirk, seen on the old game files too).
 
 ## Later (not this run)
 - Second review pass on Math Ring (feel test with real players, especially children).
