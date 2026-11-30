@@ -155,6 +155,7 @@ function GuideKit(o) {
   const d = document, KEY = 'gk.' + o.id;
   let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
   st.seen = st.seen || {}; st.rounds = st.rounds || {};
+  try { if (localStorage.getItem('gk.off')) st.hints = false; } catch (e) {} // automated tests of the plain game set gk.off to skip pop-ups and hints
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const el = (tag, cls, html) => { const e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   if (o.accent) d.documentElement.style.setProperty('--gk-accent', o.accent);
@@ -391,7 +392,7 @@ const TYPES = {
   };
   const GK = GuideKit({ id: 'streetclash', accent: '#ffd23f', before: $('hud'), goal: 'Pick a side to start.', guide: () => GUIDES[mode](),
     hintTop: () => $('stage').getBoundingClientRect().top + 8, toggles: [{ label: soundLabel, tap: toggleSound }],
-    onPause: p => { if (p) stopDrag(); else last = performance.now(); } });
+    onPause: p => { if (p) { ptr.down = false; if (S && S.target && S.target.drag !== false) S.target = null; } else last = performance.now(); } }); // a pop-up ends a drag but keeps a tap-to-move destination
   window.__gk = GK;
 
   // ---------- state ----------
@@ -547,7 +548,7 @@ const TYPES = {
     const sp = lvlSpeed(), P = S.player;
     P.inv = Math.max(0, P.inv - dt); P.flash = Math.max(0, P.flash - dt);
     // player movement
-    if (P.state === 'tumble') { P.t -= dt; P.rot += P.spin * dt; P.x = clamp(P.x + P.kvx * dt, SIDEWALK + P.r, W - SIDEWALK - P.r); P.kvx *= Math.max(0, 1 - 7 * dt); if (P.t <= 0) { P.state = 'walk'; P.rot = 0; P.inv = 1.4; } P.vx = P.vy = 0; }
+    if (P.state === 'tumble') { P.t -= dt; P.rot += P.spin * dt; const kx = P.x; P.x = clamp(P.x + P.kvx * dt, SIDEWALK + P.r, W - SIDEWALK - P.r); if (mode === 'prot' && S.barriers.some(b => !b.down && rectHit(P, b))) P.x = kx; P.kvx *= Math.max(0, 1 - 7 * dt); if (P.t <= 0) { P.state = 'walk'; P.rot = 0; P.inv = 1.4; } P.vx = P.vy = 0; }
     else if (S.target) {
       const ox = P.x, oy = P.y; S.idle = 0;
       if (mode === 'pol') follow(P, S.target.x, S.target.y, DRAG_FOLLOW * D.speed, dt); // the officer is where your finger is
@@ -556,8 +557,8 @@ const TYPES = {
       if (mode === 'prot') {
         P.y = clamp(P.y, 20, S.L - 20);
         // barriers block; push into one long enough (while dragging) and it goes over (opinion hit)
-        let blocked = null;
-        for (const b of S.barriers) if (!b.down && rectHit(P, b)) blocked = b;
+        let blocked = null; const was = { x: ox, y: oy, r: P.r };
+        for (const b of S.barriers) if (!b.down && rectHit(P, b) && !rectHit(was, b)) blocked = b; // (if you somehow start inside one, you can always walk out)
         if (blocked) {
           P.x = ox; P.y = oy;
           if (!S.target.drag && S.target.drag !== undefined) { S.target = null; S.mark = null; popText(P.x, P.y - 30, 'Blocked: find the gap', '#ffd23f'); } // a tap never smashes a barrier by accident
@@ -758,7 +759,7 @@ const TYPES = {
   // how you did, what helped most, what hurt most, one tip
   function summary(win, why) {
     const [bk, bv, wk, wv] = GK.extremes(S.tally), st = S.stats, n = mode === 'prot' ? S.followers.length : 0, left = Math.max(0, Math.ceil(S.time));
-    const op = `Opinion ${Math.round(S.levelStartOp)} → ${Math.round(S.op)}`, pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+    const op = `Opinion ${Math.round(S.levelStartOp)} → ${Math.round(S.op)}`, pl = (k, w) => `${k} ${k === 1 ? w : w === 'person' ? 'people' : w + 's'}`;
     let did, helped, hurt, tip;
     if (mode === 'pol') {
       did = `Turned back <b>${S.cleared}</b> (${st.escorts} calm escorts), <b>${S.hall}</b> of ${HALL_LIMIT} reached the steps. ${op}.`;

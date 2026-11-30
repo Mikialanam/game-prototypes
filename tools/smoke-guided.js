@@ -1,0 +1,148 @@
+// Smoke test for the "guided start" standard, on a phone-sized screen and on desktop.
+// For every game listed below it checks: goal banner always visible, "?" opens a one-screen guide with a Hints toggle,
+// a first-time pop-up appears and can be dismissed, the game still plays, no console errors, nothing off screen.
+// Each game also has a few checks of its own (see GAMES).
+// Run: node tools/smoke-guided.js [street-clash ...]     Screenshots land in the temp dir (guided-*.png).
+const { chromium } = require('playwright');
+const path = require('path');
+const os = require('os');
+const R = 'file://' + path.join(__dirname, '..', 'games') + '/';
+const SHOT = path.join(os.tmpdir(), 'guided-');
+const only = process.argv.slice(2);
+const SCREENS = [
+  { name: 'phone-360x640', width: 360, height: 640, touch: true },
+  { name: 'small-320x568', width: 320, height: 568, touch: true },
+  { name: 'desktop-1280x800', width: 1280, height: 800, touch: false },
+];
+let fails = 0, checks = 0;
+const ok = (cond, msg) => { checks++; if (!cond) { fails++; console.log('  FAIL ' + msg); } return cond; };
+const popOpen = page => page.isVisible('.gk-pop.gk-show');
+// dismiss every first-time pop-up that is open, returning their titles
+async function clearPops(page, seen = []) { for (let i = 0; i < 12 && await popOpen(page); i++) { seen.push((await page.textContent('.gk-pop .gk-tt')).replace(/^New/, '')); await page.click('#gkOk'); await page.waitForTimeout(60); } return seen; }
+
+// ---------- checks every game gets ----------
+async function common(page, L, screen) {
+  const g = await page.evaluate(() => { const e = document.getElementById('gkGoal'), r = e.getBoundingClientRect(), q = document.getElementById('gkHelp').getBoundingClientRect();
+    const top = document.elementFromPoint(r.left + 20, r.top + r.height / 2);
+    return { text: e.innerText.trim(), top: r.top, bottom: r.bottom, left: r.left, right: r.right, qw: q.width, qh: q.height, covered: !(top && e.contains(top)), sx: document.documentElement.scrollWidth > innerWidth + 1 }; });
+  ok(g.text.length >= 25, `${L}: goal banner has a sentence ("${g.text}")`);
+  ok(g.top >= -1 && g.bottom <= screen.height * 0.3 && g.left >= -1 && g.right <= screen.width + 1, `${L}: goal banner sits at the top (${Math.round(g.top)}–${Math.round(g.bottom)})`);
+  ok(!g.covered, `${L}: goal banner is not covered by something else`);
+  ok(g.qw >= 44 && g.qh >= 44, `${L}: "?" button is at least 44px (${g.qw}x${g.qh})`);
+  ok(!g.sx, `${L}: page does not scroll sideways`);
+  // "?" guide
+  await page.click('#gkHelp');
+  ok(await page.isVisible('.gk-guide.gk-show'), `${L}: "?" opens the guide`);
+  const guide = await page.evaluate(() => { const s = document.querySelector('.gk-sheet'), r = s.getBoundingClientRect(); return { len: s.innerText.length, fits: s.scrollHeight <= s.clientHeight + 1, h: r.height, tog: document.getElementById('gkHintTog').textContent, close: document.getElementById('gkClose').getBoundingClientRect().height }; });
+  ok(guide.len > 150, `${L}: guide has content (${guide.len} chars)`);
+  ok(guide.fits || screen.height < 700, `${L}: guide fits on one screen without scrolling`);
+  ok(/Hints: (On|Off)/.test(guide.tog), `${L}: guide has the Hints toggle ("${guide.tog}")`);
+  const before = guide.tog; await page.click('#gkHintTog');
+  const after = await page.textContent('#gkHintTog');
+  ok(before !== after, `${L}: Hints toggle flips (${before} → ${after})`);
+  await page.click('#gkHintTog');
+  await page.evaluate(() => { delete __gk.store.hints; localStorage.setItem(Object.keys(localStorage).find(k => k.startsWith('gk.')), JSON.stringify(__gk.store)); }); // back to automatic (on for round one)
+  await page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-guide.png` });
+  await page.click('#gkClose');
+  ok(!(await page.isVisible('.gk-guide.gk-show')), `${L}: guide closes`);
+}
+
+// ---------- per game ----------
+const GAMES = {
+  'street-clash': {
+    file: 'street-clash/street-clash.html',
+    async run(page, L, screen) {
+      const st = () => page.evaluate(() => { const S = __clash.S, r = document.getElementById('cv').getBoundingClientRect(); return { px: r.left + S.player.x, py: r.top + S.player.y, left: r.left, top: r.top, w: r.width, h: r.height, running: S.running, sel: S.selected, stats: S.stats, cleared: S.cleared, hall: S.hall, level: S.level, mark: !!S.mark, shake: S.shake }; });
+      ok(!(await page.evaluate(() => (JSON.parse(localStorage.getItem('streetclash.v1') || '{}')).sound)), `${L}: sound is muted by default`);
+      ok(/Sound: Off/.test(await page.textContent('#sndBtn')), `${L}: start card shows the sound toggle, off`);
+      // ----- police -----
+      await page.click('#pickPol'); await page.waitForTimeout(500);
+      const pops = await clearPops(page);
+      ok(pops.includes('This is you'), `${L}: first-time pop-up for the officer (${pops.join(', ')})`);
+      await common(page, L + ' police', screen);
+      ok((await page.textContent('#legend')).includes('Calm') && (await page.textContent('#legend')).includes('Rowdy'), `${L}: police legend always visible`);
+      // tap-to-move: tap a spot, the officer goes there without holding
+      let s = await st();
+      const tx = s.left + s.w * 0.3, ty = s.top + s.h * 0.4;
+      await page.mouse.click(tx, ty); await page.waitForTimeout(350); await clearPops(page, pops);
+      let s2 = await st();
+      ok(Math.hypot(s2.px - tx, s2.py - ty) < 12, `${L}: tap-to-move takes the officer to the tapped spot (off by ${Math.round(Math.hypot(s2.px - tx, s2.py - ty))}px)`);
+      // tap the unit selects it, the next tap moves it
+      await page.mouse.click(s2.px, s2.py); await page.waitForTimeout(80);
+      ok((await st()).sel, `${L}: tapping the officer selects it`);
+      await page.mouse.click(s.left + s.w * 0.7, s.top + s.h * 0.5); await page.waitForTimeout(350); await clearPops(page, pops);
+      s2 = await st();
+      ok(Math.abs(s2.px - (s.left + s.w * 0.7)) < 12 && !s2.sel, `${L}: then tapping a destination moves it there`);
+      // drag: the officer keeps up with the pointer (mouse: right under it)
+      await page.mouse.move(s2.px, s2.py); await page.mouse.down();
+      await page.mouse.move(s.left + s.w * 0.25, s.top + s.h * 0.3, { steps: 6 }); await page.waitForTimeout(120);
+      s2 = await st();
+      const lag = Math.hypot(s2.px - (s.left + s.w * 0.25), s2.py - (s.top + s.h * 0.3));
+      ok(lag < 14, `${L}: dragging, the officer follows the pointer immediately (lag ${Math.round(lag)}px after 120ms)`);
+      await page.mouse.up();
+      // play level 1: tap calm marchers (escort), swipe through rowdy ones (tackle)
+      let sawHint = false, flashSeen = false, shakeSeen = false;
+      for (let i = 0; i < 420; i++) {
+        if (await popOpen(page)) { await clearPops(page, pops); continue; }
+        const m = await page.evaluate(() => { const S = __clash.S; if (!S.running) return 'done'; const r = document.getElementById('cv').getBoundingClientRect();
+          const ms = S.marchers.filter(m => !m.leaving && m.state === 'walk' && m.y > 36).sort((a, z) => z.y - a.y)[0];
+          return { m: ms ? { x: r.left + ms.x, y: r.top + ms.y, rowdy: ms.rowdy } : null, hint: !!document.querySelector('.gk-hint.gk-show'), flash: S.marchers.some(m => m.flash > 0), shake: S.shake > 0 }; });
+        if (m === 'done') break;
+        sawHint = sawHint || m.hint; flashSeen = flashSeen || m.flash; shakeSeen = shakeSeen || m.shake;
+        if (m.m && m.m.rowdy) { await page.mouse.move(m.m.x - 70, m.m.y - 4); await page.mouse.down(); await page.mouse.move(m.m.x + 50, m.m.y + 8, { steps: 4 }); const f = await page.evaluate(() => ({ flash: __clash.S.marchers.some(m => m.flash > 0), shake: __clash.S.shake > 0 })); flashSeen = flashSeen || f.flash; shakeSeen = shakeSeen || f.shake; await page.mouse.up(); }
+        else if (m.m) await page.mouse.click(m.m.x, m.m.y + 4);
+        if (i === 60) await page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-police.png` });
+        await page.waitForTimeout(250);
+      }
+      await page.waitForTimeout(300); await clearPops(page, pops);
+      s = await st();
+      ok(pops.some(p => /Calm marcher/.test(p)) && pops.some(p => /Rowdy marcher/.test(p)), `${L}: first-time pop-up per marcher type (${pops.join(', ')})`);
+      ok(s.stats.escorts > 3, `${L}: tapping a calm marcher escorts them (${s.stats.escorts})`);
+      ok(s.stats.rowdyTackles > 0, `${L}: a fast swipe tackles (${s.stats.rowdyTackles} rowdy tackles)`);
+      ok(flashSeen && shakeSeen, `${L}: a hit flashes and shakes (flash ${flashSeen}, shake ${shakeSeen})`);
+      ok(await page.isVisible('#lvlOv.show'), `${L}: the warm-up level is winnable by a simple player (cleared ${s.cleared}, on the steps ${s.hall})`);
+      const sum = await page.evaluate(() => document.getElementById('lvlSum').innerText + document.getElementById('overSum').innerText);
+      ok(/How you did/i.test(sum) && /Helped most/i.test(sum) && /Hurt most/i.test(sum) && /Tip/i.test(sum), `${L}: end-of-level summary has all four parts`);
+      await page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-summary.png` });
+      ok(!(await page.evaluate(() => __gk.hintsOn('pol'))), `${L}: hints fade after round one`);
+      // ----- protester -----
+      if (await page.isVisible('#lvlOv.show')) { await page.click('#nextBtn'); await page.evaluate(() => { __clash.S.op = 0; }); await page.waitForSelector('#overOv.show', { timeout: 3000 }); }
+      await page.click('#switchBtn'); await page.click('#pickProt'); await page.waitForTimeout(400);
+      const pp = await clearPops(page);
+      ok(pp.includes('This is you'), `${L}: protester gets a first-time pop-up too (${pp.join(', ')})`);
+      ok(await page.evaluate(() => __gk.hintsOn('prot')), `${L}: protester side has its own round-one hints`);
+      ok(/Reach the rally point/.test(await page.textContent('#gkGoal')), `${L}: protester goal banner`);
+      ok((await page.textContent('#legend')).includes('Police'), `${L}: protester legend explains the police`);
+      const y0 = await page.evaluate(() => __clash.S.player.y);
+      s = await st();
+      await page.mouse.click(s.left + s.w / 2, s.top + s.h * 0.25); await page.waitForTimeout(900); await clearPops(page, pp);
+      const y1 = await page.evaluate(() => __clash.S.player.y);
+      ok(y1 < y0 - 60, `${L}: tap-to-move runs the protester up the street (${Math.round(y0)} → ${Math.round(y1)})`);
+      for (let i = 0; i < 40; i++) { if (await popOpen(page)) { await clearPops(page, pp); continue; } const c = await st(); if (!c.running) break; await page.mouse.click(c.left + c.w / 2, c.top + c.h * 0.3); await page.waitForTimeout(250); }
+      await clearPops(page, pp);
+      ok(pp.length >= 3, `${L}: protester first-time pop-ups appear as things come into view (${pp.join(', ')})`);
+      await page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-protester.png` });
+    },
+  },
+};
+
+(async () => {
+  const browser = await chromium.launch();
+  for (const [name, game] of Object.entries(GAMES)) {
+    if (only.length && !only.includes(name)) continue;
+    for (const screen of SCREENS) {
+      const L = `${name} @${screen.name}`; console.log(L);
+      const ctx = await browser.newContext({ viewport: { width: screen.width, height: screen.height }, isMobile: screen.touch, hasTouch: screen.touch, deviceScaleFactor: 1 });
+      const page = await ctx.newPage(); const errs = [];
+      page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+      page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+      await page.goto(R + game.file);
+      try { await game.run(page, L, screen); } catch (e) { ok(false, `${L}: test crashed: ${e.message.split('\n')[0]}`); }
+      ok(!errs.length, `${L}: console errors ${errs.join(' | ')}`);
+      await ctx.close();
+    }
+  }
+  await browser.close();
+  console.log(`\n${checks - fails}/${checks} checks passed. Screenshots: ${SHOT}*.png`);
+  process.exit(fails ? 1 : 0);
+})();

@@ -16,13 +16,13 @@ Stage 1 is the priority and comes first, in this order. Stage 2 follows in the s
 |---|---|---|---|
 | 0 | Resume: find the games (they're on branches, not main), write this plan and QUESTIONS.md | 15 min | done |
 | **Stage 1** | | | |
-| 1 | Street Clash: read the code, list confusing points here | 20 min | todo |
-| 2 | Street Clash: instant drag + tap-to-move for units | 25 min | todo |
-| 3 | Street Clash: hit feedback (flash, knockback/shake, "+points" pop-up, sound muted by default) | 25 min | todo |
-| 4 | Street Clash, police side: colour legend, first-time pop-ups per protester type, target-priority hints, comments that hint at what each type does | 30 min | todo |
-| 5 | Street Clash, protester side: goal, legend for police units, round-one hints | 30 min | todo |
-| 6 | Street Clash: goal banner, "?" guide, Hints toggle, easy first round, end-of-round summary | 30 min | todo |
-| 7 | Street Clash: test phone + desktop, README, publish | 20 min | todo |
+| 1 | Street Clash: read the code, list confusing points here | 20 min | done |
+| 2 | Street Clash: instant drag + tap-to-move for units | 25 min | done |
+| 3 | Street Clash: hit feedback (flash, knockback/shake, "+points" pop-up, sound muted by default) | 25 min | done |
+| 4 | Street Clash, police side: colour legend, first-time pop-ups per protester type, target-priority hints, comments that hint at what each type does | 30 min | done |
+| 5 | Street Clash, protester side: goal, legend for police units, round-one hints | 30 min | done |
+| 6 | Street Clash: goal banner, "?" guide, Hints toggle, easy first round, end-of-round summary | 30 min | done |
+| 7 | Street Clash: test phone + desktop, README, publish | 20 min | done |
 | 8 | Contract Hustle: play through by reading the code, list every confusing point here | 20 min | todo |
 | 9 | Contract Hustle: goal banner, first-time pop-ups, "?" guide | 30 min | todo |
 | 10 | Contract Hustle: round-one hints (best contract, what to fix), action feedback | 30 min | todo |
@@ -52,10 +52,22 @@ Live (branch `claude/intelligent-lamport-sbfavc`, 12 games): Mayor's Desk, Contr
 Not live: Train Switcher's Cars theme and vehicle types (branch `claude/serene-brahmagupta-k4uwiz`, finished, waiting for a go-ahead, QUESTIONS.md Q2); Train world (branch `claude/jolly-pasteur-tohvw5`, Q3).
 
 ## Confusing points found (per game)
-(filled in as each game is read)
+
+### Street Clash
+1. Marcher colours were random decoration (7 colours) and the signs were random words, so they looked like types but meant nothing. Only "rowdy" (dark red, bandana) was real. **Fixed:** colours now carry meaning on both sides (teal calm, red rowdy, orange stubborn, grey undecided/leaving, blue police), with a legend, a first-time pop-up per type, and signs and speech bubbles that hint at behaviour.
+2. No way to tell who to stop first. **Fixed:** ⚠️ ring on the marcher nearest City Hall, plus a hint and a "who to stop first" line in the guide.
+3. The officer crawled toward the finger at a fixed 155 px/s. **Fixed:** the officer follows the finger or mouse straight away; tap-to-move added on both sides.
+4. Escort vs tackle depended on an invisible speed threshold. **Fixed:** tap or slow drag = escort (a ring fills), fast swipe = tackle (dashed pink ring while you're moving fast); explained in pop-ups and the guide.
+5. Tackles had weak feedback and nothing showed points. **Fixed:** flash, knockback, shake, "★ +10", pulses on the pills that changed; sound toggle, off by default.
+6. A tackled calm marcher who got up looked the same as before. **Fixed:** turns orange ("stubborn").
+7. Protester side: nothing said where to go or what the grey "?" people, bandanas, barriers or cops did. **Fixed:** goal banner, "RALLY ▲ 120 m" arrow, green GAP arrows on barriers, pop-ups per element, hints for Chant, missed people, chasing cops, low time.
+8. Chant and Charge buttons were never explained (Charge silently costs Opinion). **Fixed:** first-time pop-up pointing at the button, at a moment it's useful.
+9. Level-cleared card mixed score, credits, boosts, an ad button and a buy button before "Next level". **Fixed:** summary first, boosts marked optional, Next level above the placeholders.
+10. Level 1 was as busy as any level. **Fixed:** warm-up level on both sides.
 
 ## Log
 - Step 0: `main` only holds CLAUDE.md and README.md. The games are on `claude/intelligent-lamport-sbfavc`, which is what the live site serves (index, Street Clash and Train Switcher on the live link are byte-identical to that branch). Working branch fast-forwarded to it. Plan and QUESTIONS.md written. Next: step 1, read Street Clash.
+- Steps 1 to 7, Street Clash done. A shared guide kit (`tools/guide-kit.html`, stamped into each game by `node tools/apply-guide-kit.js`, so every game stays one self-contained file) provides the goal banner, "?" guide, first-time pop-ups, hints with the on/off toggle, +/- pop-ups and the summary block. Street Clash changes are listed under "Confusing points" above and in its README. Police movement: the officer now follows the pointer at `DRAG_FOLLOW` (1600 px/s, effectively instant); a tackle needs a fast swipe (`TACKLE_SPEED` 600 px/s) or the Charge; a tap or slow contact escorts. Protester keeps running speed (cops chase at 78% of it), see QUESTIONS.md Q4. Bug caught in testing: knockback could slide the player into a barrier and trap them; fixed. Tests: new `tools/smoke-guided.js street-clash` 99/99 on 360x640, 320x568 and 1280x800; `tools/smoke-city-hall.js street-clash` 68/68 (old tests now set `gk.off` so pop-ups don't block their bots). Next: step 8, Contract Hustle.
 
 ---
 

@@ -20,3 +20,13 @@ Questions that came up during a run. Each has a recommended answer, and the run 
 **What I found:** `train-world/index.html` on `claude/jolly-pasteur-tohvw5`. Its brief was "no text, no money, no score, no timers", a sandbox for a young child.
 
 **Recommended:** leave it alone. A goal banner, hints and round summaries would go against its own brief, and it has no rounds. It stays on its branch, unpublished.
+
+### Q4. Street Clash: should the protester also follow the finger instantly?
+**What I did:** the police officer now follows your finger or mouse straight away, as asked. The protester still runs at running speed toward your finger (and now also has tap-to-move), because the police chase at 78% of your speed: if the protester teleported to the finger, nobody could ever catch you and the side would have no game left.
+
+**Recommended:** keep it. If the protester still feels slow in a playtest, raise `PLAYER_SPEED` (top of the file) rather than making it instant.
+
+### Q5. Street Clash: tackles now need a fast swipe. OK?
+**What I did:** before, any full-speed contact was a tackle, which was most contacts. With the officer following the finger instantly that rule would tackle everyone, so now: tap a marcher or drag onto them slowly = escort, swipe fast through them (or use Charge) = tackle. The rule "gentle = escort, fast = tackle" is the same; the numbers changed (`TACKLE_SPEED`).
+
+**Recommended:** keep it and adjust `TACKLE_SPEED` after a playtest (higher = harder to tackle by accident).
