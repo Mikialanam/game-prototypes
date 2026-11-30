@@ -2,6 +2,15 @@
 
 **File:** [`train-switcher.html`](train-switcher.html). Open it in any phone browser.
 
+## Guided start (kept very short and visual: the player is a young child)
+The game already had the hand that demonstrates one switch flip, the glowing route, the easy first level and, on Kid, vehicles that wait at each switch. Added on top:
+- **Goal banner:** pictures plus one short line ("🚂 ➜ 🚉 Send each train to the station of its colour"), with a **?** button. It follows the theme.
+- **Picture pop-up** the first time level 1 starts: two coloured dots with arrows ("red ➜ red, blue ➜ blue") and "Tap the switch". One button: Go!
+- **A big arrow in the vehicle's own colour** on the first level. On Kid, the arrow that leads to the waiting vehicle's colour is drawn bigger (`HINT_ARROW_SCALE`) with a pulsing ring in that colour, and the other one fades back. On Adult and Expert, one big arrow in the lead vehicle's colour appears when the switch ahead of it is set the wrong way. It goes away once level 1 is won; "Hints: On" in the ? guide brings it back.
+- **"+1 ⭐"** pops at the counter each time one gets home, and "1 home! 2 to go." the first time.
+- **Picture guide** behind the ?: four rows of big icons, plus a note for grown-ups on where the settings are. It also holds **Hints on/off** and **Sound on/off** (the same sound setting as in Settings).
+- **Win and "oops" cards** get four short lines: how you did, what helped, what went wrong, one tip.
+
 ## How to play
 - Coloured trains (or boats, planes or cars) come in at the top. **Move the switches** so each one reaches the **station (dock, airport) of its own colour**. How you move a switch depends on the control mode (below).
 - The **active route** (the way a vehicle would go right now, from the entry to its station) **glows** and its station has a halo; the other branches are dimmed. Every switch visibly swings across when it moves, with a short "clack-clack".

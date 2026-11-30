@@ -440,6 +440,47 @@ const GAMES = {
       ok(await T('perSec') > 0 && await T('running'), `${L}: the game keeps running`);
     },
   },
+  'train-switcher': {
+    file: 'train-switcher/train-switcher.html',
+    async run(page, L, screen) {
+      const shot = n => page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-${n}.png` });
+      const snap = () => page.evaluate(() => __trains.snapshot());
+      await page.click('#startBtn'); await page.waitForTimeout(300);
+      ok(await popOpen(page), `${L}: a picture pop-up shows how to play`);
+      const words = (await page.innerText('.gk-pop .gk-tx')).trim().split(/\s+/).length;
+      ok(words <= 16, `${L}: the pop-up is very short (${words} words)`);
+      await shot('pop');
+      const pops = await clearPops(page);
+      ok(pops.some(p => /Match the colour/.test(p)), `${L}: first-time pop-up (${pops.join(', ')})`);
+      await common(page, L, screen);
+      const goalWords = (await page.innerText('#gkGoal .gk-goaltxt')).trim().split(/\s+/).length;
+      ok(goalWords <= 14, `${L}: the goal banner is short (${goalWords} words)`);
+      // Kid mode: a vehicle waits at the switch; the arrow to its own colour is ringed and bigger
+      await page.waitForFunction(() => __trains.snapshot().trains.some(t => t.waiting) && !!__trains.hintWay, null, { timeout: 15000 });
+      const way = await page.evaluate(() => { const w = __trains.hintWay, s = __trains.snapshot(), t = s.trains.find(t => t.waiting), sw = s.switches.find(x => x.id === t.at); return { i: w.i, colour: w.colour, right: s.routes[sw.id][t.colour], tc: t.colour, arrows: sw.wait }; });
+      ok(way.i === way.right && way.colour === way.tc, `${L}: the big ringed arrow points the way to the vehicle's own colour`);
+      await page.waitForTimeout(400); await shot('arrow');
+      // follow the big arrow every time: level 1 is won
+      for (let i = 0; i < 240; i++) {
+        if (await page.isVisible('#winOv.show') || await page.isVisible('#failOv.show')) break;
+        const a = await page.evaluate(() => { const w = __trains.hintWay, s = __trains.snapshot(), t = s.trains.find(t => t.waiting); if (!w || !t) return null; const sw = s.switches.find(x => x.id === t.at); return sw.wait ? sw.wait[w.i] : null; });
+        if (a) await page.mouse.click(a.x, a.y);
+        await page.waitForTimeout(250);
+      }
+      ok(await page.isVisible('#winOv.show'), `${L}: following the big arrows wins level 1`);
+      await page.waitForTimeout(700);
+      const sum = await page.innerText('#winSum');
+      ok(/How you did/i.test(sum) && /Helped most/i.test(sum) && /Hurt most/i.test(sum) && /Tip/i.test(sum), `${L}: level summary has all four parts`);
+      const fit = await page.evaluate(() => { const b = document.getElementById('nextBtn'); b.scrollIntoView(); const r = b.getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.height >= 44; });
+      ok(fit, `${L}: Next level is reachable on the win card`);
+      await shot('win');
+      ok(!(await page.evaluate(() => __gk.hintsOn())), `${L}: the coloured arrow fades after the first level`);
+      await page.click('#nextBtn'); await page.waitForTimeout(300);
+      ok(!(await popOpen(page)) && await page.evaluate(() => __trains.level) === 2, `${L}: level 2 starts with no pop-up`);
+      await page.waitForFunction(() => __trains.snapshot().trains.some(t => t.waiting), null, { timeout: 15000 });
+      ok(!(await page.evaluate(() => __trains.hintWay)), `${L}: no coloured arrow on level 2`);
+    },
+  },
 };
 
 (async () => {

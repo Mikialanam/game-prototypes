@@ -160,7 +160,9 @@ const PHONES = {
     }
     const res = [];
     for (const w of (await snap(page)).switches) {
-      const s0 = w.state; await page.touchscreen.tap(w.lever.x + 8, w.lever.y + 8); await page.waitForTimeout(350);
+      // levers only move while a level is being played and the switch is free: start the level afresh for each lever, so an earlier flip (which can send a vehicle the wrong way and end the level) can't spoil this one
+      await page.evaluate(() => __trains.start(4)); await page.waitForTimeout(120);
+      const s0 = (await sw(page, w.id)).state; await page.touchscreen.tap(w.lever.x + 8, w.lever.y + 8); await page.waitForTimeout(350);
       const s1 = (await sw(page, w.id)); const tap = s1.state !== s0, leanOk = s1.lever.lean === Math.sign(s1.branches[s1.state].bx - s1.branches[s1.state].ax);
       // slide towards the other side: flips. Slide the way it already leans: nothing.
       const dir = Math.sign(s1.branches[1 - s1.state].bx - s1.branches[s1.state].bx);

@@ -14,6 +14,8 @@ Questions that came up during a run. Each has a recommended answer, and the run 
 ### Q2. Train Switcher's Cars theme and vehicle types are finished but were never published. Publish them with the guided start?
 **What I found:** the branch `claude/serene-brahmagupta-k4uwiz` has the Cars theme and the vehicle types, tested, with a note "publish once Miki says so". The live Train Switcher doesn't have them.
 
+**Done (2026-11-30):** nothing came back, so I followed the recommendation: Cars and vehicle types are merged and went live together with the Train Switcher hints. To take Cars back out, remove `cars` from `THEMES` at the top of the file.
+
 **Recommended:** yes, build the Train Switcher hints on top of that version and publish both together. Otherwise the hint work would have to be redone on the newer file later. Train Switcher is near the end of the plan, so this happens last; tell me before then if you'd rather keep Cars back.
 
 ### Q3. Train world (the track-laying toy) is on its own branch and not on the live site. Apply the standard to it?

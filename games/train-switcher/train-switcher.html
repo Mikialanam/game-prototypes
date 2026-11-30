@@ -135,6 +135,7 @@
     <h2 id="winTitle">Level 1 complete!</h2>
     <div class="newbest" id="winNew"></div>
     <p class="sub" id="winSub"></p>
+    <div id="winSum"></div>
     <button class="btn" id="nextBtn">Next level</button>
     <button class="btn ghost line themeOpen">Change theme</button>
   </div>
@@ -146,6 +147,7 @@
     <h2 id="failTitle">Crash!</h2>
     <p class="rule" id="failWhy"></p>
     <p class="sub" id="failBest"></p>
+    <div id="failSum"></div>
     <button class="btn" id="retryBtn">Try again</button>
     <button class="btn ghost line themeOpen">Change theme</button>
     <button class="btn ghost" id="restartBtn">Start over from level 1</button>
@@ -180,6 +182,159 @@
 </div>
 <canvas id="fx"></canvas>
 
+<!-- GUIDE-KIT:START (the same block is embedded in every game. Edit tools/guide-kit.html, then run: node tools/apply-guide-kit.js) -->
+<style id="gkStyle">
+  .gk-goal { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 10px; min-height: 48px; background: #0b1020; color: #fff; border-bottom: 2px solid var(--gk-accent, #ffd23f);
+    font: 600 13px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; position: relative; z-index: 5; flex: none; }
+  .gk-goal.gk-fixed { position: fixed; left: 0; right: 0; top: 0; z-index: 30; }
+  .gk-goaltxt { flex: 1; min-width: 0; } .gk-goaltxt b { color: var(--gk-accent, #ffd23f); }
+  .gk-q { flex: none; width: 44px; height: 44px; min-height: 44px; border-radius: 50%; border: 0; margin: 0; padding: 0; background: var(--gk-accent, #ffd23f); color: #1a1400; font: 900 21px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+  .gk-q:active { transform: scale(.92); }
+  .gk-pop, .gk-guide { position: fixed; inset: 0; display: none; justify-content: center; padding: 12px; background: rgba(5, 8, 18, .6); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: manipulation; }
+  .gk-pop { z-index: 90; align-items: flex-end; } .gk-pop.gk-top { align-items: flex-start; padding-top: 64px; } .gk-guide { z-index: 95; align-items: center; background: rgba(5, 8, 18, .86); }
+  .gk-pop.gk-show, .gk-guide.gk-show { display: flex; }
+  .gk-card { width: 100%; max-width: 400px; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px 14px 12px; box-shadow: 0 10px 40px #000a; border: 3px solid var(--gk-accent, #ffd23f); text-align: left; animation: gkIn .22s ease-out; margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .gk-card .gk-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .gk-card .gk-ic { font-size: 34px; line-height: 1; flex: none; }
+  .gk-card .gk-tt { font-size: 18px; font-weight: 900; line-height: 1.15; } .gk-card .gk-new { display: block; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #8a6d00; }
+  .gk-card .gk-tx { font-size: 15px; line-height: 1.4; color: #33334a; } .gk-card .gk-tx b { color: #1b1b2a; }
+  .gk-btn { display: block; width: 100%; min-height: 50px; margin: 10px 0 0; border: 0; border-radius: 13px; background: #1b1b2a; color: #fff; font: 800 17px system-ui, sans-serif; cursor: pointer; padding: 6px 10px; box-shadow: none; }
+  .gk-btn.gk-alt { background: #e9e4d2; color: #1b1b2a; min-height: 46px; font-size: 15px; } .gk-btn:active { transform: scale(.98); }
+  .gk-sheet { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px; text-align: left; animation: gkIn .2s ease-out; }
+  .gk-sheet h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; } .gk-sheet h4 { margin: 10px 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #7a7460; }
+  .gk-sheet p { margin: 4px 0; font-size: 14px; line-height: 1.4; color: #33334a; } .gk-sheet b { color: #1b1b2a; }
+  .gk-leg { display: flex; align-items: flex-start; gap: 9px; padding: 4px 0; font-size: 14px; line-height: 1.3; color: #33334a; } .gk-leg > i, .gk-leg > span:first-child { flex: none; width: 28px; text-align: center; font-style: normal; font-size: 19px; line-height: 1.1; }
+  .gk-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; border: 2px solid #0003; }
+  .gk-togs { display: flex; gap: 8px; margin-top: 8px; } .gk-togs .gk-btn { margin-top: 0; }
+  .gk-hint { position: fixed; left: 8px; right: 8px; margin: 0 auto; max-width: 440px; z-index: 40; display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100;
+    font: 700 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 0 6px 18px #0007; pointer-events: none; text-align: left; }
+  .gk-hint.gk-show { display: flex; animation: gkIn .25s ease-out; } .gk-hint.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-hint .gk-hi { font-size: 20px; flex: none; }
+  .gk-arrow { position: fixed; z-index: 41; font-size: 34px; line-height: 1; pointer-events: none; transform: translate(-50%, -100%); animation: gkBob .7s ease-in-out infinite; text-shadow: 0 2px 6px #000a; display: none; }
+  .gk-arrow.gk-show { display: block; }
+  .gk-spot { outline: 3px solid var(--gk-accent, #ffd23f) !important; outline-offset: 3px; animation: gkPulse .8s ease-in-out infinite; }
+  .gk-float { position: fixed; z-index: 99; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 900 17px system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 2px 3px #000, 0 0 8px #000a; animation: gkFloat 1.1s ease-out forwards; }
+  .gk-float.gk-good { color: #5dea9d; } .gk-float.gk-bad { color: #ff7d73; }
+  .gk-bump { animation: gkBump .35s ease-out; } .gk-flashgood { animation: gkFlashG .5s ease-out; } .gk-flashbad { animation: gkFlashB .5s ease-out; }
+  .gk-tip { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100; font: 700 13.5px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; }
+  .gk-tip.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-tip > span:first-child { flex: none; font-size: 17px; line-height: 1.1; } .gk-tip b { color: inherit; }
+  .gk-sum { text-align: left; margin: 10px 0 4px; border-radius: 14px; overflow: hidden; font: 600 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1b2a; }
+  .gk-sum > div { padding: 8px 11px; background: #fffdf5; } .gk-sum > div + div { border-top: 1px solid #0001; } .gk-sum small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; opacity: .65; }
+  .gk-sum .gk-s-good { background: #e3f8ea; } .gk-sum .gk-s-bad { background: #fde7e3; } .gk-sum .gk-s-tip { background: #fff3bf; }
+  @keyframes gkIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes gkBob { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
+  @keyframes gkPulse { 0%, 100% { outline-color: var(--gk-accent, #ffd23f); } 50% { outline-color: transparent; } }
+  @keyframes gkFloat { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 70% { opacity: 1; } 100% { opacity: 0; margin-top: -42px; } }
+  @keyframes gkBump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  @keyframes gkFlashG { 0% { box-shadow: 0 0 0 0 #4fd18b; background-color: #4fd18b55; } 100% { box-shadow: 0 0 0 12px #4fd18b00; } }
+  @keyframes gkFlashB { 0% { box-shadow: 0 0 0 0 #ff6b6b; background-color: #ff6b6b55; } 100% { box-shadow: 0 0 0 12px #ff6b6b00; } }
+  @media (max-width: 380px) { .gk-hint { font-size: 13px; padding: 6px 10px; gap: 6px; } .gk-hint .gk-hi { font-size: 17px; } }
+  @media (prefers-reduced-motion: reduce) { .gk-arrow, .gk-spot, .gk-bump, .gk-card, .gk-sheet { animation: none; } }
+</style>
+<script id="gkScript">
+// Guide kit: goal banner, first-time pop-ups, "?" guide, round-one hints, +/- pop-ups, end-of-round summary.
+// GuideKit({ id, accent, goal, guide, host, fixed, hintTop, toggles, onPause }) returns the API used by the game.
+function GuideKit(o) {
+  const d = document, KEY = 'gk.' + o.id;
+  let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+  st.seen = st.seen || {}; st.rounds = st.rounds || {};
+  const off = !!window.__GK_OFF; if (off) st.hints = false; // automated tests of the plain game set window.__GK_OFF to skip pop-ups and hints
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const el = (tag, cls, html) => { const e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  if (o.accent) d.documentElement.style.setProperty('--gk-accent', o.accent);
+  const api = { scope: 'main', store: st, off };
+  // ---- goal banner with the "?" button ----
+  const goal = el('div', 'gk-goal' + (o.fixed ? ' gk-fixed' : '')), goalTxt = el('div', 'gk-goaltxt', o.goal || ''), q = el('button', 'gk-q', '?');
+  q.type = 'button'; q.id = 'gkHelp'; q.setAttribute('aria-label', 'How to play'); goal.id = 'gkGoal'; goal.append(goalTxt, q);
+  if (o.before) o.before.parentNode.insertBefore(goal, o.before); else (o.host || d.body).prepend(goal);
+  api.goal = html => { if (goalTxt.innerHTML !== html) goalTxt.innerHTML = html; };
+  api.goalEl = goal;
+  // ---- pause bookkeeping (real-time games skip their update while api.busy) ----
+  let open = 0;
+  const setOpen = n => { const was = open > 0; open = Math.max(0, open + n); if (o.onPause && was !== open > 0) o.onPause(open > 0); };
+  Object.defineProperty(api, 'busy', { get: () => open > 0 });
+  // ---- hints on/off ("auto" = on until the first round of this scope has been finished) ----
+  api.hintsOn = scope => st.hints === true || (st.hints !== false && !(st.rounds[scope || api.scope] > 0));
+  api.setHints = on => { st.hints = !!on; save(); if (!on) hideHint(); drawTogs(); };
+  api.roundDone = scope => { scope = scope || api.scope; st.rounds[scope] = (st.rounds[scope] || 0) + 1; save(); hideHint(); };
+  api.rounds = scope => st.rounds[scope || api.scope] || 0;
+  // ---- first-time pop-ups (queued, one at a time) ----
+  const pop = el('div', 'gk-pop'), queue = []; let cur = null; d.body.append(pop);
+  function nextPop() {
+    if (cur && cur.target) cur.target.classList.remove('gk-spot');
+    cur = queue.shift();
+    if (!cur) { pop.classList.remove('gk-show'); setOpen(-1); return; }
+    pop.classList.toggle('gk-top', !!cur.top);
+    pop.innerHTML = `<div class="gk-card" role="dialog" aria-live="polite"><div class="gk-hd"><div class="gk-ic">${cur.icon || '💡'}</div><div class="gk-tt"><span class="gk-new">${cur.tag || 'New'}</span>${cur.title}</div></div><div class="gk-tx">${cur.text}</div><button type="button" class="gk-btn" id="gkOk">${cur.btn || 'Got it'}</button></div>`;
+    if (cur.target) cur.target.classList.add('gk-spot');
+    const c = cur; pop.querySelector('#gkOk').onclick = () => { nextPop(); if (c.then) c.then(); };
+  }
+  // first(key, {icon, title, text, target, top, tag, btn, then, always}) -> true if it was shown (or queued)
+  api.first = (key, p) => {
+    if (st.seen[key] && !p.always) return false;
+    if (st.hints === false && !p.always) return false;
+    st.seen[key] = 1; save(); queue.push(p); hideHint();
+    if (!cur) { setOpen(1); pop.classList.add('gk-show'); nextPop(); }
+    return true;
+  };
+  api.seen = key => !!st.seen[key];
+  api.mark = key => { st.seen[key] = 1; save(); };
+  // ---- hint bubble, optionally with a bouncing arrow on a target element or point ----
+  const hint = el('div', 'gk-hint'), arrow = el('div', 'gk-arrow', '👇'), shown = {}; let hintT = 0, hintAt = 0, hintTarget = null, hintKey = '';
+  d.body.append(hint, arrow);
+  function hideHint() { hint.classList.remove('gk-show'); arrow.classList.remove('gk-show'); if (hintTarget) hintTarget.classList.remove('gk-spot'); hintTarget = null; hintKey = ''; clearTimeout(hintT); }
+  api.hideHint = key => { if (!key || key === hintKey) hideHint(); };
+  // hint(text, {key, max, every, ms, target, point, warn, icon, urgent}) -> true if shown
+  api.hint = (text, p) => {
+    p = p || {}; if (!api.hintsOn(p.scope) || open > 0) return false;
+    const now = Date.now(), k = p.key || text, s = shown[k] || (shown[k] = { n: 0, t: 0 });
+    if (s.n >= (p.max || 1) || now - s.t < (p.every || 12) * 1000) return false;
+    if (hint.classList.contains('gk-show') && now - hintAt < 2600 && !p.urgent) return false;
+    hideHint(); s.n++; s.t = now; hintAt = now; hintKey = k;
+    hint.className = 'gk-hint gk-show' + (p.warn ? ' gk-warn' : ''); hint.innerHTML = `<span class="gk-hi">${p.icon || (p.warn ? '⚠️' : '💡')}</span><span>${text}</span>`;
+    const top = o.hintTop ? o.hintTop() : goal.getBoundingClientRect().bottom + 6; hint.style.top = Math.round(top) + 'px';
+    let pt = p.point; if (p.target) { const r = p.target.getBoundingClientRect(); pt = { x: r.left + r.width / 2, y: r.top - 2 }; hintTarget = p.target; p.target.classList.add('gk-spot'); }
+    if (pt) { arrow.style.left = pt.x + 'px'; arrow.style.top = pt.y + 'px'; arrow.textContent = p.arrow || '👇'; arrow.classList.add('gk-show'); }
+    hintT = setTimeout(hideHint, p.ms || 5200); return true;
+  };
+  // tip(text, warn): the same hint as an inline block (for turn-based screens). Returns '' when hints are off.
+  api.tip = (text, warn, scope) => api.hintsOn(scope) && text ? `<div class="gk-tip${warn ? ' gk-warn' : ''}"><span>${warn ? '⚠️' : '💡'}</span><span>${text}</span></div>` : '';
+  // ---- "?" guide: one screen, plus the Hints toggle and any game toggles (e.g. sound) ----
+  const guide = el('div', 'gk-guide'); d.body.append(guide);
+  let guideHtml = o.guide || '';
+  api.setGuide = html => { guideHtml = html; };
+  function drawTogs() {
+    const box = guide.querySelector('.gk-togs'); if (!box) return;
+    box.innerHTML = `<button type="button" class="gk-btn gk-alt" id="gkHintTog">💡 Hints: ${api.hintsOn() ? 'On' : 'Off'}</button>` + (o.toggles || []).map((t, i) => `<button type="button" class="gk-btn gk-alt" data-i="${i}" id="gkTog${i}">${t.label()}</button>`).join('');
+    box.querySelector('#gkHintTog').onclick = () => api.setHints(!api.hintsOn());
+    box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { o.toggles[+b.dataset.i].tap(); drawTogs(); });
+  }
+  api.openGuide = () => {
+    if (guide.classList.contains('gk-show')) return;
+    guide.innerHTML = `<div class="gk-sheet" role="dialog"><h3>${o.title || 'How to play'}</h3><div id="gkGuideBody">${typeof guideHtml === 'function' ? guideHtml() : guideHtml}</div><div class="gk-togs"></div><button type="button" class="gk-btn" id="gkClose">Back to the game</button></div>`;
+    drawTogs(); guide.querySelector('#gkClose').onclick = api.closeGuide; guide.classList.add('gk-show'); hideHint(); setOpen(1);
+  };
+  api.closeGuide = () => { if (!guide.classList.contains('gk-show')) return; guide.classList.remove('gk-show'); setOpen(-1); };
+  q.onclick = api.openGuide;
+  // ---- feedback: floating +/- text at an element or page point; quick bump / flash on the thing that changed ----
+  api.bump = e => { if (!e) return; e.classList.remove('gk-bump'); void e.offsetWidth; e.classList.add('gk-bump'); };
+  api.flash = (e, good) => { if (!e) return; const c = good === false ? 'gk-flashbad' : 'gk-flashgood'; e.classList.remove('gk-flashgood', 'gk-flashbad'); void e.offsetWidth; e.classList.add(c); };
+  api.float = (at, text, good) => {
+    if (!at) return; const r = at.getBoundingClientRect ? at.getBoundingClientRect() : null;
+    const f = el('div', 'gk-float' + (good === true ? ' gk-good' : good === false ? ' gk-bad' : ''), text);
+    f.style.left = Math.max(30, Math.min(innerWidth - 30, r ? r.left + r.width / 2 : at.x)) + 'px'; f.style.top = Math.max(22, r ? r.top + 4 : at.y) + 'px';
+    d.body.append(f); const fr = f.getBoundingClientRect(); if (fr.right > innerWidth - 4) f.style.left = (parseFloat(f.style.left) - (fr.right - innerWidth + 4)) + 'px'; else if (fr.left < 4) f.style.left = (parseFloat(f.style.left) + 4 - fr.left) + 'px'; // keep it on screen
+    setTimeout(() => f.remove(), 1150); if (r) api.bump(at);
+  };
+  // delta(el, n, unit): "+3" in green or "-2" in red at the element
+  api.delta = (at, n, unit) => { if (n) api.float(at, (n > 0 ? '+' : '−') + Math.abs(n) + (unit || ''), n > 0); };
+  // ---- end-of-round summary block (returns HTML for the game's own end card) ----
+  api.summary = s => `<div class="gk-sum">${s.did ? `<div><small>How you did</small>${s.did}</div>` : ''}${s.helped ? `<div class="gk-s-good"><small>👍 Helped most</small>${s.helped}</div>` : ''}${s.hurt ? `<div class="gk-s-bad"><small>👎 Hurt most</small>${s.hurt}</div>` : ''}${s.tip ? `<div class="gk-s-tip"><small>💡 Tip for next time</small>${s.tip}</div>` : ''}</div>`;
+  // biggest positive and biggest negative entry of a {label: number} tally -> [bestLabel, bestValue, worstLabel, worstValue]
+  api.extremes = t => { let b = null, w = null; for (const k in t) { if (t[k] > 0 && (!b || t[k] > t[b])) b = k; if (t[k] < 0 && (!w || t[k] < t[w])) w = k; } return [b, b ? t[b] : 0, w, w ? t[w] : 0]; };
+  api.reset = () => { st = { seen: {}, rounds: {} }; api.store = st; save(); };
+  return api;
+}
+</script>
+<!-- GUIDE-KIT:END -->
 <script>
 // ================= TUNABLE CONSTANTS =================
 // One row per level: number of stations (2-4), trains to deliver, speed (screen heights per second), seconds between trains.
@@ -293,6 +448,7 @@ const LEVER_DRAG             = 14;   // px a finger must slide sideways to push 
 // switch flip with the selected control (the switch really moves), then fades away. Times in seconds from the start of level 1.
 const TUTORIAL               = { start: 0.5, arrive: 1.3, press: 1.9, leave: 3.1, gone: 3.7 };
 const HINT_WAIT              = 3.4;  // seconds the first vehicle waits on level 1 while the tutorial plays
+const HINT_ARROW_SCALE       = 1.35; // hints (first level): the arrow that leads to the vehicle's own colour is drawn this much bigger, with a ring in that colour
 const SOUND_ON               = true;   // false = no sound at all (players can also turn sound off in Settings)
 // =====================================================
 
@@ -302,6 +458,20 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } };
   const save = s => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} };
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  // ---------- guide: a short goal banner, a picture guide behind "?", and (on the first level) a big arrow in the vehicle's colour showing the way ----------
+  const dotc = c => `<span class="gk-dot" style="background:${c};width:20px;height:20px"></span>`;
+  const GK = GuideKit({ id: 'trainswitcher', accent: '#ffcc33', before: document.querySelector('header'),
+    hintTop: () => document.querySelector('header').getBoundingClientRect().top + 1,
+    toggles: [{ label: () => load().muted ? '🔇 Sound: Off' : '🔊 Sound: On', tap: () => $('soundBtn').click() }],
+    onPause: p => { if (!p) last = 0; },
+    guide: () => `<div class="gk-leg" style="font-size:17px;align-items:center"><i style="font-size:30px;width:44px">${T.emoji}</i><span>${dotc(COLOURS[0])} ➜ ${dotc(COLOURS[0])} &nbsp; ${dotc(COLOURS[1])} ➜ ${dotc(COLOURS[1])}<br><b>Same colour = home.</b></span></div>
+      <div class="gk-leg" style="font-size:17px;align-items:center"><i style="font-size:30px;width:44px">👆</i><span><b>Tap the switch</b> to change the way.${D.wait ? ` Each ${T.one} waits for you.` : ''}</span></div>
+      <div class="gk-leg" style="font-size:17px;align-items:center"><i style="font-size:30px;width:44px">✨</i><span>The <b>glowing track</b> shows where the next ${T.one} will go.</span></div>
+      <div class="gk-leg" style="font-size:17px;align-items:center"><i style="font-size:30px;width:44px">${T.countIcon}</i><span><b>All home</b> = next level.${D.crash ? ` Don't move a switch under a ${T.one}.` : ''}</span></div>
+      <p>Grown-ups: ⚙️ on the start card changes the switch controls. The ${T.emoji} button (top left) changes theme, who's playing and speed. With hints on, the first level shows a big arrow in each ${T.one}'s colour.</p>` });
+  window.__gk = GK;
+  function setGoal() { GK.goal(`<span style="font-size:15px">${T.emoji} ➜ ${T.countIcon} &nbsp;Send each ${T.one} to the ${T.place} of <b>its colour</b>.</span>`); }
+  let lvFlips = 0;
   let ac = null, soundsPlayed = 0;
   const soundOn = () => SOUND_ON && !load().muted;
   function beep(freq, dur = 0.08, type = 'triangle', vol = 0.15) {
@@ -494,13 +664,14 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
 
   const hintSeen = () => !!(load().hints || {})[ctrlName];
   function start(n) {
-    level = n; buildLevel(); phase = 'play'; paused = false; card = null; gesture = null; promptSw = null;
+    level = n; buildLevel(); phase = 'play'; paused = false; card = null; gesture = null; promptSw = null; lvFlips = 0;
     hintOn = level === 1 && !hintSeen(); firstColour = null; tut = hintOn ? { t: -TUTORIAL.start } : null;
     if (hintOn) {   // the first vehicle waits a moment, and the first switch starts the wrong way for it, so the hint shows a move that matters
       const st = Object.values(nodes).filter(k => k.kind === 'station'), target = st[Math.floor(Math.random() * st.length)], s1 = nodes[nodes.e.next[0]];
       firstColour = target.colour; s1.state = s1.anim = 1 - branchFor(s1, firstColour); spawnT = HINT_WAIT;
     }
     ['startOv', 'winOv', 'failOv', 'themeOv'].forEach(id => $(id).classList.remove('show'));
+    if (level === 1) GK.first('match', { icon: `${T.emoji}`, tag: 'How to play', title: 'Match the colour', btn: 'Go!', text: `<div style="font-size:26px;line-height:1.6;text-align:center">${dotc(COLOURS[0])} ➜ ${dotc(COLOURS[0])} &nbsp; ${dotc(COLOURS[1])} ➜ ${dotc(COLOURS[1])}</div><div style="text-align:center"><b>👆 Tap the switch</b> to change the way.</div>` });
   }
 
   function flip(sw, demo = false) {
@@ -512,7 +683,7 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
       return false;
     }
     sw.state = 1 - sw.state; sw.pulse = 1; clack(); buzz(6);
-    if (!demo) release(sw);
+    if (!demo) { release(sw); lvFlips++; }
     return true;
   }
   // ---------- waiting at switches (Kid) ----------
@@ -570,6 +741,7 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
   function win() {
     phase = 'win';
     if (level === 1) { const s = load(); s.hints = s.hints || {}; s.hints[ctrlName] = true; save(s); }   // level 1 won in this mode: no more tutorial for it
+    GK.roundDone();   // the coloured "this way" arrow fades after the first level won (Hints on in the ? guide brings it back)
     tut = null; hintOn = false;
     const s = load(); s.bests = s.bests || {}; const isBest = level > (s.bests[diffName] || 0); if (isBest) s.bests[diffName] = level; save(s); updatePill();
     card = { kind: 'win', isBest }; renderCard();
@@ -584,12 +756,17 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
       $('winNew').textContent = card.isBest ? '★ NEW BEST LEVEL ★' : '';
       const nx = levelCfg(level + 1);
       $('winSub').textContent = `Next: ${nx.trains} ${T.many}, ${nx.stations} ${T.places}, ${Math.round(nx.speed / cfg.speed * 100 - 100) > 0 ? 'faster' : 'same speed'}.`;
+      $('winSum').innerHTML = GK.summary({ did: `⭐ All <b>${cfg.trains}</b> ${T.many} home!`, helped: 'Matching every colour', hurt: 'Nothing. A clean level.',
+        tip: nx.stations > cfg.stations ? `Next level has ${nx.stations} ${T.places}. Look at the colour first, then tap.` : `Look at the next ${T.one}'s colour before it gets to the switch.` });
     } else {
       const crashed = card.kind === 'crash';
       $('failEmoji').textContent = crashed ? T.crashEmoji : '😬';
       $('failTitle').textContent = crashed ? T.crashTitle : `Wrong ${T.place}!`;
       $('failWhy').textContent = crashed ? `A switch was moved while a ${T.one} was on it.` : `Each ${T.one} must reach the ${T.place} of its own colour.`;
       $('failBest').textContent = `Level ${level} · best level cleared (${D.label}): ${bestOf()}`;
+      $('failSum').innerHTML = GK.summary({ did: `<b>${delivered}</b> of ${cfg.trains} home.`, helped: delivered ? `${delivered} went to the right colour` : '',
+        hurt: crashed ? `A switch moved while a ${T.one} was on it` : `One ${T.one} went to the wrong colour`,
+        tip: crashed ? `Set the switch before the ${T.one} gets there, or wait until it has passed.` : `Look at the ${T.one}'s colour, then tap the way to the same colour.` });
     }
   }
   const updatePill = () => $('bestPill').textContent = `${D.emoji} Best ${bestOf()}`;
@@ -597,7 +774,7 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
   // ---------- themes ----------
   function setTheme(name, remember = true) {
     if (!THEMES[name]) return false;
-    themeName = name; T = THEMES[name];
+    themeName = name; T = THEMES[name]; setGoal();
     if (remember) { const s = load(); s.theme = name; save(s); }   // only the theme is written: the best level stays as it is
     const css = document.documentElement.style;
     ['--bg', '--panel', '--text', '--muted'].forEach((v, i) => css.setProperty(v, T.page[i]));
@@ -724,7 +901,7 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
   // ---------- loop ----------
   function frame(now) {
     const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; clock += dt;
-    if (phase === 'play' && !paused) {
+    if (phase === 'play' && !paused && !GK.busy) {
       tutorialStep(dt);
       spawnT -= dt;
       // Kid mode: a new vehicle only comes in once the one before it has moved clear of the entry
@@ -743,6 +920,7 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
           if (n.kind === 'station') {
             trains.splice(trains.indexOf(t), 1);
             if (n.colour === t.colour) { delivered++; n.pulse = 1; updateBar(); beep(660 + delivered * 30, .12); buzz(12);
+              GK.float($('count'), '+1 ⭐', true); if (delivered === 1 && cfg.trains > 1) GK.hint(`1 home! ${cfg.trains - 1} to go.`, { key: 'count', icon: '⭐', target: $('count'), ms: 3000 });
               flashes.push({ x: n.x * W, y: n.y * H, t: 0 });
               if (delivered === cfg.trains) win(); }
             else wrongStation(n);
@@ -1182,10 +1360,26 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
     const w = (clock * .9) % 1; ctx.strokeStyle = `rgba(255,204,51,${(1 - w) * .9 * pop})`; ctx.lineWidth = 5; circle(A.x, A.y, r + w * 36); ctx.stroke();
   }
   // ...and on top: a big round arrow on each branch, gently pulsing and nudging the way it points. The way the switch is set now is gold.
+  // hints: which way leads to this vehicle's own colour, shown as a ring in that colour around a bigger arrow
+  const hintWay = s => { if (!GK.hintsOn() || tut) return null; const t = waiter(s); return t ? { i: branchFor(s, t.colour), colour: t.colour } : null; };
+  function hintRing(p, R, colour) { const k = .5 + .5 * Math.sin(clock * 7); ctx.strokeStyle = colour; ctx.lineWidth = 7; circle(p.x, p.y, R + 7 + 4 * k); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; circle(p.x, p.y, R + 12 + 4 * k); ctx.stroke(); }
+  // the other difficulties (no waiting): one big arrow in the lead vehicle's colour when the switch ahead of it is set the wrong way
+  function drawHintArrow() {
+    if (D.wait || !GK.hintsOn() || tut || phase !== 'play') return;
+    const t = trains.find(t => nodes[t.route[t.route.length - 1]].kind === 'switch'); if (!t) return;
+    const s = nodes[t.route[t.route.length - 1]], i = branchFor(s, t.colour); if (i < 0 || s.state === i || occupied(s)) return;
+    const p = waitArrowAt(s, i), R = waitArrowR() * HINT_ARROW_SCALE, k = Math.sin(clock * 6);
+    hintRing(p, R, t.colour);
+    ctx.save(); ctx.translate(p.x, p.y); ctx.fillStyle = 'rgba(0,0,0,.35)'; circle(0, 4, R); ctx.fill(); ctx.fillStyle = t.colour; circle(0, 0, R); ctx.fill();
+    ctx.rotate(p.ang); ctx.translate(2 + 3 * k, 0); ctx.scale(R, R);
+    ctx.beginPath(); ctx.moveTo(-.55, -.16); ctx.lineTo(.02, -.16); ctx.lineTo(.02, -.44); ctx.lineTo(.62, 0); ctx.lineTo(.02, .44); ctx.lineTo(.02, .16); ctx.lineTo(-.55, .16); ctx.closePath();
+    ctx.fillStyle = '#1b2a22'; ctx.fill(); ctx.restore();
+  }
   function drawWaitArrows(s) {
-    const R = waitArrowR(), pop = ease(Math.min(1, promptT / .35));
-    [0, 1].forEach(i => { const p = waitArrowAt(s, i), set = i === s.state, k = Math.sin(clock * 6 + i * Math.PI);
-      ctx.save(); ctx.translate(p.x, p.y); ctx.scale(pop * (1 + .07 * k), pop * (1 + .07 * k));
+    const R = waitArrowR(), pop = ease(Math.min(1, promptT / .35)), way = hintWay(s);
+    [0, 1].forEach(i => { const p = waitArrowAt(s, i), set = i === s.state, k = Math.sin(clock * 6 + i * Math.PI), big = way && way.i === i ? HINT_ARROW_SCALE : 1;
+      if (way && way.i === i) hintRing(p, R * big * pop, way.colour);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.scale(pop * big * (1 + .07 * k), pop * big * (1 + .07 * k)); if (way && way.i !== i) ctx.globalAlpha = .6;
       ctx.fillStyle = 'rgba(0,0,0,.35)'; circle(0, 4, R); ctx.fill();
       ctx.fillStyle = set ? '#ffcc33' : '#ffffff'; circle(0, 0, R); ctx.fill();
       ctx.strokeStyle = set ? '#8a6400' : '#1b2a22'; ctx.lineWidth = 3.5; circle(0, 0, R - 1.75); ctx.stroke();
@@ -1248,6 +1442,7 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
     // vehicles go on top of the switch buttons, so they are never hidden
     trains.forEach(t => L.vehicle(t));
     if (promptSw) drawWaitArrows(promptSw);
+    drawHintArrow();
     drawHint();
     // every press shows a ripple where the finger landed
     ripples.forEach(p => { const k = p.t / .45; ctx.strokeStyle = `rgba(255,255,255,${(1 - k) * (p.hit ? .95 : .5)})`; ctx.lineWidth = p.hit ? 5 : 3; circle(p.x, p.y, 12 + k * (p.hit ? 40 : 22)); ctx.stroke(); });
@@ -1335,6 +1530,7 @@ const SOUND_ON               = true;   // false = no sound at all (players can a
       arrows: s ? [0, 1].map(i => { const p = waitArrowAt(s, i); return { x: r.left + p.x, y: r.top + p.y, r: waitArrowR() }; }) : [],
       stopped: trains.filter(t => switches.some(w => waiter(w) === t && t.cum[t.cum.length - 1] - waitStop() - t.d < .5)).length }; },
     get controls() { return ctrlName; }, setControls(name) { return setControls(name); },
+    get hintWay() { const s = promptSw; return s ? hintWay(s) : null; },
     get paused() { return paused; }, start(n) { start(Math.max(1, n | 0)); },
     layout() {   // sizes the layout test checks: switch buttons, tap reach and the boxes the stations fill
       const stage = cv.getBoundingClientRect();
