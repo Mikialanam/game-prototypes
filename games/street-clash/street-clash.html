@@ -14,12 +14,17 @@
   #hud { padding: 6px 10px 6px; display: flex; flex-direction: column; gap: 5px; }
   .row { display: flex; gap: 6px; align-items: center; }
   .pill { background: var(--panel); border-radius: 999px; padding: 5px 10px; font-size: 14px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  #side { flex: 1; font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill.grow { flex: 1; text-align: right; }
+  .pill.warn { background: #7a2430; }
   .opRow { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
   .bar { position: relative; flex: 1; height: 12px; border-radius: 6px; background: #0e0b16; overflow: hidden; }
   .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; transition: width .25s, background .25s; }
   #opNum { color: var(--text); font-weight: 800; min-width: 22px; text-align: right; }
-  #goal { font-size: 12px; color: var(--muted); text-align: center; min-height: 15px; }
+  #legend { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11.5px; line-height: 1.25; color: #d9d4ee; font-weight: 600; min-height: 15px; }
+  #legend span { white-space: nowrap; } #legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; border: 1px solid #fff6; }
+  .how { text-align: left; background: #201b33; border-radius: 12px; padding: 8px 12px; margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: var(--text); }
+  .how b { color: var(--accent); }
+  .opt { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 12px 0 0 !important; }
   #stage { position: relative; flex: 1; min-height: 0; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   #controls { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr; }
@@ -52,9 +57,9 @@
 </head>
 <body>
 <div id="hud">
-  <div class="row"><div id="side">✊ Street Clash</div><div class="pill" id="lvlPill">Lv 1</div><div class="pill" id="timePill">⏱ 60</div><div class="pill" id="scorePill">0</div></div>
-  <div class="opRow"><span>Public Opinion</span><div class="bar"><i id="opBar"></i></div><span id="opNum">50</span></div>
-  <div id="goal"></div>
+  <div class="row"><div class="pill" id="lvlPill">Lv 1</div><div class="pill" id="timePill">⏱ 60</div><div class="pill" id="statPill">–</div><div class="pill grow" id="scorePill">★ 0</div></div>
+  <div class="opRow" id="opRow"><span>Public Opinion</span><div class="bar"><i id="opBar"></i></div><span id="opNum">50</span></div>
+  <div id="legend"></div>
 </div>
 <div id="stage"><canvas id="cv"></canvas></div>
 <div id="controls"><button id="actBtn"><div class="fill" id="actFill"></div><span id="actTxt">📣 CHANT</span></button></div>
@@ -63,11 +68,12 @@
   <div style="font-size:46px">🏛️💥</div>
   <h2>Street Clash</h2>
   <p>A big march on Port Halden City Hall. Pick a side. Cartoon bonks only: everybody gets back up.</p>
-  <button class="pick" id="pickProt" style="background:#d6457f"><b>✊ Protester</b><span>Dodge the cops, rally people on the way, reach the rally point. Smashing stuff loses the public.</span></button>
-  <button class="pick" id="pickPol" style="background:#3a63d8"><b>👮 Police</b><span>Clear the crowd before it reaches City Hall. Walk into people gently to escort them; run in to tackle. Go in too hard and the public turns.</span></button>
+  <button class="pick" id="pickPol" style="background:#3a63d8"><b>👮 Police</b><span><u>Goal:</u> turn marchers back before 8 of them sit on the City Hall steps. Block gently and the public stays with you. Go in hard and you lose them.</span></button>
+  <button class="pick" id="pickProt" style="background:#d6457f"><b>✊ Protester</b><span><u>Goal:</u> run up the street to the rally point before time runs out, and bring as many people as you can. Dodge the police. Smashing things loses the public.</span></button>
+  <div class="how"><b>Move:</b> drag, or tap where you want to go.<br><b>Win a level:</b> last 60 seconds (police) or reach the rally (protester).<br><b>Lose:</b> Public Opinion hits 0. The first level is a gentle warm-up with tips.</div>
   <div class="crisisBox"><b>📰 Today:</b> <span id="todayCrisis"></span></div>
   <p class="fine" id="bestLine"></p>
-  <p class="fine">Drag anywhere on the street to move. Levels last about 60 seconds.</p>
+  <button class="btn alt" id="sndBtn" style="min-height:48px;font-size:15px">🔇 Sound: Off</button>
 </div></div>
 
 <div class="overlay" id="lvlOv"><div class="sheet">
@@ -75,12 +81,14 @@
   <h2 id="lvlTitle">Level cleared</h2>
   <p id="lvlLine"></p>
   <p class="quote" id="lvlQuote"></p>
-  <p>Credits: <b id="lvlCred" style="color:var(--text)">0</b> 🪙 · pick one boost for the next level</p>
+  <div id="lvlSum"></div>
+  <p class="opt">Optional: one small boost for the next level</p>
+  <p>You have <b id="lvlCred" style="color:var(--text)">0</b> 🪙 (earned from your score). A boost costs 15.</p>
   <div class="shop" id="shop"></div>
+  <button class="btn" id="nextBtn">Next level ▶</button>
   <button class="btn alt" id="adBtn">▶ Watch an ad: +15 🪙 <span class="fine">(placeholder, once)</span></button>
   <button class="btn alt" id="buyBtn">🛒 Buy credits</button>
   <p class="fine" id="buyNote" style="display:none">Placeholder: no real payments. Boosts are small and last one level, so paying can't win.</p>
-  <button class="btn" id="nextBtn">Next level</button>
 </div></div>
 
 <div class="overlay" id="overOv"><div class="sheet">
@@ -90,23 +98,173 @@
   <div class="bigscore" id="overScore">0</div>
   <div class="newbest" id="overBest"></div>
   <p class="quote" id="overQuote"></p>
+  <div id="overSum"></div>
   <button class="btn" id="againBtn">Play again</button>
   <button class="btn alt" id="switchBtn">Switch sides</button>
   <button class="btn alt" id="homeBtn">All games</button>
 </div></div>
 
+<!-- GUIDE-KIT:START (the same block is embedded in every game. Edit tools/guide-kit.html, then run: node tools/apply-guide-kit.js) -->
+<style id="gkStyle">
+  .gk-goal { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 10px; min-height: 48px; background: #0b1020; color: #fff; border-bottom: 2px solid var(--gk-accent, #ffd23f);
+    font: 600 13px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; position: relative; z-index: 5; flex: none; }
+  .gk-goal.gk-fixed { position: fixed; left: 0; right: 0; top: 0; z-index: 30; }
+  .gk-goaltxt { flex: 1; min-width: 0; } .gk-goaltxt b { color: var(--gk-accent, #ffd23f); }
+  .gk-q { flex: none; width: 44px; height: 44px; min-height: 44px; border-radius: 50%; border: 0; margin: 0; padding: 0; background: var(--gk-accent, #ffd23f); color: #1a1400; font: 900 21px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+  .gk-q:active { transform: scale(.92); }
+  .gk-pop, .gk-guide { position: fixed; inset: 0; display: none; justify-content: center; padding: 12px; background: rgba(5, 8, 18, .6); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: manipulation; }
+  .gk-pop { z-index: 90; align-items: flex-end; } .gk-pop.gk-top { align-items: flex-start; padding-top: 64px; } .gk-guide { z-index: 95; align-items: center; background: rgba(5, 8, 18, .86); }
+  .gk-pop.gk-show, .gk-guide.gk-show { display: flex; }
+  .gk-card { width: 100%; max-width: 400px; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px 14px 12px; box-shadow: 0 10px 40px #000a; border: 3px solid var(--gk-accent, #ffd23f); text-align: left; animation: gkIn .22s ease-out; margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .gk-card .gk-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .gk-card .gk-ic { font-size: 34px; line-height: 1; flex: none; }
+  .gk-card .gk-tt { font-size: 18px; font-weight: 900; line-height: 1.15; } .gk-card .gk-new { display: block; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #8a6d00; }
+  .gk-card .gk-tx { font-size: 15px; line-height: 1.4; color: #33334a; } .gk-card .gk-tx b { color: #1b1b2a; }
+  .gk-btn { display: block; width: 100%; min-height: 50px; margin: 10px 0 0; border: 0; border-radius: 13px; background: #1b1b2a; color: #fff; font: 800 17px system-ui, sans-serif; cursor: pointer; padding: 6px 10px; box-shadow: none; }
+  .gk-btn.gk-alt { background: #e9e4d2; color: #1b1b2a; min-height: 46px; font-size: 15px; } .gk-btn:active { transform: scale(.98); }
+  .gk-sheet { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px; text-align: left; animation: gkIn .2s ease-out; }
+  .gk-sheet h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; } .gk-sheet h4 { margin: 10px 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #7a7460; }
+  .gk-sheet p { margin: 4px 0; font-size: 14px; line-height: 1.4; color: #33334a; } .gk-sheet b { color: #1b1b2a; }
+  .gk-leg { display: flex; align-items: flex-start; gap: 9px; padding: 4px 0; font-size: 14px; line-height: 1.3; color: #33334a; } .gk-leg > i, .gk-leg > span:first-child { flex: none; width: 28px; text-align: center; font-style: normal; font-size: 19px; line-height: 1.1; }
+  .gk-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; border: 2px solid #0003; }
+  .gk-togs { display: flex; gap: 8px; margin-top: 8px; } .gk-togs .gk-btn { margin-top: 0; }
+  .gk-hint { position: fixed; left: 8px; right: 8px; margin: 0 auto; max-width: 440px; z-index: 40; display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100;
+    font: 700 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 0 6px 18px #0007; pointer-events: none; text-align: left; }
+  .gk-hint.gk-show { display: flex; animation: gkIn .25s ease-out; } .gk-hint.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-hint .gk-hi { font-size: 20px; flex: none; }
+  .gk-arrow { position: fixed; z-index: 41; font-size: 34px; line-height: 1; pointer-events: none; transform: translate(-50%, -100%); animation: gkBob .7s ease-in-out infinite; text-shadow: 0 2px 6px #000a; display: none; }
+  .gk-arrow.gk-show { display: block; }
+  .gk-spot { outline: 3px solid var(--gk-accent, #ffd23f) !important; outline-offset: 3px; animation: gkPulse .8s ease-in-out infinite; }
+  .gk-float { position: fixed; z-index: 99; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 900 17px system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 2px 3px #000, 0 0 8px #000a; animation: gkFloat 1.1s ease-out forwards; }
+  .gk-float.gk-good { color: #5dea9d; } .gk-float.gk-bad { color: #ff7d73; }
+  .gk-bump { animation: gkBump .35s ease-out; } .gk-flashgood { animation: gkFlashG .5s ease-out; } .gk-flashbad { animation: gkFlashB .5s ease-out; }
+  .gk-sum { text-align: left; margin: 10px 0 4px; border-radius: 14px; overflow: hidden; font: 600 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1b2a; }
+  .gk-sum > div { padding: 8px 11px; background: #fffdf5; } .gk-sum > div + div { border-top: 1px solid #0001; } .gk-sum small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; opacity: .65; }
+  .gk-sum .gk-s-good { background: #e3f8ea; } .gk-sum .gk-s-bad { background: #fde7e3; } .gk-sum .gk-s-tip { background: #fff3bf; }
+  @keyframes gkIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes gkBob { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
+  @keyframes gkPulse { 0%, 100% { outline-color: var(--gk-accent, #ffd23f); } 50% { outline-color: transparent; } }
+  @keyframes gkFloat { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 70% { opacity: 1; } 100% { opacity: 0; margin-top: -42px; } }
+  @keyframes gkBump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  @keyframes gkFlashG { 0% { box-shadow: 0 0 0 0 #4fd18b; background-color: #4fd18b55; } 100% { box-shadow: 0 0 0 12px #4fd18b00; } }
+  @keyframes gkFlashB { 0% { box-shadow: 0 0 0 0 #ff6b6b; background-color: #ff6b6b55; } 100% { box-shadow: 0 0 0 12px #ff6b6b00; } }
+  @media (prefers-reduced-motion: reduce) { .gk-arrow, .gk-spot, .gk-bump, .gk-card, .gk-sheet { animation: none; } }
+</style>
+<script id="gkScript">
+// Guide kit: goal banner, first-time pop-ups, "?" guide, round-one hints, +/- pop-ups, end-of-round summary.
+// GuideKit({ id, accent, goal, guide, host, fixed, hintTop, toggles, onPause }) returns the API used by the game.
+function GuideKit(o) {
+  const d = document, KEY = 'gk.' + o.id;
+  let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+  st.seen = st.seen || {}; st.rounds = st.rounds || {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const el = (tag, cls, html) => { const e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  if (o.accent) d.documentElement.style.setProperty('--gk-accent', o.accent);
+  const api = { scope: 'main', store: st };
+  // ---- goal banner with the "?" button ----
+  const goal = el('div', 'gk-goal' + (o.fixed ? ' gk-fixed' : '')), goalTxt = el('div', 'gk-goaltxt', o.goal || ''), q = el('button', 'gk-q', '?');
+  q.type = 'button'; q.id = 'gkHelp'; q.setAttribute('aria-label', 'How to play'); goal.id = 'gkGoal'; goal.append(goalTxt, q);
+  if (o.before) o.before.parentNode.insertBefore(goal, o.before); else (o.host || d.body).prepend(goal);
+  api.goal = html => { if (goalTxt.innerHTML !== html) goalTxt.innerHTML = html; };
+  api.goalEl = goal;
+  // ---- pause bookkeeping (real-time games skip their update while api.busy) ----
+  let open = 0;
+  const setOpen = n => { const was = open > 0; open = Math.max(0, open + n); if (o.onPause && was !== open > 0) o.onPause(open > 0); };
+  Object.defineProperty(api, 'busy', { get: () => open > 0 });
+  // ---- hints on/off ("auto" = on until the first round of this scope has been finished) ----
+  api.hintsOn = scope => st.hints === true || (st.hints !== false && !(st.rounds[scope || api.scope] > 0));
+  api.setHints = on => { st.hints = !!on; save(); if (!on) hideHint(); drawTogs(); };
+  api.roundDone = scope => { scope = scope || api.scope; st.rounds[scope] = (st.rounds[scope] || 0) + 1; save(); hideHint(); };
+  api.rounds = scope => st.rounds[scope || api.scope] || 0;
+  // ---- first-time pop-ups (queued, one at a time) ----
+  const pop = el('div', 'gk-pop'), queue = []; let cur = null; d.body.append(pop);
+  function nextPop() {
+    if (cur && cur.target) cur.target.classList.remove('gk-spot');
+    cur = queue.shift();
+    if (!cur) { pop.classList.remove('gk-show'); setOpen(-1); return; }
+    pop.classList.toggle('gk-top', !!cur.top);
+    pop.innerHTML = `<div class="gk-card" role="dialog" aria-live="polite"><div class="gk-hd"><div class="gk-ic">${cur.icon || '💡'}</div><div class="gk-tt"><span class="gk-new">${cur.tag || 'New'}</span>${cur.title}</div></div><div class="gk-tx">${cur.text}</div><button type="button" class="gk-btn" id="gkOk">${cur.btn || 'Got it'}</button></div>`;
+    if (cur.target) cur.target.classList.add('gk-spot');
+    const c = cur; pop.querySelector('#gkOk').onclick = () => { nextPop(); if (c.then) c.then(); };
+  }
+  // first(key, {icon, title, text, target, top, tag, btn, then, always}) -> true if it was shown (or queued)
+  api.first = (key, p) => {
+    if (st.seen[key] && !p.always) return false;
+    if (st.hints === false && !p.always) return false;
+    st.seen[key] = 1; save(); queue.push(p); hideHint();
+    if (!cur) { setOpen(1); pop.classList.add('gk-show'); nextPop(); }
+    return true;
+  };
+  api.seen = key => !!st.seen[key];
+  api.mark = key => { st.seen[key] = 1; save(); };
+  // ---- hint bubble, optionally with a bouncing arrow on a target element or point ----
+  const hint = el('div', 'gk-hint'), arrow = el('div', 'gk-arrow', '👇'), shown = {}; let hintT = 0, hintAt = 0, hintTarget = null, hintKey = '';
+  d.body.append(hint, arrow);
+  function hideHint() { hint.classList.remove('gk-show'); arrow.classList.remove('gk-show'); if (hintTarget) hintTarget.classList.remove('gk-spot'); hintTarget = null; hintKey = ''; clearTimeout(hintT); }
+  api.hideHint = key => { if (!key || key === hintKey) hideHint(); };
+  // hint(text, {key, max, every, ms, target, point, warn, icon, urgent}) -> true if shown
+  api.hint = (text, p) => {
+    p = p || {}; if (!api.hintsOn(p.scope) || open > 0) return false;
+    const now = Date.now(), k = p.key || text, s = shown[k] || (shown[k] = { n: 0, t: 0 });
+    if (s.n >= (p.max || 1) || now - s.t < (p.every || 12) * 1000) return false;
+    if (hint.classList.contains('gk-show') && now - hintAt < 2600 && !p.urgent) return false;
+    hideHint(); s.n++; s.t = now; hintAt = now; hintKey = k;
+    hint.className = 'gk-hint gk-show' + (p.warn ? ' gk-warn' : ''); hint.innerHTML = `<span class="gk-hi">${p.icon || (p.warn ? '⚠️' : '💡')}</span><span>${text}</span>`;
+    const top = o.hintTop ? o.hintTop() : goal.getBoundingClientRect().bottom + 6; hint.style.top = Math.round(top) + 'px';
+    let pt = p.point; if (p.target) { const r = p.target.getBoundingClientRect(); pt = { x: r.left + r.width / 2, y: r.top - 2 }; hintTarget = p.target; p.target.classList.add('gk-spot'); }
+    if (pt) { arrow.style.left = pt.x + 'px'; arrow.style.top = pt.y + 'px'; arrow.textContent = p.arrow || '👇'; arrow.classList.add('gk-show'); }
+    hintT = setTimeout(hideHint, p.ms || 5200); return true;
+  };
+  // ---- "?" guide: one screen, plus the Hints toggle and any game toggles (e.g. sound) ----
+  const guide = el('div', 'gk-guide'); d.body.append(guide);
+  let guideHtml = o.guide || '';
+  api.setGuide = html => { guideHtml = html; };
+  function drawTogs() {
+    const box = guide.querySelector('.gk-togs'); if (!box) return;
+    box.innerHTML = `<button type="button" class="gk-btn gk-alt" id="gkHintTog">💡 Hints: ${api.hintsOn() ? 'On' : 'Off'}</button>` + (o.toggles || []).map((t, i) => `<button type="button" class="gk-btn gk-alt" data-i="${i}" id="gkTog${i}">${t.label()}</button>`).join('');
+    box.querySelector('#gkHintTog').onclick = () => api.setHints(!api.hintsOn());
+    box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { o.toggles[+b.dataset.i].tap(); drawTogs(); });
+  }
+  api.openGuide = () => {
+    if (guide.classList.contains('gk-show')) return;
+    guide.innerHTML = `<div class="gk-sheet" role="dialog"><h3>${o.title || 'How to play'}</h3><div id="gkGuideBody">${typeof guideHtml === 'function' ? guideHtml() : guideHtml}</div><div class="gk-togs"></div><button type="button" class="gk-btn" id="gkClose">Back to the game</button></div>`;
+    drawTogs(); guide.querySelector('#gkClose').onclick = api.closeGuide; guide.classList.add('gk-show'); hideHint(); setOpen(1);
+  };
+  api.closeGuide = () => { if (!guide.classList.contains('gk-show')) return; guide.classList.remove('gk-show'); setOpen(-1); };
+  q.onclick = api.openGuide;
+  // ---- feedback: floating +/- text at an element or page point; quick bump / flash on the thing that changed ----
+  api.bump = e => { if (!e) return; e.classList.remove('gk-bump'); void e.offsetWidth; e.classList.add('gk-bump'); };
+  api.flash = (e, good) => { if (!e) return; const c = good === false ? 'gk-flashbad' : 'gk-flashgood'; e.classList.remove('gk-flashgood', 'gk-flashbad'); void e.offsetWidth; e.classList.add(c); };
+  api.float = (at, text, good) => {
+    if (!at) return; const r = at.getBoundingClientRect ? at.getBoundingClientRect() : null;
+    const f = el('div', 'gk-float' + (good === true ? ' gk-good' : good === false ? ' gk-bad' : ''), text);
+    f.style.left = Math.max(30, Math.min(innerWidth - 30, r ? r.left + r.width / 2 : at.x)) + 'px'; f.style.top = Math.max(22, r ? r.top + 4 : at.y) + 'px';
+    d.body.append(f); setTimeout(() => f.remove(), 1150); if (r) api.bump(at);
+  };
+  // delta(el, n, unit): "+3" in green or "-2" in red at the element
+  api.delta = (at, n, unit) => { if (n) api.float(at, (n > 0 ? '+' : '−') + Math.abs(n) + (unit || ''), n > 0); };
+  // ---- end-of-round summary block (returns HTML for the game's own end card) ----
+  api.summary = s => `<div class="gk-sum">${s.did ? `<div><small>How you did</small>${s.did}</div>` : ''}${s.helped ? `<div class="gk-s-good"><small>👍 Helped most</small>${s.helped}</div>` : ''}${s.hurt ? `<div class="gk-s-bad"><small>👎 Hurt most</small>${s.hurt}</div>` : ''}${s.tip ? `<div class="gk-s-tip"><small>💡 Tip for next time</small>${s.tip}</div>` : ''}</div>`;
+  // biggest positive and biggest negative entry of a {label: number} tally -> [bestLabel, bestValue, worstLabel, worstValue]
+  api.extremes = t => { let b = null, w = null; for (const k in t) { if (t[k] > 0 && (!b || t[k] > t[b])) b = k; if (t[k] < 0 && (!w || t[k] < t[w])) w = k; } return [b, b ? t[b] : 0, w, w ? t[w] : 0]; };
+  api.reset = () => { st = { seen: {}, rounds: {} }; api.store = st; save(); };
+  return api;
+}
+</script>
+<!-- GUIDE-KIT:END -->
 <script>
 // ================= TUNABLE CONSTANTS =================
 const LEVEL_TIME         = 60;    // seconds per level
 const START_OPINION      = 50;
-const PLAYER_SPEED       = 155;   // px per second
+const PLAYER_SPEED       = 155;   // px per second (protester; the police officer follows the finger)
 const NPC_RADIUS         = 13;
 const TUMBLE_TIME        = 1.1;   // seconds on the floor after a bonk
 const LEVEL_SPEEDUP      = 0.12;  // each level everyone is this much faster
+const DRAG_LIFT          = 44;    // touch only: your character sits this far above your finger so you can see it
+const KNOCKBACK          = 240;   // px per second a bonked person slides away at first
+const SHAKE_TIME         = 0.18;  // seconds of screen shake on a bonk
 // protester side
 const STREET_LENGTH      = 2000;  // level 1 street, px
 const STREET_GROWTH      = 300;   // longer each level
-const COPS_BASE          = 5;     // cops on level 1 (+2 per level)
+const COPS_BASE          = 5;     // cops on level 2 would be 7; level 1 uses FIRST_LEVEL below
 const BYSTANDERS_BASE    = 20;    // people you can rally on level 1 (+3 per level)
 const ROWDY_SHARE        = 0.25;  // share of people who are rowdy (they smash things)
 const COP_SPEED          = 0.78;  // as a share of your speed
@@ -122,9 +280,10 @@ const ROWDY_SMASH_CHANCE = 0.06;  // per rowdy follower per second
 const ROWDY_SMASH_HIT    = 3;
 // police side
 const MARCH_SPEED        = 34;    // px per second
-const SPAWN_EVERY        = 1.35;  // seconds between marchers on level 1
+const SPAWN_EVERY        = 1.35;  // seconds between marchers (level 1 uses FIRST_LEVEL below)
 const HALL_LIMIT         = 8;     // marchers on the City Hall steps before you lose the level
-const ESCORT_SPEED       = 95;    // run into someone faster than this and it's a tackle; slower (or standing in their way) is an escort
+const DRAG_FOLLOW        = 1600;  // px per second the officer chases your finger (feels instant)
+const TACKLE_SPEED       = 600;   // swipe your finger faster than this (px per second) into someone and it's a tackle; slower, a tap, or standing in their way is an escort
 const ESCORT_TIME        = 0.6;
 const TACKLE_CALM_HIT    = 3;     // opinion lost for tackling a peaceful marcher
 const TACKLE_ROWDY_GAIN  = 1;
@@ -133,10 +292,21 @@ const CHARGE_HIT         = 2;     // opinion lost just for charging (it's on the
 const CHARGE_COOLDOWN    = 5;
 const ROWDY_SMASH_GAIN   = 2;     // police side: a rowdy marcher smashing a window turns the public your way
 const OUTRAGE_OPINION    = 30;    // below this, outrage brings more marchers
+const DANGER_ZONE        = 130;   // px above the steps: the marcher nearest City Hall inside this gets the ⚠ "stop me first" mark
+// the gentle warm-up: level 1 only, on both sides. Level 2 onwards is as hard as before.
+const FIRST_LEVEL        = { spawnEvery: 2.0, noRowdyFor: 14, cops: 3 };
 // both
 const BOOST_COST         = 15;
 const AD_CREDITS         = 15;
-const SOUND_ON           = true;
+const SOUND_ON           = true;  // master switch. Sound still starts muted for each player until they turn it on.
+const CHATTER_EVERY      = 2.6;   // seconds between the little comments people make (they hint at what each type does)
+// what the colours mean (same on both sides)
+const TYPES = {
+  calm:     { color: '#35c2b0', signs: ['PEACE', 'WE WALK', 'TALK!', 'CALM'],   says: ['Just walking to City Hall.', 'No trouble from me.', 'Ask nicely and I\'ll go.', 'Peaceful, officer!'] },
+  rowdy:    { color: '#c2283a', signs: ['SMASH', 'GRRR', 'RIOT', 'BREAK'],      says: ['Where\'s a window?', 'Try and stop me!', 'Let\'s break stuff!', 'Catch me if you can!'] },
+  stubborn: { color: '#f08a24', signs: ['STILL HERE'],                          says: ['You can\'t shove me!', 'Tackled? I\'m still going!'] },
+  gone:     { color: '#7d8597', signs: [''],                                    says: [] },
+};
 // =====================================================
 
 (() => {
@@ -146,10 +316,12 @@ const SOUND_ON           = true;
   const save = s => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.random() * a.length | 0];
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  let S = null, store = load(), mode = 'prot', last = 0;
   let ac = null;
   function tone(f1, f2, dur, type = 'square', vol = 0.08) {
-    if (!SOUND_ON) return;
+    if (!SOUND_ON || !store.sound) return;
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f1, ac.currentTime); o.frequency.exponentialRampToValueAtTime(f2, ac.currentTime + dur);
       g.gain.value = vol; g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
@@ -159,6 +331,8 @@ const SOUND_ON           = true;
     smash: () => { tone(1800, 300, .12, 'sawtooth', .05); setTimeout(() => tone(1400, 200, .1, 'sawtooth', .04), 50); }, whistle: () => { tone(2200, 2300, .08, 'sine', .05); setTimeout(() => tone(2200, 2300, .12, 'sine', .05), 110); },
     chant: () => [440, 554, 659].forEach((f, i) => setTimeout(() => tone(f, f, .1, 'square', .05), i * 80)), win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f, .13, 'triangle', .1), i * 110)),
     lose: () => [392, 330, 262].forEach((f, i) => setTimeout(() => tone(f, f * .9, .18, 'sawtooth', .06), i * 150)) };
+  const soundLabel = () => store.sound ? '🔊 Sound: On' : '🔇 Sound: Off';
+  function toggleSound() { store = load(); store.sound = !store.sound; save(store); $('sndBtn').textContent = soundLabel(); if (store.sound) sfx.recruit(); }
 
   // ---------- daily crisis ----------
   function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -181,136 +355,237 @@ const SOUND_ON           = true;
   addEventListener('resize', resize);
   const SIDEWALK = 30;
 
+  // ---------- guide: goal banner, first-time pop-ups, "?" guide, hints ----------
+  const dot = c => `<span class="gk-dot" style="background:${c}"></span>`;
+  const GOALS = {
+    pol: `<b>Turn the marchers back</b> before ${HALL_LIMIT} sit on the City Hall steps. Last ${LEVEL_TIME}s to win. Lose if ${HALL_LIMIT} get through or Opinion hits 0.`,
+    prot: `<b>Reach the rally point</b> at the top within ${LEVEL_TIME}s and bring people with you. Lose if time runs out or Opinion hits 0.`,
+  };
+  const LEGENDS = {
+    pol: `<span><i style="background:${TYPES.calm.color}"></i>Calm: block gently</span><span><i style="background:${TYPES.rowdy.color}"></i>Rowdy: swipe to tackle</span><span><i style="background:${TYPES.stubborn.color}"></i>Stubborn: block again</span><span>⚠️ Stop this one first</span>`,
+    prot: `<span><i style="background:${TYPES.gone.color}"></i>? Undecided: run into them</span><span><i style="background:${TYPES.rowdy.color}"></i>Rowdy: smashes</span><span><i style="background:#2b4cc4"></i>Police: dodge</span><span>🚧 Use the gap</span>`,
+  };
+  const GUIDES = {
+    pol: () => `<p><b>Goal:</b> turn marchers back before ${HALL_LIMIT} sit on the City Hall steps. Hold out ${LEVEL_TIME} seconds to clear the level. You lose if ${HALL_LIMIT} get through, or if Public Opinion hits 0.</p>
+      <h4>Move</h4><div class="gk-leg"><i>👆</i><span><b>Drag</b>: your officer follows your finger straight away. <b>Tap</b> a spot (or a marcher) and the officer goes there.</span></div>
+      <h4>Who's who</h4>
+      <div class="gk-leg"><i>${dot(TYPES.calm.color)}</i><span><b>Calm (teal)</b>: stand in their way for a moment and they turn back. +${ESCORT_GAIN} Opinion. A tackle costs ${TACKLE_CALM_HIT}.</span></div>
+      <div class="gk-leg"><i>${dot(TYPES.rowdy.color)}</i><span><b>Rowdy (red bandana)</b>: goes for shop windows. Swipe fast into them to tackle: +${TACKLE_ROWDY_GAIN} Opinion and they always leave.</span></div>
+      <div class="gk-leg"><i>${dot(TYPES.stubborn.color)}</i><span><b>Stubborn (orange)</b>: got up after a tackle and keeps marching. Block them gently.</span></div>
+      <div class="gk-leg"><i>${dot(TYPES.gone.color)}</i><span><b>Grey</b>: going home. Ignore them.</span></div>
+      <h4>Who to stop first</h4><p>1. The ⚠️ one nearest City Hall. 2. Rowdy ones (tackling them is free). 3. Marchers side by side: block both at once.</p>
+      <h4>Meters and buttons</h4>
+      <div class="gk-leg"><i>📊</i><span><b>Public Opinion</b> multiplies your score. Under ${OUTRAGE_OPINION} more marchers come. At 0 you lose.</span></div>
+      <div class="gk-leg"><i>🚨</i><span><b>Charge</b>: for 1 second every touch is a tackle. Costs ${CHARGE_HIT} Opinion each time.</span></div>`,
+    prot: () => `<p><b>Goal:</b> run up the street to the rally point before the ${LEVEL_TIME} seconds run out. Every person with you at the rally scores points. You lose if time runs out, or if Public Opinion hits 0.</p>
+      <h4>Move</h4><div class="gk-leg"><i>👆</i><span><b>Drag</b> and you run toward your finger. <b>Tap</b> a spot and you run there.</span></div>
+      <h4>Who's who</h4>
+      <div class="gk-leg"><i>${dot(TYPES.gone.color)}</i><span><b>Undecided (grey, ?)</b>: run into them and they may join. Higher Opinion, more say yes.</span></div>
+      <div class="gk-leg"><i>${dot(TYPES.calm.color)}</i><span><b>With you (teal)</b>: +10 points each at the rally.</span></div>
+      <div class="gk-leg"><i>${dot(TYPES.rowdy.color)}</i><span><b>Rowdy (red bandana)</b>: joins easily, but sometimes smashes a window: −${ROWDY_SMASH_HIT} Opinion.</span></div>
+      <div class="gk-leg"><i>${dot('#2b4cc4')}</i><span><b>Police (blue)</b>: chase you when you're close. A bonk knocks you down and ${BONK_LOSES} people leave. Run around them.</span></div>
+      <div class="gk-leg"><i>🚧</i><span><b>Barrier</b>: go through the gap. Pushing one over costs ${SMASH_HIT} Opinion.</span></div>
+      <h4>Meters and buttons</h4>
+      <div class="gk-leg"><i>📊</i><span><b>Public Opinion</b> multiplies your score and decides how many people say yes. At 0 you lose.</span></div>
+      <div class="gk-leg"><i>📣</i><span><b>Chant</b>: rallies everyone inside the ring and gives a short speed burst. Recharges in ${CHANT_COOLDOWN}s.</span></div>`,
+  };
+  const GK = GuideKit({ id: 'streetclash', accent: '#ffd23f', before: $('hud'), goal: 'Pick a side to start.', guide: () => GUIDES[mode](),
+    hintTop: () => $('stage').getBoundingClientRect().top + 8, toggles: [{ label: soundLabel, tap: toggleSound }],
+    onPause: p => { if (p) stopDrag(); else last = performance.now(); } });
+  window.__gk = GK;
+
   // ---------- state ----------
-  let S = null, store = load(), mode = 'prot', last = 0;
   const SKIN = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#a5694f'];
-  const COLORS = ['#ff8a3d', '#3fc1c9', '#9b5de5', '#00bb6d', '#f15bb5', '#fee440', '#4d96ff'];
-  const SIGNS = ['MORE!', 'LESS!', 'WHY?', 'NOW!', 'NO!', 'YES!', 'HMM', 'FIX IT', 'BUT ALSO'];
+  function setType(p, type) { p.type = type; p.color = TYPES[type].color; p.sign = pick(TYPES[type].signs); }
   function person(x, y, kind, extra = {}) {
-    return { x, y, kind, vx: 0, vy: 0, r: NPC_RADIUS, state: 'walk', t: 0, rot: 0, skin: SKIN[Math.random() * SKIN.length | 0],
-      color: kind === 'cop' || kind === 'mecop' ? '#2b4cc4' : kind === 'rowdy' ? '#9c1f2e' : kind === 'by' ? '#7d8597' : COLORS[Math.random() * COLORS.length | 0],
-      sign: SIGNS[Math.random() * SIGNS.length | 0], wob: Math.random() * 6, ...extra };
+    const p = { x, y, kind, vx: 0, vy: 0, r: NPC_RADIUS, state: 'walk', t: 0, rot: 0, skin: pick(SKIN), flash: 0, kvx: 0, kvy: 0,
+      color: kind === 'cop' || kind === 'mecop' ? '#2b4cc4' : kind === 'by' ? TYPES.gone.color : '#ffffff', sign: '', wob: Math.random() * 6, sayT: rand(.6, 2.2), ...extra };
+    if (kind === 'prot' || kind === 'me') setType(p, 'calm'); if (kind === 'rowdy') setType(p, 'rowdy');
+    if (kind === 'me') p.color = '#ff5fa2';
+    return p;
   }
   window.__clash = { get S() { return S; }, get mode() { return mode; }, D, crisis, tick: dt => update(dt) };
 
   function newRun(m) {
-    mode = m;
+    mode = m; GK.scope = m;
     S = { level: 0, score: 0, op: START_OPINION, credits: 0, adUsed: false, boost: null, over: false };
-    $('side').textContent = mode === 'prot' ? '✊ Protester' : '👮 Police';
     $('actTxt').textContent = mode === 'prot' ? '📣 CHANT' : '🚨 CHARGE';
+    $('legend').innerHTML = LEGENDS[mode]; GK.goal(GOALS[mode]);
+    resize(); // the banner and legend change the height of the street
     nextLevel();
   }
   function lvlSpeed() { return (1 + LEVEL_SPEEDUP * (S.level - 1)) * D.speed; }
   function nextLevel() {
     S.level++; S.time = LEVEL_TIME; S.pop = []; S.shards = []; S.cool = 0; S.boostT = 0; S.joggerT = 3; S.joggers = [];
     S.player = person(W / 2, 0, mode === 'prot' ? 'me' : 'mecop'); S.player.inv = 0; S.player.push = 0;
-    S.levelStartOp = S.op; S.levelScore = 0; S.running = true; S.target = null;
+    S.levelStartOp = S.op; S.levelScore = 0; S.running = true; S.target = null; S.mark = null; S.selected = false; S.shake = 0; S.sayCool = 1.2;
+    S.gT = 0; S.idle = 0; S.tally = {}; S.stats = { calmTackles: 0, rowdyTackles: 0, escorts: 0, charges: 0, bonks: 0, lost: 0, recruits: 0, refused: 0, smashed: 0, windows: 0 };
     if (mode === 'prot') {
       const L = S.L = STREET_LENGTH + STREET_GROWTH * (S.level - 1);
-      S.player.y = L - 60; S.followers = []; S.barriers = []; S.npcs = []; S.cops = [];
+      S.player.y = L - 60; S.followers = []; S.barriers = []; S.gaps = []; S.npcs = []; S.cops = [];
       for (let y = L - 380; y > 260; y -= rand(300, 420)) { // barrier rows with one gap, usually off to a side
         const gapW = 64, gx = Math.random() < .5 ? rand(SIDEWALK + 4, SIDEWALK + 30) : rand(W - SIDEWALK - gapW - 30, W - SIDEWALK - gapW - 4);
         S.barriers.push({ x: SIDEWALK, y, w: gx - SIDEWALK, h: 14, down: false }, { x: gx + gapW, y, w: W - SIDEWALK - gx - gapW, h: 14, down: false });
+        S.gaps.push({ x: gx + gapW / 2, y });
       }
       const nBy = Math.round((BYSTANDERS_BASE + 3 * (S.level - 1)) * D.crowd);
       for (let i = 0; i < nBy; i++) S.npcs.push(person(rand(SIDEWALK + 14, W - SIDEWALK - 14), rand(160, L - 160), 'by', { rowdy: Math.random() < ROWDY_SHARE, home: 0 }));
-      const nCops = COPS_BASE + 2 * (S.level - 1);
+      const nCops = S.level === 1 ? FIRST_LEVEL.cops : COPS_BASE + 2 * (S.level - 1);
       for (let i = 0; i < nCops; i++) { const c = person(rand(SIDEWALK + 20, W - SIDEWALK - 20), rand(160, L - 360), 'cop'); c.hx = c.x; c.hy = c.y; S.cops.push(c); }
-      $('goal').textContent = 'Reach the rally point at the top. Rally people on the way.';
     } else {
-      S.tackles = S.tackles || 0; S.escorts = S.escorts || 0; S.marchers = []; S.spawnT = 0.5; S.hall = 0; S.sitting = []; S.cleared = 0; S.player.y = H - 140; S.charging = 0; S.windows = [];
+      S.tackles = S.tackles || 0; S.escorts = S.escorts || 0; S.marchers = []; S.spawnT = 0.5; S.hall = 0; S.sitting = []; S.cleared = 0; S.player.y = H - 140; S.charging = 0; S.windows = []; S.hadRowdy = false;
       for (let y = 20; y < H - 100; y += 70) { S.windows.push({ x: 0, y, side: 0, broken: false }, { x: W - SIDEWALK, y: y + 35, side: 1, broken: false }); }
-      $('goal').textContent = `Clear the march before ${HALL_LIMIT} people reach the City Hall steps.`;
     }
     updateHud(); last = performance.now();
   }
 
-  // ---------- input ----------
-  let dragging = false;
-  function setTarget(e) { const r = cv.getBoundingClientRect(); S.target = { x: e.clientX - r.left, y: e.clientY - r.top - 44 + (mode === 'prot' ? camY() : 0) }; }
-  cv.addEventListener('pointerdown', e => { if (!S || !S.running) return; dragging = true; cv.setPointerCapture(e.pointerId); setTarget(e); });
-  cv.addEventListener('pointermove', e => { if (dragging && S && S.running) setTarget(e); });
-  const stopDrag = () => { dragging = false; if (S) S.target = null; };
-  cv.addEventListener('pointerup', stopDrag); cv.addEventListener('pointercancel', stopDrag);
+  // ---------- input: drag (follows the finger) and tap-to-move ----------
+  const ptr = { down: false, moved: false, onUnit: false, sx: 0, sy: 0, st: 0, lx: 0, ly: 0, lt: 0, vx: 0, vy: 0, lift: 0, fastT: 0 };
+  function world(e, lift) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top - lift + camY() }; }
+  function aim(t) { t.x = clamp(t.x, SIDEWALK + NPC_RADIUS, W - SIDEWALK - NPC_RADIUS); t.y = mode === 'prot' ? clamp(t.y, 20, S.L - 20) : clamp(t.y, 20, H - 70); return t; }
+  cv.addEventListener('pointerdown', e => {
+    if (!S || !S.running || GK.busy) return;
+    ptr.down = true; ptr.moved = false; ptr.sx = ptr.lx = e.clientX; ptr.sy = ptr.ly = e.clientY; ptr.st = ptr.lt = performance.now(); ptr.vx = ptr.vy = 0;
+    ptr.lift = e.pointerType === 'mouse' ? 0 : DRAG_LIFT;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    ptr.onUnit = dist(world(e, 0), S.player) < 34;
+    S.idle = 0;
+    if (!ptr.onUnit) { S.target = aim({ ...world(e, 0), drag: true }); S.selected = false; S.mark = null; } // go there right away
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!ptr.down || !S || !S.running) return;
+    const now = performance.now(), dtm = Math.max(8, now - ptr.lt);
+    ptr.vx = ptr.vx * .5 + (e.clientX - ptr.lx) / dtm * 500; ptr.vy = ptr.vy * .5 + (e.clientY - ptr.ly) / dtm * 500;
+    ptr.lx = e.clientX; ptr.ly = e.clientY; ptr.lt = now;
+    const far = Math.hypot(e.clientX - ptr.sx, e.clientY - ptr.sy);
+    if (far > 8) ptr.moved = true;
+    if (Math.hypot(ptr.vx, ptr.vy) > TACKLE_SPEED) ptr.fastT = 0.18;
+    if (ptr.moved || !ptr.onUnit) { S.target = aim({ ...world(e, Math.min(ptr.lift, far)), drag: true }); S.selected = false; S.mark = null; }
+  });
+  function stopDrag() { ptr.down = false; if (S) { S.target = null; S.mark = null; } }
+  cv.addEventListener('pointerup', e => {
+    if (!ptr.down) return;
+    const tap = !ptr.moved && performance.now() - ptr.st < 400; ptr.down = false;
+    if (!S || !S.running) return;
+    if (!tap) { S.target = null; return; }
+    if (ptr.onUnit) { S.selected = !S.selected; if (S.selected) popText(S.player.x, S.player.y - 34, 'Now tap where to go', '#ffd23f'); return; } // tap the unit, then tap a destination
+    S.selected = false; S.target = aim({ ...world(e, 0), drag: false }); S.mark = { x: S.target.x, y: S.target.y }; // tap-to-move: keeps going after you lift
+  });
+  cv.addEventListener('pointercancel', stopDrag);
   $('actBtn').addEventListener('pointerdown', e => { e.preventDefault(); action(); });
   function action() {
-    if (!S || !S.running || S.cool > 0 || S.player.state !== 'walk') return;
+    if (!S || !S.running || GK.busy || S.cool > 0 || S.player.state !== 'walk') return;
     if (mode === 'prot') {
       S.cool = CHANT_COOLDOWN * (S.boost === 'horn' ? .6 : 1); S.boostT = 1.3; sfx.chant();
       const range = CHANT_RANGE * (S.boost === 'mega' ? 1.5 : 1);
       popText(S.player.x, S.player.y - 30, '📣 JOIN US!', '#ffd23f');
       S.chantRing = { r: 0, max: range };
-      S.npcs.forEach(n => { if (n.state === 'walk' && dist(n, S.player) < range) tryRecruit(n, true); });
+      const before = S.followers.length;
+      S.npcs.slice().forEach(n => { if (n.state === 'walk' && dist(n, S.player) < range) tryRecruit(n, true); });
+      if (S.followers.length === before) popText(S.player.x, S.player.y - 52, 'Nobody in range', '#a9a2c6');
     } else {
-      S.cool = CHARGE_COOLDOWN * (S.boost === 'radio' ? .6 : 1); S.charging = 1; sfx.whistle();
-      changeOp(-CHARGE_HIT, S.player.x, S.player.y - 30, 'Heavy-handed!');
+      S.cool = CHARGE_COOLDOWN * (S.boost === 'radio' ? .6 : 1); S.charging = 1; S.stats.charges++; sfx.whistle();
+      changeOp(-CHARGE_HIT, S.player.x, S.player.y - 30, 'Heavy-handed!', 'Charging');
     }
+    GK.bump($('actBtn'));
   }
 
   // ---------- helpers ----------
   function camY() { return mode === 'prot' ? clamp(S.player.y - H * 0.62, 0, Math.max(0, S.L - H)) : 0; }
-  function popText(x, y, text, color = '#fff') { S.pop.push({ x, y, text, color, t: 1 }); }
-  function changeOp(d, x, y, label) {
+  function page(x, y) { const r = cv.getBoundingClientRect(); return { x: r.left + x, y: r.top + y - camY() }; }
+  function popText(x, y, text, color = '#fff', life = 1, bubble = false) {
+    for (const p of S.pop) if (p.t > p.life - .25 && Math.abs(p.x - x) < 70 && Math.abs(p.y - y) < 15) y -= 17; // don't print two pop-ups on top of each other
+    S.pop.push({ x: clamp(x, 60, W - 60), y, text, color, t: life, life, bubble });
+  }
+  function say(p, text) { popText(p.x, p.y - 44, text, '#1b1b2a', 2, true); }
+  function chatter(p, type, dt) { // each person says one short line that hints at what their type does
+    p.sayT -= dt; if (p.said || p.sayT > 0 || S.sayCool > 0 || !TYPES[type].says.length) return;
+    p.said = true; S.sayCool = CHATTER_EVERY * (S.level === 1 ? 1 : 1.6); say(p, pick(TYPES[type].says));
+  }
+  function changeOp(d, x, y, label, cause) {
     d = Math.round(d * D.opMul * (d < 0 && S.boost === 'cam' ? 0.5 : 1));
     if (!d) return;
     S.op = clamp(S.op + d, 0, 100);
+    S.tally[cause || label] = (S.tally[cause || label] || 0) + d;
     popText(x, y - 16, `${label} ${d > 0 ? '+' : ''}${d}`, d > 0 ? '#4fd18b' : '#ff6b6b');
+    GK.flash($('opRow'), d > 0); GK.bump($('opNum'));
   }
+  function points(x, y, n) { popText(x, y, `★ +${n}`, '#ffd23f', 1.2); GK.bump($('scorePill')); }
   function tumble(p, txt) {
     p.state = 'tumble'; p.t = TUMBLE_TIME * D.tumble; p.spin = (Math.random() < .5 ? -1 : 1) * rand(9, 14);
-    popText(p.x, p.y - 24, txt || ['BONK!', 'OOF!', 'WHOOPS!', 'BOING!'][Math.random() * 4 | 0], '#ffd23f'); sfx.bonk();
+    popText(p.x, p.y - 24, txt || pick(['BONK!', 'OOF!', 'WHOOPS!', 'BOING!']), '#ffd23f'); sfx.bonk();
   }
+  // hit feedback: white flash, a short slide away from the hit, a small screen shake
+  function hit(p, nx, ny) { p.flash = .16; p.kvx = nx * KNOCKBACK; p.kvy = ny * KNOCKBACK; S.shake = SHAKE_TIME; }
   function shards(x, y) { for (let i = 0; i < 10; i++) S.shards.push({ x, y, vx: rand(-80, 80), vy: rand(-120, -20), t: .8 }); sfx.smash(); }
   function moveToward(p, tx, ty, speed, dt) {
     const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
     if (d < 2) { p.vx = p.vy = 0; return; }
     const s = Math.min(speed, d * 8); p.vx = dx / d * s; p.vy = dy / d * s; p.x += p.vx * dt; p.y += p.vy * dt;
   }
+  function follow(p, tx, ty, speed, dt) { // straight to the finger, no easing
+    const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+    if (d < .5) { p.vx = p.vy = 0; return; }
+    const step = Math.min(speed * dt, d); p.x += dx / d * step; p.y += dy / d * step; p.vx = dx / d * step / dt; p.vy = dy / d * step / dt;
+  }
   function tryRecruit(n, chant) {
     const chance = 0.35 + 0.65 * S.op / 100;
     if (n.refused > 0) return;
     if (Math.random() < chance || (chant && Math.random() < chance)) {
-      n.kind = n.rowdy ? 'rowdy' : 'prot'; n.color = n.rowdy ? '#9c1f2e' : COLORS[Math.random() * COLORS.length | 0];
-      S.npcs.splice(S.npcs.indexOf(n), 1); S.followers.push(n); sfx.recruit();
-      popText(n.x, n.y - 20, n.rowdy ? 'LET\'S GO!!' : '+1', n.rowdy ? '#ff6b6b' : '#4fd18b');
-    } else { n.refused = 3; popText(n.x, n.y - 20, 'Nah.', '#a9a2c6'); }
+      n.kind = n.rowdy ? 'rowdy' : 'prot'; setType(n, n.rowdy ? 'rowdy' : 'calm'); n.flash = .16;
+      S.npcs.splice(S.npcs.indexOf(n), 1); S.followers.push(n); S.stats.recruits++; sfx.recruit();
+      popText(n.x, n.y - 20, n.rowdy ? '+1 ✊ LET\'S GO!!' : '+1 ✊', n.rowdy ? '#ff6b6b' : '#4fd18b'); GK.bump($('statPill'));
+    } else { n.refused = 3; S.stats.refused++; popText(n.x, n.y - 20, 'Nah.', '#a9a2c6'); }
   }
   function rectHit(p, b) { const cx = clamp(p.x, b.x, b.x + b.w), cy = clamp(p.y, b.y, b.y + b.h); return Math.hypot(p.x - cx, p.y - cy) < p.r; }
 
   // ---------- update ----------
   function update(dt) {
     if (!S || !S.running) return;
-    S.time -= dt; S.cool = Math.max(0, S.cool - dt); S.boostT = Math.max(0, S.boostT - dt);
+    S.time -= dt; S.gT += dt; S.cool = Math.max(0, S.cool - dt); S.boostT = Math.max(0, S.boostT - dt); S.shake = Math.max(0, S.shake - dt); S.sayCool = Math.max(0, S.sayCool - dt);
+    ptr.fastT = Math.max(0, ptr.fastT - dt); if (performance.now() - ptr.lt > 90) { ptr.vx *= .6; ptr.vy *= .6; }
     const sp = lvlSpeed(), P = S.player;
-    P.inv = Math.max(0, P.inv - dt);
+    P.inv = Math.max(0, P.inv - dt); P.flash = Math.max(0, P.flash - dt);
     // player movement
-    if (P.state === 'tumble') { P.t -= dt; P.rot += P.spin * dt; if (P.t <= 0) { P.state = 'walk'; P.rot = 0; P.inv = 1.4; } P.vx = P.vy = 0; }
+    if (P.state === 'tumble') { P.t -= dt; P.rot += P.spin * dt; P.x = clamp(P.x + P.kvx * dt, SIDEWALK + P.r, W - SIDEWALK - P.r); P.kvx *= Math.max(0, 1 - 7 * dt); if (P.t <= 0) { P.state = 'walk'; P.rot = 0; P.inv = 1.4; } P.vx = P.vy = 0; }
     else if (S.target) {
-      let speed = PLAYER_SPEED * D.speed * (S.boost === 'shoes' ? 1.15 : 1) * (S.boostT > 0 ? 1.5 : 1) * (S.charging > 0 ? 1.9 : 1);
-      const ox = P.x, oy = P.y;
-      moveToward(P, S.target.x, S.target.y, speed, dt);
+      const ox = P.x, oy = P.y; S.idle = 0;
+      if (mode === 'pol') follow(P, S.target.x, S.target.y, DRAG_FOLLOW * D.speed, dt); // the officer is where your finger is
+      else moveToward(P, S.target.x, S.target.y, PLAYER_SPEED * D.speed * (S.boost === 'shoes' ? 1.15 : 1) * (S.boostT > 0 ? 1.5 : 1), dt);
       P.x = clamp(P.x, SIDEWALK + P.r, W - SIDEWALK - P.r);
       if (mode === 'prot') {
         P.y = clamp(P.y, 20, S.L - 20);
-        // barriers block; push into one long enough and it goes over (opinion hit)
+        // barriers block; push into one long enough (while dragging) and it goes over (opinion hit)
         let blocked = null;
         for (const b of S.barriers) if (!b.down && rectHit(P, b)) blocked = b;
         if (blocked) {
-          P.x = ox; P.y = oy; P.push += dt;
-          if (P.push > SMASH_TIME) { blocked.down = true; P.push = 0; shards(P.x, blocked.y); popText(P.x, blocked.y - 10, 'CRASH!', '#ff6b6b'); changeOp(-SMASH_HIT, P.x, blocked.y - 10, 'Vandals!'); }
+          P.x = ox; P.y = oy;
+          if (!S.target.drag && S.target.drag !== undefined) { S.target = null; S.mark = null; popText(P.x, P.y - 30, 'Blocked: find the gap', '#ffd23f'); } // a tap never smashes a barrier by accident
+          else { P.push += dt; if (P.push > SMASH_TIME) { blocked.down = true; P.push = 0; S.stats.smashed++; S.shake = SHAKE_TIME; shards(P.x, blocked.y); popText(P.x, blocked.y - 10, 'CRASH!', '#ff6b6b'); changeOp(-SMASH_HIT, P.x, blocked.y - 10, 'Vandals!', 'Smashing barriers'); } }
         } else P.push = 0;
       } else P.y = clamp(P.y, 20, H - 70);
-    } else { P.vx = P.vy = 0; P.push = 0; }
+      if (S.target && S.target.drag === false && dist(P, S.target) < 3) { S.target = null; S.mark = null; } // tap-to-move arrived
+    } else { P.vx = P.vy = 0; P.push = 0; S.idle += dt; }
     if (D.joggers) updateJoggers(dt, sp);
     mode === 'prot' ? updateProt(dt, sp) : updatePol(dt, sp);
+    if (!S.running) return;
     S.pop = S.pop.filter(p => (p.t -= dt * 0.9) > 0);
     S.shards = S.shards.filter(s => { s.vy += 300 * dt; s.x += s.vx * dt; s.y += s.vy * dt; return (s.t -= dt) > 0; });
     if (S.chantRing) { S.chantRing.r += 500 * dt; if (S.chantRing.r > S.chantRing.max) S.chantRing = null; }
     if (S.op <= 0) return endLevel(false, 'opinion');
     if (S.time <= 0) return mode === 'prot' ? endLevel(false, 'time') : endLevel(true);
+    guideTick();
     updateHud();
   }
-  function walkNpc(n, dt) { if (n.state === 'tumble') { n.t -= dt; n.rot += n.spin * dt; if (n.t <= 0) { n.state = 'walk'; n.rot = 0; popText(n.x, n.y - 20, 'I\'m OK!', '#fff'); sfx.boing(); return 'up'; } return 'down'; } return 'walk'; }
+  function walkNpc(n, dt) {
+    n.flash = Math.max(0, n.flash - dt);
+    if (n.state === 'tumble') {
+      n.t -= dt; n.rot += n.spin * dt;
+      n.x = clamp(n.x + n.kvx * dt, SIDEWALK + 12, W - SIDEWALK - 12); n.y += n.kvy * dt; n.kvx *= Math.max(0, 1 - 7 * dt); n.kvy *= Math.max(0, 1 - 7 * dt); // knockback slide
+      if (n.t <= 0) { n.state = 'walk'; n.rot = 0; popText(n.x, n.y - 20, 'I\'m OK!', '#fff'); sfx.boing(); return 'up'; } return 'down';
+    }
+    return 'walk';
+  }
 
   function updateProt(dt, sp) {
     const P = S.player;
@@ -319,7 +594,9 @@ const SOUND_ON           = true;
       const st = walkNpc(n, dt); if (st === 'down') continue;
       n.refused = Math.max(0, (n.refused || 0) - dt);
       n.wob += dt; n.x = clamp(n.x + Math.sin(n.wob) * 12 * dt, SIDEWALK + 12, W - SIDEWALK - 12);
-      if (P.state === 'walk' && dist(n, P) < RECRUIT_RANGE) tryRecruit(n, false);
+      const d = dist(n, P);
+      if (d < 150 && !n.said && S.sayCool <= 0) { n.said = true; S.sayCool = CHATTER_EVERY; say(n, n.rowdy ? pick(['Can I smash stuff?', 'A march? I\'ll bring a brick!']) : pick(['What\'s this march about?', 'Hmm, should I join?', 'Convince me!'])); }
+      if (P.state === 'walk' && d < RECRUIT_RANGE) tryRecruit(n, false);
     }
     // followers trail in a line
     S.followers.forEach((f, i) => {
@@ -327,8 +604,8 @@ const SOUND_ON           = true;
       const lead = i === 0 ? P : S.followers[i - 1];
       if (dist(f, lead) > 20) moveToward(f, lead.x, lead.y, PLAYER_SPEED * 1.25 * D.speed * (S.boostT > 0 ? 1.5 : 1), dt);
       if (f.kind === 'rowdy' && Math.random() < ROWDY_SMASH_CHANCE * dt) {
-        const sx = f.x < W / 2 ? SIDEWALK / 2 : W - SIDEWALK / 2; shards(sx, f.y); popText(sx + (f.x < W / 2 ? 30 : -30), f.y - 14, 'SMASH!', '#ff6b6b');
-        changeOp(-ROWDY_SMASH_HIT, f.x, f.y - 20, 'Window!');
+        const sx = f.x < W / 2 ? SIDEWALK / 2 : W - SIDEWALK / 2; shards(sx, f.y); popText(sx + (f.x < W / 2 ? 30 : -30), f.y - 14, 'SMASH!', '#ff6b6b'); S.stats.windows++; f.flash = .16;
+        changeOp(-ROWDY_SMASH_HIT, f.x, f.y - 20, 'Window!', 'Rowdy followers smashing windows');
       }
     });
     // cops: patrol near home, chase when close, bonk on touch
@@ -337,13 +614,14 @@ const SOUND_ON           = true;
       c.proud = Math.max(0, (c.proud || 0) - dt);
       if (c.proud > 0) { c.rot = Math.sin(c.proud * 20) * .3; continue; } else c.rot = 0;
       const d = dist(c, P);
-      if (d < CHASE_RANGE && P.state === 'walk') { if (!c.chasing) { c.chasing = true; popText(c.x, c.y - 22, '!', '#4d7cff'); } moveToward(c, P.x, P.y, PLAYER_SPEED * COP_SPEED * sp, dt); }
+      if (d < CHASE_RANGE && P.state === 'walk') { if (!c.chasing) { c.chasing = true; say(c, pick(['Stop right there!', 'Oi! You!', 'I\'m coming for you!'])); } moveToward(c, P.x, P.y, PLAYER_SPEED * COP_SPEED * sp, dt); }
       else { c.chasing = false; c.wob += dt; moveToward(c, c.hx + Math.sin(c.wob * .7) * 40, c.hy, 30, dt); }
       if (d < c.r + P.r && P.state === 'walk' && P.inv <= 0) {
-        tumble(P, 'BONK!'); c.proud = 1.6; sfx.whistle();
+        tumble(P, 'BONK!'); hit(P, (P.x - c.x) / Math.max(1, d), 0); c.proud = 1.6; sfx.whistle(); S.stats.bonks++; S.target = null; S.mark = null;
         const lost = S.followers.splice(Math.max(0, S.followers.length - BONK_LOSES), BONK_LOSES);
-        lost.forEach(f => { f.kind = 'by'; f.color = '#7d8597'; f.refused = 2; tumble(f, 'WAH!'); S.npcs.push(f); });
-        changeOp(SYMPATHY_GAIN, P.x, P.y - 40, 'Too rough!');
+        lost.forEach(f => { f.kind = 'by'; f.color = TYPES.gone.color; f.refused = 2; tumble(f, 'WAH!'); S.npcs.push(f); });
+        S.stats.lost += lost.length; if (lost.length) { popText(P.x, P.y - 62, `−${lost.length} ✊`, '#ff6b6b', 1.3); GK.bump($('statPill')); }
+        changeOp(SYMPATHY_GAIN, P.x, P.y - 40, 'Too rough!', 'Sympathy after a bonk');
       }
     }
     // rally point
@@ -355,9 +633,11 @@ const SOUND_ON           = true;
     S.charging = Math.max(0, S.charging - dt);
     S.spawnT -= dt;
     if (S.spawnT <= 0) {
-      const outrage = S.op < OUTRAGE_OPINION ? 1.5 : 1;
-      S.spawnT = SPAWN_EVERY / (1 + 0.22 * (S.level - 1)) / outrage / D.crowd;
-      const rowdy = Math.random() < ROWDY_SHARE;
+      const outrage = S.op < OUTRAGE_OPINION ? 1.5 : 1, easy = S.level === 1;
+      S.spawnT = (easy ? FIRST_LEVEL.spawnEvery : SPAWN_EVERY / (1 + 0.22 * (S.level - 1))) / outrage / D.crowd;
+      // level 1 starts with calm marchers only, then brings in the first rowdy one
+      const rowdy = easy ? S.gT > FIRST_LEVEL.noRowdyFor && (!S.hadRowdy || Math.random() < ROWDY_SHARE) : Math.random() < ROWDY_SHARE;
+      if (rowdy) S.hadRowdy = true;
       S.marchers.push(person(rand(SIDEWALK + 16, W - SIDEWALK - 16), -16, rowdy ? 'rowdy' : 'prot', { rowdy, esc: 0, leaving: false, target: null }));
     }
     const hallY = H - 62;
@@ -365,35 +645,37 @@ const SOUND_ON           = true;
       const st = walkNpc(m, dt);
       if (st === 'down') continue;
       if (st === 'up') { // got back up after a tackle
-        if (m.rowdy || Math.random() < .5) { m.leaving = true; S.cleared++; popText(m.x, m.y - 30, 'Fine, fine!', '#fff'); }
-        else popText(m.x, m.y - 30, 'Still here!', '#ff5fa2');
+        if (m.rowdy || Math.random() < .5) { leave(m); popText(m.x, m.y - 30, 'Fine, fine!', '#fff'); }
+        else { setType(m, 'stubborn'); m.said = false; m.sayT = .4; popText(m.x, m.y - 30, 'Still here!', '#f08a24'); }
       }
       if (m.leaving) { moveToward(m, m.x + (m.x < W / 2 ? -40 : 40), -60, 80, dt); if (m.y < -30 || m.x < -20 || m.x > W + 20) S.marchers.splice(S.marchers.indexOf(m), 1); continue; }
+      if (m.y > 16 && m.y < hallY - 70) chatter(m, m.type, dt);
       // rowdy marchers sometimes veer to smash a shop window
       if (m.rowdy && !m.target && Math.random() < 0.25 * dt) { const w = S.windows.filter(w => !w.broken && w.y > m.y - 20 && w.y < m.y + 120)[0]; if (w) m.target = w; }
       if (m.target) {
         const wx = m.target.side ? W - SIDEWALK - 8 : SIDEWALK + 8; moveToward(m, wx, m.target.y + 20, MARCH_SPEED * 1.6 * sp, dt);
-        if (Math.abs(m.x - wx) < 6) { m.target.broken = true; shards(wx, m.target.y + 20); popText(W / 2, m.y - 20, 'SMASH!', '#ff6b6b'); changeOp(ROWDY_SMASH_GAIN, W / 2, m.y, 'Public turns on rioters'); m.target = null; }
+        if (Math.abs(m.x - wx) < 6) { m.target.broken = true; S.stats.windows++; shards(wx, m.target.y + 20); popText(W / 2, m.y - 20, 'SMASH!', '#ff6b6b'); changeOp(ROWDY_SMASH_GAIN, W / 2, m.y, 'Public turns on rioters', 'Rioters smashing windows'); m.target = null; }
       } else { m.wob += dt * 3; m.y += MARCH_SPEED * sp * dt; m.x = clamp(m.x + Math.sin(m.wob) * 10 * dt, SIDEWALK + 12, W - SIDEWALK - 12); }
       // reaching City Hall
-      if (m.y > hallY) { S.hall++; S.marchers.splice(S.marchers.indexOf(m), 1); S.sitting.push({ x: m.x, color: m.color, skin: m.skin, sign: m.sign }); popText(m.x, hallY - 20, 'SIT-IN!', '#ff5fa2'); sfx.boing(); if (S.hall >= HALL_LIMIT) return endLevel(false, 'hall'); continue; }
-      // contact with the player: escort (slow) or tackle (fast)
+      if (m.y > hallY) { S.hall++; S.marchers.splice(S.marchers.indexOf(m), 1); S.sitting.push({ x: m.x, color: m.color, skin: m.skin, sign: m.sign }); popText(m.x, hallY - 20, `SIT-IN! ${S.hall}/${HALL_LIMIT}`, '#ff5fa2', 1.3); S.shake = SHAKE_TIME; GK.bump($('statPill')); sfx.boing(); if (S.hall >= HALL_LIMIT) return endLevel(false, 'hall'); continue; }
+      // contact with the officer: escort (gentle) or tackle (a fast swipe, or the Charge)
       const reach = S.charging > 0 ? m.r + P.r + 16 : m.r + P.r;
       if (P.state === 'walk' && dist(m, P) < reach) {
-        // only running *into* someone counts as a tackle; brushing past or standing in their way is an escort
+        // only a fast swipe *into* someone counts as a tackle; a tap, a slow drag or standing in their way is an escort
         const dd = Math.max(1, dist(m, P)), approach = (P.vx * (m.x - P.x) + P.vy * (m.y - P.y)) / dd;
-        if (S.charging > 0 || approach > ESCORT_SPEED) {
+        if (S.charging > 0 || (ptr.fastT > 0 && approach > TACKLE_SPEED * .5)) {
           S.tackles++;
-          tumble(m); m.esc = 0;
-          if (m.rowdy) changeOp(TACKLE_ROWDY_GAIN, m.x, m.y - 20, 'Good stop');
-          else changeOp(-TACKLE_CALM_HIT, m.x, m.y - 20, 'Too hard!');
+          tumble(m); hit(m, (m.x - P.x) / dd, (m.y - P.y) / dd * .5 - .4); m.esc = 0;
+          if (m.rowdy) { S.stats.rowdyTackles++; changeOp(TACKLE_ROWDY_GAIN, m.x, m.y - 20, 'Good stop', 'Tackling rowdy marchers'); }
+          else { S.stats.calmTackles++; changeOp(-TACKLE_CALM_HIT, m.x, m.y - 20, 'Too hard!', 'Tackling calm marchers'); }
         } else {
           m.esc += dt; m.y -= MARCH_SPEED * sp * dt; // they stop when you block them
-          if (m.esc > ESCORT_TIME) { m.leaving = true; S.cleared++; S.escorts++; popText(m.x, m.y - 24, 'OK, OK!', '#fff'); changeOp(ESCORT_GAIN, m.x, m.y - 30, 'Calm'); sfx.recruit(); }
+          if (m.esc > ESCORT_TIME) { leave(m); S.escorts++; S.stats.escorts++; m.flash = .16; popText(m.x, m.y - 24, 'OK, OK!', '#fff'); changeOp(ESCORT_GAIN, m.x, m.y - 30, 'Calm', 'Calm escorts'); sfx.recruit(); }
         }
       } else m.esc = Math.max(0, m.esc - dt);
     }
   }
+  function leave(m) { m.leaving = true; m.esc = 0; S.cleared++; setType(m, 'gone'); points(m.x, m.y - 48, 10); }
 
   function updateJoggers(dt, sp) {
     S.joggerT -= dt;
@@ -401,8 +683,63 @@ const SOUND_ON           = true;
       S.joggers.push(person(left ? -15 : W + 15, y, 'jog', { color: '#ffffff', dir: left ? 1 : -1 })); }
     const all = [S.player, ...(mode === 'prot' ? S.cops : S.marchers)];
     S.joggers = S.joggers.filter(j => { j.x += j.dir * 130 * sp * dt;
-      for (const p of all) if (p.state === 'walk' && dist(p, j) < p.r + j.r && !(p === S.player && p.inv > 0)) { tumble(p, 'WHOOPS!'); if (p === S.player) S.player.inv = 0; }
+      for (const p of all) if (p.state === 'walk' && dist(p, j) < p.r + j.r && !(p === S.player && p.inv > 0)) { tumble(p, 'WHOOPS!'); hit(p, j.dir, 0); if (p === S.player) { S.player.inv = 0; S.target = null; S.mark = null; } }
       return j.x > -30 && j.x < W + 30; });
+  }
+
+  // ---------- first-time pop-ups and round-one hints ----------
+  function guideTick() {
+    const P = S.player, hints = GK.hintsOn(mode);
+    const opinionTip = () => Object.keys(S.tally).length > 0 && GK.first('opinion', { icon: '📊', title: 'Public Opinion', target: $('opRow'), text: mode === 'pol'
+      ? `The bar at the top. Calm policing pushes it up, rough play pulls it down. It <b>multiplies your score</b>. If it hits 0 you lose, and under ${OUTRAGE_OPINION} more marchers turn up.`
+      : 'The bar at the top. It <b>multiplies your score</b> and decides how many people agree to join you. Smashing things pulls it down. If it hits 0 you lose.' });
+    if (S.joggers.length && GK.first('jog', { icon: '🏃', title: 'Joggers', text: 'It\'s marathon day. Joggers in white run across the street and knock over anyone in their way, you included. Step aside.' })) return;
+    if (mode === 'pol') {
+      const hallY = H - 62, live = S.marchers.filter(m => !m.leaving && m.state === 'walk' && m.y > 34);
+      if (GK.first('pol.move', { icon: '👮', title: 'This is you', text: 'The officer with the white ring. <b>Drag</b> and the officer follows your finger straight away. Or <b>tap</b> any spot and the officer goes there.' })) return;
+      if (opinionTip()) return;
+      const calm = live.find(m => m.type === 'calm');
+      if (calm && GK.first('pol.calm', { icon: dot(TYPES.calm.color), title: 'Calm marcher (teal)', text: `Walking to City Hall. <b>Stand in their way</b> for a moment (tap them, or drag onto them slowly) and they turn back: <b>+${ESCORT_GAIN} Opinion, +10 points</b>.<br>Don't swipe into them fast: that's a tackle, <b>−${TACKLE_CALM_HIT} Opinion</b>.` })) { S.spot = calm; return; }
+      const rowdy = live.find(m => m.type === 'rowdy');
+      if (rowdy && GK.first('pol.rowdy', { icon: dot(TYPES.rowdy.color), title: 'Rowdy marcher (red bandana)', text: `Looking for a shop window to smash. <b>Swipe fast into them</b> to tackle: no Opinion cost (+${TACKLE_ROWDY_GAIN}) and they always go home. Blocking them gently works too.` })) { S.spot = rowdy; return; }
+      const stub = live.find(m => m.type === 'stubborn');
+      if (stub && GK.first('pol.stubborn', { icon: dot(TYPES.stubborn.color), title: 'Stubborn marcher (orange)', text: 'Got up after a tackle and is still marching. <b>Block them gently</b> to send them home. Tackling again costs Opinion again.' })) { S.spot = stub; return; }
+      if ((S.gT > 24 || S.hall >= 3) && GK.first('pol.charge', { icon: '🚨', title: 'The CHARGE button', target: $('actBtn'), top: true, text: `An emergency move: for 1 second <b>everyone you touch is tackled</b>, calm or not. It costs <b>${CHARGE_HIT} Opinion</b> every time, so save it for when several marchers are about to reach the steps.` })) return;
+      if (!hints) return;
+      const first = live.slice().sort((a, b) => b.y - a.y)[0];
+      if (S.gT > 2 && S.idle > 3 && live.length) GK.hint('Tap a marcher, or drag your officer onto them, to block their way.', { key: 'pol.idle', max: 2, every: 10, point: page(live[0].x, live[0].y - 26) });
+      if (first && first.y > hallY - DANGER_ZONE) GK.hint('The ⚠️ marcher is nearly at City Hall. <b>Stop that one first!</b>', { key: 'pol.first', max: 3, every: 14, warn: true, point: page(first.x, first.y - 30) });
+      if (S.stats.calmTackles === 1) GK.hint(`That swipe was a tackle on a calm marcher: −${TACKLE_CALM_HIT} Opinion. Go slower near teal ones.`, { key: 'pol.tackle', warn: true });
+      if (S.stats.calmTackles >= 3) GK.hint('Too many tackles on calm marchers. Just stand in their way instead.', { key: 'pol.tackle3', warn: true });
+      const pair = live.find(a => live.some(b => b !== a && dist(a, b) < 34));
+      if (pair) GK.hint('Two marchers side by side: stand in front of both and turn back two at once.', { key: 'pol.pair', point: page(pair.x, pair.y - 26) });
+      if (rowdy && rowdy.target) GK.hint('That red one is heading for a window. Swipe into them to tackle, it costs nothing.', { key: 'pol.window', point: page(rowdy.x, rowdy.y - 26) });
+      if (S.op < 38) GK.hint('Opinion is dropping fast, fix that next: block gently and leave the Charge alone.', { key: 'pol.op', warn: true, max: 2, every: 15, target: $('opRow') });
+      if (S.hall >= HALL_LIMIT - 3) GK.hint(`${S.hall} of ${HALL_LIMIT} are on the steps. Stay near City Hall and stop the closest ones.`, { key: 'pol.hall', warn: true, max: 2, every: 12, target: $('statPill') });
+    } else {
+      const cam = camY(), on = o => o.y > cam + 10 && o.y < cam + H - 10;
+      if (GK.first('prot.move', { icon: '✊', title: 'This is you', text: 'The marcher with the <b>YOU!</b> sign. <b>Drag</b> to run toward your finger, or <b>tap</b> a spot to run there. Head <b>up the street</b> to the RALLY POINT before the time runs out.' })) return;
+      if (opinionTip()) return;
+      const by = S.npcs.find(n => on(n) && n.state === 'walk' && !n.rowdy && dist(n, P) < 230);
+      if (by && GK.first('prot.by', { icon: dot(TYPES.gone.color), title: 'Undecided people (grey, with a ?)', text: '<b>Run into them</b> and they may join your march. Everyone with you at the rally is <b>+10 points</b>. The higher Public Opinion is, the more people say yes.' })) { S.spot = by; return; }
+      const rw = S.npcs.find(n => on(n) && n.state === 'walk' && n.rowdy && dist(n, P) < 200);
+      if (rw && GK.first('prot.rowdy', { icon: dot(TYPES.rowdy.color), title: 'Rowdy people (red bandana)', text: `They join gladly and count for points, but now and then one <b>smashes a shop window: −${ROWDY_SMASH_HIT} Opinion</b>. Take them or steer around them. Your call.` })) { S.spot = rw; return; }
+      const cop = S.cops.find(c => on(c) && dist(c, P) < 260);
+      if (cop && GK.first('prot.cop', { icon: dot('#2b4cc4'), title: 'Police (blue)', text: `They <b>chase you when you get close</b>. If one catches you, you're knocked over and <b>${BONK_LOSES} people leave</b>. Swing wide around them: you're faster.` })) { S.spot = cop; return; }
+      const gap = S.gaps.find(g => g.y < P.y && P.y - g.y < 230 && !S.barriers.some(b => b.y === g.y && b.down));
+      if (gap && GK.first('prot.barrier', { icon: '🚧', title: 'Barrier', text: `It blocks the street except for <b>one gap</b> (green arrow). Go through the gap. Pushing a barrier over works too, but the public hates it: <b>−${SMASH_HIT} Opinion</b>.` })) return;
+      const near = S.npcs.filter(n => n.state === 'walk' && !(n.refused > 0) && dist(n, P) < CHANT_RANGE);
+      if (near.length >= 2 && S.cool <= 0 && GK.first('prot.chant', { icon: '📣', title: 'The CHANT button', target: $('actBtn'), top: true, text: `It rallies <b>everyone inside the ring</b> around you in one go, and gives you a short burst of speed. It recharges in ${CHANT_COOLDOWN} seconds. There are people in range right now: try it!` })) return;
+      if (!hints) return;
+      if (S.gT > 2 && S.idle > 3) GK.hint('Keep going: drag or tap <b>up the street</b> toward the rally point.', { key: 'prot.idle', max: 3, every: 9, arrow: '👆', point: page(P.x, P.y - 90) });
+      if (near.length >= 2 && S.cool <= 0) GK.hint(`${near.length} people in range: press <b>CHANT</b> to rally them all at once.`, { key: 'prot.chantnow', max: 3, every: 10, target: $('actBtn') });
+      const miss = S.npcs.find(n => n.state === 'walk' && !(n.refused > 0) && !n.rowdy && Math.abs(n.y - P.y) < 50 && dist(n, P) > RECRUIT_RANGE + 10 && dist(n, P) < 130);
+      if (miss && P.vy < -40) GK.hint(`You're passing someone on your ${miss.x < P.x ? 'left' : 'right'}. Run into them to rally them.`, { key: 'prot.miss', max: 2, every: 12, point: page(miss.x, miss.y - 26) });
+      if (S.cops.some(c => c.chasing && dist(c, P) < 110)) GK.hint('A cop is right behind you: swerve away, or CHANT for a speed burst!', { key: 'prot.chase', warn: true, max: 2, every: 10 });
+      if (P.push > .15 && gap) GK.hint(`Pushing this over costs ${SMASH_HIT} Opinion. The gap is on the ${gap.x < W / 2 ? 'left' : 'right'}.`, { key: 'prot.push', warn: true, max: 2, every: 8, point: page(gap.x, gap.y - 10) });
+      if (S.time < 20 && P.y - 90 > 500) GK.hint(`${Math.ceil(S.time)} seconds left: stop rallying and run straight for the rally point!`, { key: 'prot.time', warn: true, target: $('timePill') });
+      if (S.op < 38) GK.hint('Opinion is dropping fast, fix that next: use the gaps and steer clear of red bandanas.', { key: 'prot.op', warn: true, max: 2, every: 15, target: $('opRow') });
+    }
   }
 
   // ---------- level end ----------
@@ -418,19 +755,49 @@ const SOUND_ON           = true;
     if (d >= 4) return mode === 'prot' ? '"A peaceful march with a point. Even the bakers waved."' : '"Calm, firm, and nobody got hurt. Rare scenes."';
     return '"Port Halden shrugs and gets on with its day."';
   }
+  // how you did, what helped most, what hurt most, one tip
+  function summary(win, why) {
+    const [bk, bv, wk, wv] = GK.extremes(S.tally), st = S.stats, n = mode === 'prot' ? S.followers.length : 0, left = Math.max(0, Math.ceil(S.time));
+    const op = `Opinion ${Math.round(S.levelStartOp)} → ${Math.round(S.op)}`, pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+    let did, helped, hurt, tip;
+    if (mode === 'pol') {
+      did = `Turned back <b>${S.cleared}</b> (${st.escorts} calm escorts), <b>${S.hall}</b> of ${HALL_LIMIT} reached the steps. ${op}.`;
+      helped = bk ? `${bk}: <b>+${bv} Opinion</b>` : S.cleared ? `Turning back ${pl(S.cleared, 'marcher')}: +${S.cleared * 10} points` : 'Nothing yet. Stand in a marcher\'s way to turn them back.';
+      hurt = wk ? `${wk}: <b>${wv} Opinion</b>` : S.hall ? `${pl(S.hall, 'marcher')} got past you to the steps` : 'Nothing. A clean level.';
+      tip = why === 'hall' || S.hall >= 5 ? 'Stay in the bottom half of the street and always stop the ⚠️ marcher nearest City Hall first.'
+        : wk === 'Tackling calm marchers' ? 'Slow down near teal marchers and just stand in their way. Keep fast swipes for red ones.'
+        : wk === 'Charging' ? `Every Charge costs ${CHARGE_HIT} Opinion. Keep it for when several marchers are about to reach the steps.`
+        : st.rowdyTackles === 0 && S.level > 1 ? 'Red (rowdy) marchers can be tackled for free: a fast swipe clears them in one go.'
+        : 'Opinion multiplies your score. Every calm escort adds +1, so staying gentle makes the points climb.';
+    } else {
+      const m = Math.max(0, Math.round((S.player.y - 90) / 10));
+      did = win ? `Reached the rally with <b>${pl(n, 'person')}</b> and <b>${left}s</b> to spare. ${op}.` : why === 'time' ? `Ran out of time <b>${m} m</b> short of the rally, with ${pl(n, 'person')}. ${op}.` : `Lost the public ${m} m from the rally. ${op}.`;
+      helped = n * 10 >= left * 2 && n ? `Rallying ${pl(n, 'person')}: +${n * 10} points before the Opinion bonus` : win ? `Finishing with ${left}s left: +${left * 2} points` : st.recruits ? `Rallying ${pl(st.recruits, 'person')} along the way` : 'Nothing yet. Run into grey people to rally them.';
+      hurt = wk && wv <= -3 ? `${wk}: <b>${wv} Opinion</b>` : st.bonks ? `${pl(st.bonks, 'bonk')} from the police: ${pl(st.lost, 'person')} left you` : why === 'time' ? 'Stopping too long on the way' : st.refused > 2 ? `${st.refused} people said no` : 'Nothing. A clean run.';
+      tip = why === 'time' ? 'Keep moving up the street the whole time, and use CHANT to rally groups without stopping.'
+        : wk === 'Smashing barriers' ? 'Every barrier has a gap at one side (green arrow). Going round costs nothing.'
+        : wk === 'Rowdy followers smashing windows' ? `People with a red bandana cost ${ROWDY_SMASH_HIT} Opinion per window. Steer around them when you rally.`
+        : st.bonks ? 'Police only chase when you get close. Swing wide around blue uniforms, or CHANT for a burst of speed.'
+        : n < 5 ? 'Run into more grey people, and press CHANT when two or more are near: each person at the rally is 10 points.'
+        : 'More people and a faster finish both score, and Opinion multiplies it all.';
+    }
+    return GK.summary({ did, helped, hurt, tip });
+  }
   function endLevel(win, why) {
     S.running = false; stopDrag();
     const pts = levelPoints(win); S.score += pts; S.levelScore = pts; S.credits += Math.floor(pts / 6);
     updateHud();
-    if (!win) return gameOver(why);
+    const sum = summary(win, why); GK.roundDone(mode);
+    if (!win) return gameOver(why, sum);
     sfx.win();
     $('lvlIcon').textContent = mode === 'prot' ? '📣' : '🏛️';
     $('lvlTitle').textContent = `Level ${S.level} cleared`;
-    $('lvlLine').innerHTML = (mode === 'prot' ? `You reached the rally with <b>${S.followers.length}</b> ${S.followers.length === 1 ? 'person' : 'people'}.` : `<b>${S.cleared}</b> cleared, <b>${S.hall}</b> on the steps.`) + ` +${pts} points (× opinion ${Math.round(S.op)}/50).`;
-    $('lvlQuote').textContent = quote();
+    $('lvlLine').innerHTML = `<b>+${pts} points</b> this level (× Opinion ${Math.round(S.op)}/50).` + (S.level === 1 ? ' That was the warm-up: it gets busier now.' : '');
+    $('lvlQuote').textContent = quote(); $('lvlSum').innerHTML = sum;
     S.boost = null; renderShop();
     $('adBtn').disabled = S.adUsed; $('buyNote').style.display = 'none';
-    $('lvlOv').classList.add('show');
+    $('lvlOv').classList.add('show'); $('lvlOv').firstElementChild.scrollTop = 0;
+    GK.first('shop', { icon: '🪙', title: 'Boosts are optional', top: true, text: 'Your score earns credits. Between levels you can spend 15 on <b>one small boost</b> that lasts one level. Or just tap <b>Next level</b>.' });
   }
   const BOOSTS = { prot: { mega: ['📢 Megaphone', 'Chant reaches 50% further'], shoes: ['👟 Running shoes', '15% faster'] },
                    pol: { cam: ['📹 Body cam', 'Opinion losses halved (you\'re careful on camera)'], radio: ['📻 Radio', 'Charge recharges 40% faster'] } };
@@ -438,14 +805,14 @@ const SOUND_ON           = true;
     $('lvlCred').textContent = S.credits;
     const b = BOOSTS[mode];
     $('shop').innerHTML = Object.entries(b).map(([k, [n, d]]) => `<button data-k="${k}" class="${S.boost === k ? 'on' : ''}" ${S.boost || S.credits < BOOST_COST ? (S.boost === k ? '' : 'disabled') : ''}>${n}<small>${d} · ${BOOST_COST}🪙 · 1 level</small></button>`).join('');
-    $('shop').querySelectorAll('button').forEach(btn => btn.onclick = () => { if (S.boost) return; S.boost = btn.dataset.k; S.credits -= BOOST_COST; sfx.recruit(); renderShop(); });
+    $('shop').querySelectorAll('button').forEach(btn => btn.onclick = () => { if (S.boost) return; S.boost = btn.dataset.k; S.credits -= BOOST_COST; sfx.recruit(); renderShop(); GK.float($('lvlCred'), `−${BOOST_COST} 🪙`, false); GK.float(btn, 'Ready for next level', true); });
   }
-  $('adBtn').onclick = () => { if (S.adUsed) return; S.adUsed = true; $('adBtn').disabled = true; $('adBtn').textContent = '📺 (ad placeholder plays…)'; setTimeout(() => { S.credits += AD_CREDITS; $('adBtn').textContent = `✓ +${AD_CREDITS} 🪙`; renderShop(); }, 1500); };
+  $('adBtn').onclick = () => { if (S.adUsed) return; S.adUsed = true; $('adBtn').disabled = true; $('adBtn').textContent = '📺 (ad placeholder plays…)'; setTimeout(() => { S.credits += AD_CREDITS; $('adBtn').textContent = `✓ +${AD_CREDITS} 🪙`; renderShop(); GK.float($('lvlCred'), `+${AD_CREDITS} 🪙`, true); }, 1500); };
   $('buyBtn').onclick = () => { $('buyNote').style.display = 'block'; };
   $('nextBtn').onclick = () => { $('lvlOv').classList.remove('show'); const keep = S.boost; nextLevel(); S.boost = keep; };
-  function gameOver(why) {
+  function gameOver(why, sum) {
     S.over = true; sfx.lose();
-    const key = mode === 'prot' ? 'bestProt' : 'bestPol', best = store[key] || 0, isBest = S.score > best;
+    const key = mode === 'prot' ? 'bestProt' : 'bestPol'; store = load(); const best = store[key] || 0, isBest = S.score > best;
     if (isBest) { store[key] = S.score; save(store); }
     $('overIcon').textContent = why === 'opinion' ? '📉' : why === 'hall' ? '🏛️' : '⏰';
     $('overTitle').textContent = why === 'opinion' ? 'Lost the public' : why === 'hall' ? 'They took the steps' : 'The rally fizzled';
@@ -454,20 +821,21 @@ const SOUND_ON           = true;
     $('overScore').textContent = S.score;
     $('overBest').textContent = isBest ? '★ New best!' : `Best as ${mode === 'prot' ? 'protester' : 'police'}: ${best}`;
     $('overQuote').textContent = `Reached level ${S.level} · final opinion ${Math.round(S.op)}${mode === 'pol' ? ` · ${S.tackles} tackles, ${S.escorts} escorts` : ''}. ` + (S.op < 30 ? 'Winning the fight isn\'t the same as winning the public.' : '');
-    $('overOv').classList.add('show');
+    $('overSum').innerHTML = sum;
+    $('overOv').classList.add('show'); $('overOv').firstElementChild.scrollTop = 0;
   }
 
   // ---------- HUD ----------
   function updateHud() {
-    $('lvlPill').textContent = 'Lv ' + S.level;
-    $('timePill').textContent = '⏱ ' + Math.max(0, Math.ceil(S.time));
+    $('lvlPill').textContent = (mode === 'prot' ? '✊' : '👮') + ' Lv ' + S.level;
+    $('timePill').textContent = '⏱ ' + Math.max(0, Math.ceil(S.time)); $('timePill').classList.toggle('warn', mode === 'prot' && S.time < 15);
     $('scorePill').textContent = '★ ' + (S.score + (S.running ? levelPoints(mode === 'pol') : 0));
     $('opNum').textContent = Math.round(S.op); $('opBar').style.width = S.op + '%';
     $('opBar').style.background = S.op >= 50 ? 'var(--good)' : S.op >= 30 ? '#ffb347' : 'var(--bad)';
     const maxC = mode === 'prot' ? CHANT_COOLDOWN : CHARGE_COOLDOWN;
     $('actBtn').classList.toggle('cool', S.cool > 0); $('actFill').style.width = (S.cool > 0 ? (1 - S.cool / maxC) * 100 : 0) + '%';
-    if (mode === 'prot') $('goal').textContent = `${S.followers.length} with you · ${Math.max(0, Math.round((S.player.y - 90) / 10))} m to the rally`;
-    else $('goal').textContent = `Cleared ${S.cleared} · on the steps ${S.hall}/${HALL_LIMIT} · slow = escort, fast = tackle`;
+    if (mode === 'prot') $('statPill').textContent = `👥 ${S.followers.length} · ${Math.max(0, Math.round((S.player.y - 90) / 10))} m`;
+    else { $('statPill').textContent = `🏛️ ${S.hall}/${HALL_LIMIT}`; $('statPill').classList.toggle('warn', S.hall >= HALL_LIMIT - 3); }
   }
 
   // ---------- drawing ----------
@@ -491,16 +859,17 @@ const SOUND_ON           = true;
   function drawPerson(p, cam, opts = {}) {
     const x = p.x, y = p.y - cam;
     if (y < -40 || y > H + 40) return;
-    ctx.save(); ctx.translate(x, y);
+    ctx.save(); ctx.translate(x, y); if (p.leaving) ctx.globalAlpha = .6;
     // shadow
     ctx.fillStyle = '#0005'; ctx.beginPath(); ctx.ellipse(0, p.r * .8, p.r * .9, p.r * .35, 0, 0, 7); ctx.fill();
     ctx.rotate(p.rot || 0);
     const r = p.r;
-    // sign on a stick
-    if ((p.kind === 'prot' || p.kind === 'me') && p.state !== 'tumble') {
+    // sign on a stick (the words hint at the type)
+    if ((p.kind === 'prot' || p.kind === 'rowdy' || p.kind === 'me') && p.state !== 'tumble' && !p.leaving && (p.kind === 'me' || p.sign)) {
+      const txt = p.kind === 'me' ? 'YOU!' : p.sign; ctx.font = 'bold 9px system-ui'; const sw = Math.max(30, ctx.measureText(txt).width + 8);
       ctx.fillStyle = '#6b4a2b'; ctx.fillRect(r * .5, -r * 2.2, 3, r * 1.8);
-      ctx.fillStyle = '#fff'; ctx.fillRect(r * .5 - 16, -r * 3.1, 34, 15);
-      ctx.fillStyle = '#222'; ctx.font = 'bold 9px system-ui'; ctx.textAlign = 'center'; ctx.fillText(p.kind === 'me' ? 'YOU!' : p.sign, r * .5 + 1, -r * 3.1 + 11);
+      ctx.fillStyle = p.type === 'rowdy' ? '#2a1114' : '#fff'; ctx.fillRect(r * .5 + 1 - sw / 2, -r * 3.1, sw, 15);
+      ctx.fillStyle = p.type === 'rowdy' ? '#ff8a8a' : '#222'; ctx.textAlign = 'center'; ctx.fillText(txt, r * .5 + 1, -r * 3.1 + 11);
     }
     // body
     ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0, 0, r, r * .85, 0, 0, 7); ctx.fill();
@@ -515,16 +884,27 @@ const SOUND_ON           = true;
     if (p.kind === 'cop' || p.kind === 'mecop') { ctx.fillStyle = '#16245e'; ctx.beginPath(); ctx.arc(0, -r * 1.1, r * .62, Math.PI, 0); ctx.fill(); ctx.fillRect(-r * .8, -r * 1.12, r * 1.6, 3); }
     if (p.kind === 'rowdy' || (p.kind === 'by' && p.rowdy)) { ctx.fillStyle = '#e63946'; ctx.fillRect(-r * .62, -r * .78, r * 1.24, 4); }
     if (p.kind === 'jog') { ctx.fillStyle = '#ff5fa2'; ctx.fillRect(-r * .62, -r * 1.25, r * 1.24, 3); }
+    // hit flash
+    if (p.flash > 0) { ctx.globalAlpha = Math.min(1, p.flash / .1); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, r + 2, r * .85 + 2, 0, 0, 7); ctx.arc(0, -r * .85, r * .62 + 2, 0, 7); ctx.fill(); }
     ctx.restore();
     // tumble stars
     if (p.state === 'tumble') { const t = performance.now() / 150; ctx.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) { const a = t + i * 2.1; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 14, y - r * 1.6 + Math.sin(a) * 5, 2.6, 0, 7); ctx.fill(); } }
     if (p.kind === 'by' && p.state === 'walk') { ctx.fillStyle = p.refused > 0 ? '#a9a2c6' : '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText(p.refused > 0 ? '…' : '?', x, y - r * 1.8); }
-    if (opts.ring) { ctx.strokeStyle = S.player.inv > 0 && Math.floor(performance.now() / 100) % 2 ? '#fff4' : '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.stroke(); }
+    // escort progress: the ring fills while you block someone
+    if (p.esc > 0 && !p.leaving) { ctx.strokeStyle = '#4fd18b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y - 4, r + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, p.esc / ESCORT_TIME)); ctx.stroke(); }
+    if (opts.ring) {
+      const pulse = S.selected ? 4 + Math.sin(performance.now() / 120) * 3 : 0;
+      ctx.strokeStyle = S.player.inv > 0 && Math.floor(performance.now() / 100) % 2 ? '#fff4' : S.selected ? '#ffd23f' : '#fff'; ctx.lineWidth = S.selected ? 3.5 : 2.5; ctx.beginPath(); ctx.arc(x, y, r + 5 + pulse, 0, 7); ctx.stroke();
+    }
+    if (opts.fast) { ctx.strokeStyle = '#ff5fa2cc'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(x, y, r + 11, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     if (opts.charge) { ctx.strokeStyle = '#ff5fa2'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 16, 0, 7); ctx.stroke(); }
   }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   function draw() {
     if (!S) { ctx.fillStyle = '#3b3f4c'; ctx.fillRect(0, 0, W, H); return; }
-    const cam = camY();
+    const cam = camY(), now = performance.now(), hintsOn = GK.hintsOn(mode);
+    ctx.save();
+    if (S.shake > 0 && S.running && !GK.busy) ctx.translate(rand(-4, 4) * S.shake / SHAKE_TIME, rand(-4, 4) * S.shake / SHAKE_TIME);
     drawStreet(cam);
     if (mode === 'prot') {
       // rally point banner at the top of the street
@@ -536,11 +916,21 @@ const SOUND_ON           = true;
         ctx.fillStyle = '#ff9f1c'; ctx.fillRect(b.x, y, b.w, b.h); ctx.fillStyle = '#fff';
         for (let x = b.x + 4; x < b.x + b.w - 8; x += 18) { ctx.beginPath(); ctx.moveTo(x, y + b.h); ctx.lineTo(x + 8, y); ctx.lineTo(x + 14, y); ctx.lineTo(x + 6, y + b.h); ctx.fill(); }
       }
+      // the gap in each barrier (bigger and labelled while hints are on)
+      for (const g of S.gaps) {
+        const y = g.y - cam; if (y < -20 || y > H + 30 || g.y > S.player.y + 40) continue;
+        const bob = Math.sin(now / 200) * 4; ctx.fillStyle = '#4fd18b'; ctx.globalAlpha = hintsOn ? 1 : .55;
+        for (let i = 0; i < (hintsOn ? 2 : 1); i++) { const yy = y + 22 + i * 14 + bob; ctx.beginPath(); ctx.moveTo(g.x, yy - 12); ctx.lineTo(g.x + 13, yy); ctx.lineTo(g.x - 13, yy); ctx.fill(); }
+        if (hintsOn) { ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('GAP', g.x, y - 6); }
+        ctx.globalAlpha = 1;
+      }
       S.npcs.forEach(n => drawPerson(n, cam));
       S.followers.forEach(f => drawPerson(f, cam));
-      S.cops.forEach(c => drawPerson(c, cam));
+      S.cops.forEach(c => { if (c.chasing && c.state === 'walk') { ctx.strokeStyle = '#4d7cff88'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(c.x, c.y - cam); ctx.lineTo(S.player.x, S.player.y - cam); ctx.stroke(); ctx.setLineDash([]); } drawPerson(c, cam); });
       drawPerson(S.player, cam, { ring: true });
       if (S.player.push > 0) { ctx.fillStyle = '#ff6b6b'; ctx.fillRect(S.player.x - 15, S.player.y - cam + 20, 30 * S.player.push / SMASH_TIME, 4); }
+      // which way to go: an arrow at the top edge until the rally point is on screen
+      if (ry < -40) { const bob = Math.sin(now / 250) * 3; ctx.globalAlpha = hintsOn ? .95 : .5; ctx.fillStyle = '#d6457f'; rr(W / 2 - 62, 6 + bob, 124, 24, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.fillText(`▲ RALLY ${Math.max(0, Math.round((S.player.y - 90) / 10))} m`, W / 2, 22 + bob); ctx.globalAlpha = 1; }
     } else {
       // shop windows that rowdy marchers can smash
       for (const w of S.windows) { const x = w.side ? W - SIDEWALK + 4 : 2; ctx.fillStyle = w.broken ? '#555' : '#bfe3ff'; ctx.fillRect(x + 4, w.y + 10, SIDEWALK - 14, 26); if (w.broken) { ctx.strokeStyle = '#ddd'; ctx.beginPath(); ctx.moveTo(x + 6, w.y + 12); ctx.lineTo(x + 18, w.y + 34); ctx.moveTo(x + 18, w.y + 12); ctx.lineTo(x + 8, w.y + 30); ctx.stroke(); } }
@@ -549,29 +939,44 @@ const SOUND_ON           = true;
       ctx.fillStyle = '#d9d3c3'; ctx.fillRect(0, hy, W, 62);
       ctx.fillStyle = '#bdb6a3'; for (let i = 0; i < 3; i++) ctx.fillRect(0, hy + i * 7, W, 3);
       ctx.fillStyle = '#efe9da'; for (let x = 24; x < W - 10; x += 42) ctx.fillRect(x, hy + 22, 12, 40);
-      ctx.fillStyle = '#5b5446'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText('🏛️ CITY HALL', W / 2, H - 6);
-      S.sitting.forEach((s, i) => drawPerson({ x: s.x, y: hy + 10 + (i % 2) * 6, r: NPC_RADIUS * .85, kind: 'prot', color: s.color, skin: s.skin, sign: s.sign, state: 'walk' }, 0));
+      ctx.fillStyle = '#5b5446'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText(`🏛️ CITY HALL · ${S.hall}/${HALL_LIMIT} on the steps`, W / 2, H - 6);
+      S.sitting.forEach((s, i) => drawPerson({ x: s.x, y: hy + 10 + (i % 2) * 6, r: NPC_RADIUS * .85, kind: 'prot', color: s.color, skin: s.skin, sign: '', state: 'walk' }, 0));
       S.marchers.forEach(m => drawPerson(m, 0));
-      drawPerson(S.player, 0, { ring: true, charge: S.charging > 0 });
+      // target priority: the marcher nearest City Hall gets a ⚠ once inside the danger zone
+      const first = S.marchers.filter(m => !m.leaving && m.state === 'walk').sort((a, b) => b.y - a.y)[0];
+      if (first && first.y > hy - DANGER_ZONE) {
+        const pu = 1 + Math.sin(now / 110) * .18; ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(first.x, first.y - 3, (first.r + 8) * pu, 0, 7); ctx.stroke();
+        ctx.font = 'bold 17px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd23f'; ctx.fillText('⚠️', first.x - first.r - 12, first.y - first.r - 6);
+      }
+      drawPerson(S.player, 0, { ring: true, charge: S.charging > 0, fast: ptr.fastT > 0 && ptr.down });
     }
     (S.joggers || []).forEach(j => drawPerson(j, cam));
+    // tap-to-move destination
+    if (S.mark) { const y = S.mark.y - cam, s = 7 + Math.sin(now / 120) * 2; ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(S.mark.x - s, y - s); ctx.lineTo(S.mark.x + s, y + s); ctx.moveTo(S.mark.x + s, y - s); ctx.lineTo(S.mark.x - s, y + s); ctx.stroke(); ctx.beginPath(); ctx.arc(S.mark.x, y, 14, 0, 7); ctx.stroke(); }
+    // the thing a first-time pop-up is talking about
+    if (GK.busy && S.spot) { const y = S.spot.y - cam, pu = 1 + Math.sin(now / 130) * .15; ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(S.spot.x, y - 4, 26 * pu, 0, 7); ctx.stroke(); } else if (!GK.busy) S.spot = null;
     if (S.chantRing) { ctx.strokeStyle = '#ffd23f88'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(S.player.x, S.player.y - cam, S.chantRing.r, 0, 7); ctx.stroke(); }
     ctx.fillStyle = '#cfe8ff'; S.shards.forEach(s => ctx.fillRect(s.x - 2, s.y - cam - 2, 4, 4));
     ctx.textAlign = 'center';
-    S.pop.forEach(p => { ctx.globalAlpha = Math.min(1, p.t * 1.5); ctx.font = 'bold 15px system-ui'; ctx.lineWidth = 3; ctx.strokeStyle = '#000a'; const y = p.y - cam - (1 - p.t) * 30; ctx.strokeText(p.text, p.x, y); ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, y); });
+    S.pop.forEach(p => {
+      ctx.globalAlpha = Math.min(1, p.t * 1.5); const y = p.y - cam - (p.life - p.t) * (p.bubble ? 8 : 30);
+      if (p.bubble) { ctx.font = '600 11px system-ui'; const w = ctx.measureText(p.text).width + 14, x = clamp(p.x, w / 2 + 2, W - w / 2 - 2); ctx.fillStyle = '#fffdf5'; rr(x - w / 2, y - 14, w, 20, 9); ctx.fill(); ctx.beginPath(); ctx.moveTo(p.x - 5, y + 5); ctx.lineTo(p.x, y + 12); ctx.lineTo(p.x + 5, y + 5); ctx.fill(); ctx.fillStyle = p.color; ctx.fillText(p.text, x, y); }
+      else { ctx.font = 'bold 15px system-ui'; ctx.lineWidth = 3; ctx.strokeStyle = '#000a'; ctx.strokeText(p.text, p.x, y); ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, y); }
+    });
     ctx.globalAlpha = 1;
     if (S.running && S.time > LEVEL_TIME - 2) { ctx.fillStyle = '#000a'; ctx.fillRect(0, H / 2 - 30, W, 60); ctx.fillStyle = '#fff'; ctx.font = 'bold 22px system-ui'; ctx.fillText(`Level ${S.level} · ${mode === 'prot' ? 'Go!' : 'Hold the line!'}`, W / 2, H / 2 + 8); }
+    ctx.restore();
   }
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (S && S.running) update(dt);
+    if (S && S.running && !GK.busy) update(dt);
     draw(); requestAnimationFrame(loop);
   }
 
   // ---------- screens ----------
   $('todayCrisis').textContent = crisis.icon + ' ' + crisis.title;
   function bestText() { return `Best as protester: ${store.bestProt || 0} · as police: ${store.bestPol || 0}`; }
-  $('bestLine').textContent = bestText();
+  $('bestLine').textContent = bestText(); $('sndBtn').textContent = soundLabel(); $('sndBtn').onclick = toggleSound;
   function start(m) { $('startOv').classList.remove('show'); resize(); newRun(m); }
   $('pickProt').onclick = () => start('prot');
   $('pickPol').onclick = () => start('pol');
