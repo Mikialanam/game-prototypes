@@ -35,7 +35,7 @@ Stage 1 is the priority and comes first, in this order. Stage 2 follows in the s
 | 16 | City Builder: read, list confusing points, apply the standard, test, publish | 2 x 30 min | done |
 | 17 | Math Ring: same | 30 min | done |
 | 18 | Tower Drop: same | 25 min | done |
-| 19 | Merge a City: same | 30 min | todo |
+| 19 | Merge a City: same | 30 min | done |
 | 20 | Property Tycoon: same | 30 min | todo |
 | 21 | Train Switcher (young child: very short, visual hints, big arrows): same | 30 min | todo |
 | 22 | Glow Grid: same | 25 min | todo |
@@ -125,6 +125,15 @@ All 14 fixed: 1 goal banner, "Week 8 of 48", "N left on the desk"; 2 and 14 word
 4. The first drop is at full speed with no cue for when to tap. Fixed: slower first 3 floors and a "TAP!" cue in the first game.
 5. End card had floors and perfects only. Fixed: summary with an early/late tip.
 
+### Merge a City
+1. The lose rule (a house arrives with no free lot) is only on the start card. Fixed: banner, pop-up when room runs low.
+2. Houses arrive every 2.4 seconds from the start. Fixed: 3.6 seconds until 3 merges.
+3. Moving a building to an empty lot and tap-tap merging are never mentioned. Fixed: hint after the first merge, guide.
+4. Two Landmarks don't merge and nothing says why. Fixed: pop-up at the first Landmark, hint on a failed drop.
+5. A non-matching drop just shakes. Fixed: hint saying what matches.
+6. Nothing points out a merge you're missing. Fixed: idle suggestion.
+7. End card had points and tallest only. Fixed: summary.
+
 ## Log
 - Step 0: `main` only holds CLAUDE.md and README.md. The games are on `claude/intelligent-lamport-sbfavc`, which is what the live site serves (index, Street Clash and Train Switcher on the live link are byte-identical to that branch). Working branch fast-forwarded to it. Plan and QUESTIONS.md written. Next: step 1, read Street Clash.
 - Steps 1 to 7, Street Clash done. A shared guide kit (`tools/guide-kit.html`, stamped into each game by `node tools/apply-guide-kit.js`, so every game stays one self-contained file) provides the goal banner, "?" guide, first-time pop-ups, hints with the on/off toggle, +/- pop-ups and the summary block. Street Clash changes are listed under "Confusing points" above and in its README. Police movement: the officer now follows the pointer at `DRAG_FOLLOW` (1600 px/s, effectively instant); a tackle needs a fast swipe (`TACKLE_SPEED` 600 px/s) or the Charge; a tap or slow contact escorts. Protester keeps running speed (cops chase at 78% of it), see QUESTIONS.md Q4. Bug caught in testing: knockback could slide the player into a barrier and trap them; fixed. Tests: new `tools/smoke-guided.js street-clash` 99/99 on 360x640, 320x568 and 1280x800; `tools/smoke-city-hall.js street-clash` 68/68 (old tests now set `gk.off` so pop-ups don't block their bots). Next: step 8, Contract Hustle.
@@ -137,6 +146,7 @@ All 14 fixed: 1 goal banner, "Week 8 of 48", "N left on the desk"; 2 and 14 word
 - City Builder published (1a17707). Session restarted here; resumed from these notes. All old smoke tests now set `window.__GK_OFF` (one Property Tycoon run timed out once on a reload and passed on three reruns: flaky, not a game fault).
 - Step 17, Math Ring done. Tests: `smoke-guided.js math-ring` 81/81, `smoke-math-ring.js` ok. Next: step 18, Tower Drop.
 - Math Ring published (4707a04). Step 18, Tower Drop done. Tests: `smoke-guided.js tower-drop` 66/66, `smoke-test-2.js tower-drop` ok. Next: step 19, Merge a City.
+- Tower Drop published (5d96814). Step 19, Merge a City done. Tests: `smoke-guided.js merge-city` 66/66, `smoke-test-2.js merge-city` ok. Next: step 20, Property Tycoon.
 
 ---
 

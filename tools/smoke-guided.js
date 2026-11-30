@@ -371,6 +371,40 @@ const GAMES = {
       ok(again, `${L}: Play again button is big enough`);
     },
   },
+  'merge-city': {
+    file: 'merge-city/merge-city.html',
+    async run(page, L, screen) {
+      const shot = n => page.screenshot({ path: SHOT + `${L.replace(/[^a-z0-9]+/gi, '-')}-${n}.png` });
+      const C = k => page.evaluate(k => __city[k], k);
+      const drag = async (a, b) => { const A = await page.evaluate(i => __city.centre(i), a), B = await page.evaluate(i => __city.centre(i), b); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move(B.x, B.y, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(80); };
+      const pairOf = async () => { const g = await C('grid'); for (let lv = 3; lv >= 0; lv--) { const idx = g.map((v, i) => v === lv ? i : -1).filter(i => i >= 0); if (idx.length >= 2) return idx; } return null; };
+      ok(/Goal/.test(await page.textContent('#startOv')), `${L}: start card states the goal`);
+      await page.click('#startBtn'); await page.waitForTimeout(300);
+      const pops = await clearPops(page);
+      ok(pops.includes('Merge to make room'), `${L}: first-time pop-up (${pops.join(', ')})`);
+      await common(page, L, screen);
+      const fit = await page.evaluate(() => { const g = document.getElementById('grid').getBoundingClientRect(), h = document.getElementById('hint').getBoundingClientRect(); return g.width >= 200 && h.bottom <= innerHeight + 1 && g.right <= innerWidth + 1; });
+      ok(fit, `${L}: the grid and the line under it fit on screen`);
+      ok(await C('gap') > 3, `${L}: houses arrive slowly at the start (every ${await C('gap')}s)`);
+      // sit idle: two matching houses pulse and a hint says so
+      await page.waitForFunction(() => !!__city.pair, null, { timeout: 9000 });
+      const hint = await page.evaluate(() => (document.querySelector('.gk-hint.gk-show') || {}).textContent || '');
+      ok(await page.locator('.cell.pair').count() === 2 && /You could merge these two/.test(hint), `${L}: idle suggestion ("${hint}")`);
+      await shot('suggest');
+      for (let i = 0; i < 30 && await C('merges') < 4; i++) { const p = await pairOf(); if (p) await drag(p[0], p[1]); await page.waitForTimeout(250); await clearPops(page, pops); }
+      ok(await C('merges') >= 3 && +(await page.textContent('#score')) > 0, `${L}: merging works and scores (${await C('merges')} merges)`);
+      await page.waitForTimeout(4000);
+      ok(await C('gap') < 3, `${L}: normal pace after the warm-up (${(await C('gap')).toFixed(2)}s)`);
+      // stop merging: the low-room warning, then the round ends with a summary
+      for (let i = 0; i < 80 && !(await page.isVisible('#overOv.show')); i++) { await page.waitForTimeout(700); if (await popOpen(page)) { await shot('room'); await clearPops(page, pops); } }
+      ok(pops.includes('Running out of room'), `${L}: running out of room explained once (${pops.join(', ')})`);
+      await page.waitForSelector('#overOv.show', { timeout: 20000 }); await page.waitForTimeout(500);
+      const sum = await page.innerText('#oSum');
+      ok(/How you did/i.test(sum) && /Helped most/i.test(sum) && /Hurt most/i.test(sum) && /Tip/i.test(sum), `${L}: end summary has all four parts`);
+      await shot('end');
+      ok(!(await page.evaluate(() => __gk.hintsOn())), `${L}: hints fade after the first round`);
+    },
+  },
 };
 
 (async () => {

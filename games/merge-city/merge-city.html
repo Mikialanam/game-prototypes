@@ -21,10 +21,15 @@
   .bar { height: 10px; background: var(--panel); border-radius: 99px; overflow: hidden; }
   #spawnFill { height: 100%; width: 0; background: var(--accent); }
   #hint { text-align: center; font-size: 14px; color: var(--muted); min-height: 18px; }
-  #grid { display: grid; gap: 6px; aspect-ratio: 1; width: min(100%, calc(100dvh - 250px)); margin: 0 auto; position: relative; }
+  #grid { display: grid; gap: 6px; aspect-ratio: 1; width: min(100%, calc(100dvh - 312px)); margin: 0 auto; position: relative; }
   .cell { min-width: 0; min-height: 0; background: var(--cell); border-radius: 12px; position: relative; display: flex; align-items: flex-end; justify-content: center; overflow: visible; }
   .cell.sel { outline: 3px solid var(--gold); }
   .cell.match { box-shadow: inset 0 0 0 3px rgba(61,220,151,.7); }
+  .cell.pair { animation: pair .8s ease-in-out infinite; }
+  @keyframes pair { 50% { box-shadow: inset 0 0 0 3px var(--gold), 0 0 14px var(--gold); transform: scale(1.06); } }
+  #oSum { text-align: left; }
+  .card { max-height: 100%; overflow-y: auto; }
+  @media (max-height: 620px) { header { padding: 6px 16px 0; } h1 { font-size: 17px; } main { gap: 6px; padding-top: 2px; } #score { font-size: 28px; } .card { padding: 14px; } .big { font-size: 48px; } .ladder { margin: 6px 0; } }
   .cell svg { width: 88%; height: 88%; pointer-events: none; }
   .cell.spawn svg { animation: drop .35s ease-out; }
   .cell.merged svg { animation: mpop .45s ease-out; }
@@ -78,6 +83,7 @@
     <p class="rule"><b>Drag</b> two matching buildings together to build the next one up.</p>
     <div class="ladder" id="ladder"></div>
     <p class="rule">New houses keep arriving. Don't let the city <b style="color:var(--bad)">fill up</b>!</p>
+    <p class="sub"><b>Goal:</b> the most points before the city is full. Bigger buildings score more. Houses arrive slowly at first.</p>
     <button class="btn" id="startBtn">Start</button>
   </div>
 </div>
@@ -90,11 +96,165 @@
     <div class="newbest" id="oNew"></div>
     <p class="sub" id="oTall"></p>
     <p class="sub" id="oBest"></p>
+    <div id="oSum"></div>
     <button class="btn" id="againBtn">Play again</button>
   </div>
 </div>
 <canvas id="fx"></canvas>
 
+<!-- GUIDE-KIT:START (the same block is embedded in every game. Edit tools/guide-kit.html, then run: node tools/apply-guide-kit.js) -->
+<style id="gkStyle">
+  .gk-goal { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 10px; min-height: 48px; background: #0b1020; color: #fff; border-bottom: 2px solid var(--gk-accent, #ffd23f);
+    font: 600 13px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; position: relative; z-index: 5; flex: none; }
+  .gk-goal.gk-fixed { position: fixed; left: 0; right: 0; top: 0; z-index: 30; }
+  .gk-goaltxt { flex: 1; min-width: 0; } .gk-goaltxt b { color: var(--gk-accent, #ffd23f); }
+  .gk-q { flex: none; width: 44px; height: 44px; min-height: 44px; border-radius: 50%; border: 0; margin: 0; padding: 0; background: var(--gk-accent, #ffd23f); color: #1a1400; font: 900 21px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+  .gk-q:active { transform: scale(.92); }
+  .gk-pop, .gk-guide { position: fixed; inset: 0; display: none; justify-content: center; padding: 12px; background: rgba(5, 8, 18, .6); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: manipulation; }
+  .gk-pop { z-index: 90; align-items: flex-end; } .gk-pop.gk-top { align-items: flex-start; padding-top: 64px; } .gk-guide { z-index: 95; align-items: center; background: rgba(5, 8, 18, .86); }
+  .gk-pop.gk-show, .gk-guide.gk-show { display: flex; }
+  .gk-card { width: 100%; max-width: 400px; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px 14px 12px; box-shadow: 0 10px 40px #000a; border: 3px solid var(--gk-accent, #ffd23f); text-align: left; animation: gkIn .22s ease-out; margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .gk-card .gk-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .gk-card .gk-ic { font-size: 34px; line-height: 1; flex: none; }
+  .gk-card .gk-tt { font-size: 18px; font-weight: 900; line-height: 1.15; } .gk-card .gk-new { display: block; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #8a6d00; }
+  .gk-card .gk-tx { font-size: 15px; line-height: 1.4; color: #33334a; } .gk-card .gk-tx b { color: #1b1b2a; }
+  .gk-btn { display: block; width: 100%; min-height: 50px; margin: 10px 0 0; border: 0; border-radius: 13px; background: #1b1b2a; color: #fff; font: 800 17px system-ui, sans-serif; cursor: pointer; padding: 6px 10px; box-shadow: none; }
+  .gk-btn.gk-alt { background: #e9e4d2; color: #1b1b2a; min-height: 46px; font-size: 15px; } .gk-btn:active { transform: scale(.98); }
+  .gk-sheet { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fffdf5; color: #1b1b2a; border-radius: 18px; padding: 14px; text-align: left; animation: gkIn .2s ease-out; }
+  .gk-sheet h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; } .gk-sheet h4 { margin: 10px 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #7a7460; }
+  .gk-sheet p { margin: 4px 0; font-size: 14px; line-height: 1.4; color: #33334a; } .gk-sheet b { color: #1b1b2a; }
+  .gk-leg { display: flex; align-items: flex-start; gap: 9px; padding: 4px 0; font-size: 14px; line-height: 1.3; color: #33334a; } .gk-leg > i, .gk-leg > span:first-child { flex: none; width: 28px; text-align: center; font-style: normal; font-size: 19px; line-height: 1.1; }
+  .gk-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; border: 2px solid #0003; }
+  .gk-togs { display: flex; gap: 8px; margin-top: 8px; } .gk-togs .gk-btn { margin-top: 0; }
+  .gk-hint { position: fixed; left: 8px; right: 8px; margin: 0 auto; max-width: 440px; z-index: 40; display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100;
+    font: 700 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 0 6px 18px #0007; pointer-events: none; text-align: left; }
+  .gk-hint.gk-show { display: flex; animation: gkIn .25s ease-out; } .gk-hint.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-hint .gk-hi { font-size: 20px; flex: none; }
+  .gk-arrow { position: fixed; z-index: 41; font-size: 34px; line-height: 1; pointer-events: none; transform: translate(-50%, -100%); animation: gkBob .7s ease-in-out infinite; text-shadow: 0 2px 6px #000a; display: none; }
+  .gk-arrow.gk-show { display: block; }
+  .gk-spot { outline: 3px solid var(--gk-accent, #ffd23f) !important; outline-offset: 3px; animation: gkPulse .8s ease-in-out infinite; }
+  .gk-float { position: fixed; z-index: 99; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 900 17px system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 2px 3px #000, 0 0 8px #000a; animation: gkFloat 1.1s ease-out forwards; }
+  .gk-float.gk-good { color: #5dea9d; } .gk-float.gk-bad { color: #ff7d73; }
+  .gk-bump { animation: gkBump .35s ease-out; } .gk-flashgood { animation: gkFlashG .5s ease-out; } .gk-flashbad { animation: gkFlashB .5s ease-out; }
+  .gk-tip { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: #fff7c9; color: #2a2300; border: 2px solid #e2b100; font: 700 13.5px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; }
+  .gk-tip.gk-warn { background: #ffe1dc; border-color: #e0523f; color: #3a0d06; } .gk-tip > span:first-child { flex: none; font-size: 17px; line-height: 1.1; } .gk-tip b { color: inherit; }
+  .gk-sum { text-align: left; margin: 10px 0 4px; border-radius: 14px; overflow: hidden; font: 600 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1b2a; }
+  .gk-sum > div { padding: 8px 11px; background: #fffdf5; } .gk-sum > div + div { border-top: 1px solid #0001; } .gk-sum small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; opacity: .65; }
+  .gk-sum .gk-s-good { background: #e3f8ea; } .gk-sum .gk-s-bad { background: #fde7e3; } .gk-sum .gk-s-tip { background: #fff3bf; }
+  @keyframes gkIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes gkBob { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
+  @keyframes gkPulse { 0%, 100% { outline-color: var(--gk-accent, #ffd23f); } 50% { outline-color: transparent; } }
+  @keyframes gkFloat { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 70% { opacity: 1; } 100% { opacity: 0; margin-top: -42px; } }
+  @keyframes gkBump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  @keyframes gkFlashG { 0% { box-shadow: 0 0 0 0 #4fd18b; background-color: #4fd18b55; } 100% { box-shadow: 0 0 0 12px #4fd18b00; } }
+  @keyframes gkFlashB { 0% { box-shadow: 0 0 0 0 #ff6b6b; background-color: #ff6b6b55; } 100% { box-shadow: 0 0 0 12px #ff6b6b00; } }
+  @media (max-width: 380px) { .gk-hint { font-size: 13px; padding: 6px 10px; gap: 6px; } .gk-hint .gk-hi { font-size: 17px; } }
+  @media (prefers-reduced-motion: reduce) { .gk-arrow, .gk-spot, .gk-bump, .gk-card, .gk-sheet { animation: none; } }
+</style>
+<script id="gkScript">
+// Guide kit: goal banner, first-time pop-ups, "?" guide, round-one hints, +/- pop-ups, end-of-round summary.
+// GuideKit({ id, accent, goal, guide, host, fixed, hintTop, toggles, onPause }) returns the API used by the game.
+function GuideKit(o) {
+  const d = document, KEY = 'gk.' + o.id;
+  let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+  st.seen = st.seen || {}; st.rounds = st.rounds || {};
+  const off = !!window.__GK_OFF; if (off) st.hints = false; // automated tests of the plain game set window.__GK_OFF to skip pop-ups and hints
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const el = (tag, cls, html) => { const e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  if (o.accent) d.documentElement.style.setProperty('--gk-accent', o.accent);
+  const api = { scope: 'main', store: st, off };
+  // ---- goal banner with the "?" button ----
+  const goal = el('div', 'gk-goal' + (o.fixed ? ' gk-fixed' : '')), goalTxt = el('div', 'gk-goaltxt', o.goal || ''), q = el('button', 'gk-q', '?');
+  q.type = 'button'; q.id = 'gkHelp'; q.setAttribute('aria-label', 'How to play'); goal.id = 'gkGoal'; goal.append(goalTxt, q);
+  if (o.before) o.before.parentNode.insertBefore(goal, o.before); else (o.host || d.body).prepend(goal);
+  api.goal = html => { if (goalTxt.innerHTML !== html) goalTxt.innerHTML = html; };
+  api.goalEl = goal;
+  // ---- pause bookkeeping (real-time games skip their update while api.busy) ----
+  let open = 0;
+  const setOpen = n => { const was = open > 0; open = Math.max(0, open + n); if (o.onPause && was !== open > 0) o.onPause(open > 0); };
+  Object.defineProperty(api, 'busy', { get: () => open > 0 });
+  // ---- hints on/off ("auto" = on until the first round of this scope has been finished) ----
+  api.hintsOn = scope => st.hints === true || (st.hints !== false && !(st.rounds[scope || api.scope] > 0));
+  api.setHints = on => { st.hints = !!on; save(); if (!on) hideHint(); drawTogs(); };
+  api.roundDone = scope => { scope = scope || api.scope; st.rounds[scope] = (st.rounds[scope] || 0) + 1; save(); hideHint(); };
+  api.rounds = scope => st.rounds[scope || api.scope] || 0;
+  // ---- first-time pop-ups (queued, one at a time) ----
+  const pop = el('div', 'gk-pop'), queue = []; let cur = null; d.body.append(pop);
+  function nextPop() {
+    if (cur && cur.target) cur.target.classList.remove('gk-spot');
+    cur = queue.shift();
+    if (!cur) { pop.classList.remove('gk-show'); setOpen(-1); return; }
+    pop.classList.toggle('gk-top', !!cur.top);
+    pop.innerHTML = `<div class="gk-card" role="dialog" aria-live="polite"><div class="gk-hd"><div class="gk-ic">${cur.icon || '💡'}</div><div class="gk-tt"><span class="gk-new">${cur.tag || 'New'}</span>${cur.title}</div></div><div class="gk-tx">${cur.text}</div><button type="button" class="gk-btn" id="gkOk">${cur.btn || 'Got it'}</button></div>`;
+    if (cur.target) cur.target.classList.add('gk-spot');
+    const c = cur; pop.querySelector('#gkOk').onclick = () => { nextPop(); if (c.then) c.then(); };
+  }
+  // first(key, {icon, title, text, target, top, tag, btn, then, always}) -> true if it was shown (or queued)
+  api.first = (key, p) => {
+    if (st.seen[key] && !p.always) return false;
+    if (st.hints === false && !p.always) return false;
+    st.seen[key] = 1; save(); queue.push(p); hideHint();
+    if (!cur) { setOpen(1); pop.classList.add('gk-show'); nextPop(); }
+    return true;
+  };
+  api.seen = key => !!st.seen[key];
+  api.mark = key => { st.seen[key] = 1; save(); };
+  // ---- hint bubble, optionally with a bouncing arrow on a target element or point ----
+  const hint = el('div', 'gk-hint'), arrow = el('div', 'gk-arrow', '👇'), shown = {}; let hintT = 0, hintAt = 0, hintTarget = null, hintKey = '';
+  d.body.append(hint, arrow);
+  function hideHint() { hint.classList.remove('gk-show'); arrow.classList.remove('gk-show'); if (hintTarget) hintTarget.classList.remove('gk-spot'); hintTarget = null; hintKey = ''; clearTimeout(hintT); }
+  api.hideHint = key => { if (!key || key === hintKey) hideHint(); };
+  // hint(text, {key, max, every, ms, target, point, warn, icon, urgent}) -> true if shown
+  api.hint = (text, p) => {
+    p = p || {}; if (!api.hintsOn(p.scope) || open > 0) return false;
+    const now = Date.now(), k = p.key || text, s = shown[k] || (shown[k] = { n: 0, t: 0 });
+    if (s.n >= (p.max || 1) || now - s.t < (p.every || 12) * 1000) return false;
+    if (hint.classList.contains('gk-show') && now - hintAt < 2600 && !p.urgent) return false;
+    hideHint(); s.n++; s.t = now; hintAt = now; hintKey = k;
+    hint.className = 'gk-hint gk-show' + (p.warn ? ' gk-warn' : ''); hint.innerHTML = `<span class="gk-hi">${p.icon || (p.warn ? '⚠️' : '💡')}</span><span>${text}</span>`;
+    const top = o.hintTop ? o.hintTop() : goal.getBoundingClientRect().bottom + 6; hint.style.top = Math.round(top) + 'px';
+    let pt = p.point; if (p.target) { const r = p.target.getBoundingClientRect(); pt = { x: r.left + r.width / 2, y: r.top - 2 }; hintTarget = p.target; p.target.classList.add('gk-spot'); }
+    if (pt) { arrow.style.left = pt.x + 'px'; arrow.style.top = pt.y + 'px'; arrow.textContent = p.arrow || '👇'; arrow.classList.add('gk-show'); }
+    hintT = setTimeout(hideHint, p.ms || 5200); return true;
+  };
+  // tip(text, warn): the same hint as an inline block (for turn-based screens). Returns '' when hints are off.
+  api.tip = (text, warn, scope) => api.hintsOn(scope) && text ? `<div class="gk-tip${warn ? ' gk-warn' : ''}"><span>${warn ? '⚠️' : '💡'}</span><span>${text}</span></div>` : '';
+  // ---- "?" guide: one screen, plus the Hints toggle and any game toggles (e.g. sound) ----
+  const guide = el('div', 'gk-guide'); d.body.append(guide);
+  let guideHtml = o.guide || '';
+  api.setGuide = html => { guideHtml = html; };
+  function drawTogs() {
+    const box = guide.querySelector('.gk-togs'); if (!box) return;
+    box.innerHTML = `<button type="button" class="gk-btn gk-alt" id="gkHintTog">💡 Hints: ${api.hintsOn() ? 'On' : 'Off'}</button>` + (o.toggles || []).map((t, i) => `<button type="button" class="gk-btn gk-alt" data-i="${i}" id="gkTog${i}">${t.label()}</button>`).join('');
+    box.querySelector('#gkHintTog').onclick = () => api.setHints(!api.hintsOn());
+    box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { o.toggles[+b.dataset.i].tap(); drawTogs(); });
+  }
+  api.openGuide = () => {
+    if (guide.classList.contains('gk-show')) return;
+    guide.innerHTML = `<div class="gk-sheet" role="dialog"><h3>${o.title || 'How to play'}</h3><div id="gkGuideBody">${typeof guideHtml === 'function' ? guideHtml() : guideHtml}</div><div class="gk-togs"></div><button type="button" class="gk-btn" id="gkClose">Back to the game</button></div>`;
+    drawTogs(); guide.querySelector('#gkClose').onclick = api.closeGuide; guide.classList.add('gk-show'); hideHint(); setOpen(1);
+  };
+  api.closeGuide = () => { if (!guide.classList.contains('gk-show')) return; guide.classList.remove('gk-show'); setOpen(-1); };
+  q.onclick = api.openGuide;
+  // ---- feedback: floating +/- text at an element or page point; quick bump / flash on the thing that changed ----
+  api.bump = e => { if (!e) return; e.classList.remove('gk-bump'); void e.offsetWidth; e.classList.add('gk-bump'); };
+  api.flash = (e, good) => { if (!e) return; const c = good === false ? 'gk-flashbad' : 'gk-flashgood'; e.classList.remove('gk-flashgood', 'gk-flashbad'); void e.offsetWidth; e.classList.add(c); };
+  api.float = (at, text, good) => {
+    if (!at) return; const r = at.getBoundingClientRect ? at.getBoundingClientRect() : null;
+    const f = el('div', 'gk-float' + (good === true ? ' gk-good' : good === false ? ' gk-bad' : ''), text);
+    f.style.left = Math.max(30, Math.min(innerWidth - 30, r ? r.left + r.width / 2 : at.x)) + 'px'; f.style.top = Math.max(22, r ? r.top + 4 : at.y) + 'px';
+    d.body.append(f); const fr = f.getBoundingClientRect(); if (fr.right > innerWidth - 4) f.style.left = (parseFloat(f.style.left) - (fr.right - innerWidth + 4)) + 'px'; else if (fr.left < 4) f.style.left = (parseFloat(f.style.left) + 4 - fr.left) + 'px'; // keep it on screen
+    setTimeout(() => f.remove(), 1150); if (r) api.bump(at);
+  };
+  // delta(el, n, unit): "+3" in green or "-2" in red at the element
+  api.delta = (at, n, unit) => { if (n) api.float(at, (n > 0 ? '+' : '−') + Math.abs(n) + (unit || ''), n > 0); };
+  // ---- end-of-round summary block (returns HTML for the game's own end card) ----
+  api.summary = s => `<div class="gk-sum">${s.did ? `<div><small>How you did</small>${s.did}</div>` : ''}${s.helped ? `<div class="gk-s-good"><small>👍 Helped most</small>${s.helped}</div>` : ''}${s.hurt ? `<div class="gk-s-bad"><small>👎 Hurt most</small>${s.hurt}</div>` : ''}${s.tip ? `<div class="gk-s-tip"><small>💡 Tip for next time</small>${s.tip}</div>` : ''}</div>`;
+  // biggest positive and biggest negative entry of a {label: number} tally -> [bestLabel, bestValue, worstLabel, worstValue]
+  api.extremes = t => { let b = null, w = null; for (const k in t) { if (t[k] > 0 && (!b || t[k] > t[b])) b = k; if (t[k] < 0 && (!w || t[k] < t[w])) w = k; } return [b, b ? t[b] : 0, w, w ? t[w] : 0]; };
+  api.reset = () => { st = { seen: {}, rounds: {} }; api.store = st; save(); };
+  return api;
+}
+</script>
+<!-- GUIDE-KIT:END -->
 <script>
 // ================= TUNABLE CONSTANTS =================
 const GRID_SIZE        = 5;     // grid is GRID_SIZE x GRID_SIZE
@@ -111,7 +271,10 @@ const BUILDINGS = [
   { name: 'Landmark',   points: 500 },
 ];
 const DRAG_THRESHOLD   = 8;     // px a finger must move before a press becomes a drag
-const SOUND_ON         = true;
+const SOUND_ON         = true;  // master switch; players can also turn sound off in the ? guide
+const EASY_START       = { merges: 3, gap: 3.6 }; // warm-up: until you've made this many merges, houses arrive this many seconds apart
+const SUGGEST_AFTER    = 4;     // hints: after this many idle seconds two matching buildings start to pulse
+const LOW_ROOM         = 4;     // free lots left when the "running out of room" warning shows
 // =====================================================
 
 (() => {
@@ -122,7 +285,7 @@ const SOUND_ON         = true;
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
   let ac = null;
   function beep(freq, dur = 0.08, type = 'triangle', vol = 0.15) {
-    if (!SOUND_ON) return;
+    if (!SOUND_ON || load().muted) return;
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = freq; g.gain.value = vol;
       g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
@@ -159,6 +322,21 @@ const SOUND_ON         = true;
   }
   $('ladder').innerHTML = BUILDINGS.slice(0, 4).map((b, i) => `<div>${art(i)}<br>${b.name}</div>`).join('<i>→</i>');
 
+  // ---------- guide: goal banner, "?" guide, first-time pop-ups, hints ----------
+  const GK = GuideKit({ id: 'mergecity', accent: '#ffd54d', before: document.querySelector('header'),
+    goal: `<b>Merge matching buildings for points.</b> The round ends when a house arrives and the city is full.`,
+    hintTop: () => document.querySelector('header').getBoundingClientRect().top + 1,
+    toggles: [{ label: () => load().muted ? '🔇 Sound: Off' : '🔊 Sound: On', tap: () => { const s = load(); s.muted = !s.muted; save(s); if (!s.muted) beep(520, .1); } }],
+    onPause: p => { if (p) { drag = null; $('ghost').style.display = 'none'; cells.forEach(c => c.style.opacity = ''); } else last = performance.now(); },
+    guide: () => `<p><b>Goal:</b> the most points before the city fills up.</p>
+      <div class="gk-leg"><i>👆</i><span><b>Drag</b> a building onto a matching one to merge them. Or tap one, then tap its match. You can also move a building to an empty lot.</span></div>
+      <div class="gk-leg"><i>🏠</i><span><b>The ladder:</b> ${BUILDINGS.map((b, i) => i ? `${b.name} (+${b.points})` : b.name).join(' → ')}. A ${BUILDINGS[BUILDINGS.length - 1].name} is the top: it can't merge any further.</span></div>
+      <div class="gk-leg"><i>⏳</i><span><b>Green bar:</b> a new house arrives each time it fills, a little faster every time.</span></div>
+      <div class="gk-leg"><i>⚠️</i><span><b>You lose</b> when a house arrives and there's no free lot. Every merge frees one lot.</span></div>` });
+  window.__gk = GK;
+  let merges = 0, idleT = 0, pair = null, misses = 0, lowWarned = false;
+  function clearPair() { if (pair) pair.forEach(i => cells[i].classList.remove('pair')); pair = null; idleT = 0; }
+
   // ---------- state ----------
   const N = GRID_SIZE * GRID_SIZE;
   let phase = 'menu', grid, score, tallest, spawnGap, spawnT, last, sel = null, drag = null;
@@ -175,11 +353,12 @@ const SOUND_ON         = true;
   const empties = () => grid.map((v, i) => v == null ? i : -1).filter(i => i >= 0);
 
   function start() {
-    grid = new Array(N).fill(null); score = 0; tallest = 0; spawnGap = SPAWN_START; spawnT = spawnGap; sel = null;
+    grid = new Array(N).fill(null); score = 0; tallest = 0; spawnGap = EASY_START.gap; spawnT = spawnGap; sel = null; merges = 0; misses = 0; lowWarned = false; clearPair();
     renderAll(); for (let k = 0; k < START_HOUSES; k++) spawnHouse(true);
     $('score').textContent = '0'; $('tallest').textContent = BUILDINGS[0].name;
     ['startOv', 'overOv'].forEach(id => $(id).classList.remove('show'));
     phase = 'play'; last = performance.now(); requestAnimationFrame(tick);
+    GK.first('start', { icon: '🏠', tag: 'Start here', title: 'Merge to make room', target: $('grid'), top: true, text: '<b>Drag one house onto another</b>: two Houses make an Apartment (+10), two Apartments make a Tower (+40), and so on.<br>A new house arrives each time the green bar fills. Slowly at first.' });
   }
 
   function spawnHouse(quiet) {
@@ -191,11 +370,12 @@ const SOUND_ON         = true;
 
   function tick(now) {
     if (phase !== 'play') return;
+    if (GK.busy) { last = now; requestAnimationFrame(tick); return; } // pop-ups and the guide stop the clock
     const dt = Math.min(.1, (now - last) / 1000); last = now;
-    spawnT -= dt;
+    spawnT -= dt; idleT += dt; guide();
     if (spawnT <= 0) {
       if (!spawnHouse()) return gameOver();
-      spawnGap = Math.max(SPAWN_MIN, spawnGap * SPAWN_SPEEDUP); spawnT = spawnGap;
+      spawnGap = merges < EASY_START.merges ? EASY_START.gap : Math.max(SPAWN_MIN, Math.min(SPAWN_START, spawnGap) * SPAWN_SPEEDUP); spawnT = spawnGap; // warm-up pace until you've merged a few times
     }
     const full = empties().length === 0;
     $('spawnFill').style.width = (100 - spawnT / spawnGap * 100) + '%';
@@ -205,18 +385,38 @@ const SOUND_ON         = true;
     requestAnimationFrame(tick);
   }
 
+  // first-time pop-ups and round-one hints
+  function guide() {
+    const free = empties().length;
+    if (free <= LOW_ROOM && merges >= 1 && GK.first('room', { icon: '⚠️', title: 'Running out of room', text: `Only ${free} free lots left. If a new house arrives and <b>there's nowhere to put it, the round ends</b>. Every merge frees a lot, so merge the small ones first.` })) return;
+    if (!GK.hintsOn()) { if (pair) clearPair(); return; }
+    if (free <= 2 && !lowWarned) { lowWarned = true; GK.hint(`Only ${free} free lot${free === 1 ? '' : 's'} left: merge something now!`, { key: 'low', warn: true, max: 3, every: 8 }); }
+    if (free > LOW_ROOM) lowWarned = false;
+    if (!pair && !drag && sel == null && idleT > SUGGEST_AFTER) { // "you could merge these two"
+      const by = {}; grid.forEach((v, i) => { if (v != null && v < BUILDINGS.length - 1) (by[v] = by[v] || []).push(i); });
+      const lv = Object.keys(by).filter(k => by[k].length > 1).sort((a, b) => b - a)[0];
+      if (lv != null) { pair = by[lv].slice(0, 2); pair.forEach(i => cells[i].classList.add('pair')); const r = cells[pair[0]].getBoundingClientRect();
+        GK.hint(`You could merge these two ${BUILDINGS[lv].name}s: drag one onto the other.`, { key: 'pair', max: 5, every: 12, point: { x: r.left + r.width / 2, y: r.top + 6 } }); }
+    }
+  }
   function tryMove(from, to) {
+    clearPair();
     if (from === to || grid[from] == null) return false;
     if (grid[to] == null) { grid[to] = grid[from]; grid[from] = null; render(from); render(to); beep(380, .04, 'sine', .06); return true; }
     if (grid[to] === grid[from] && grid[to] < BUILDINGS.length - 1) { merge(from, to); return true; }
     // not a match: little shake
     cells[to].animate([{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 180 });
-    buzz(20); return false;
+    buzz(20); misses++;
+    GK.hint(grid[to] === grid[from] ? `Two ${BUILDINGS[grid[to]].name}s are the top of the ladder: they can't merge.` : `Those don't match. Only two of the same building merge (${BUILDINGS[grid[from]].name} + ${BUILDINGS[grid[from]].name}).`, { key: 'nomatch', warn: true, max: 2, every: 10 });
+    return false;
   }
 
   function merge(from, to) {
     const lv = grid[to] + 1; grid[to] = lv; grid[from] = null; render(from); render(to, 'merged');
-    score += BUILDINGS[lv].points; $('score').textContent = score;
+    score += BUILDINGS[lv].points; $('score').textContent = score; merges++; GK.bump($('score'));
+    if (merges === 1) GK.hint('Nice. You can also drag a building to an <b>empty lot</b> to bring matches together.', { key: 'move' });
+    if (merges === EASY_START.merges) GK.hint('Warm-up over: houses arrive faster from now on.', { key: 'pace', target: $('spawnFill').parentNode });
+    if (lv === BUILDINGS.length - 1) GK.first('top', { icon: '🏆', title: `${BUILDINGS[lv].name}: the top of the ladder`, text: `Worth ${BUILDINGS[lv].points} points. It can't merge any further, so it stays on its lot. Park it in a corner out of the way.` });
     const r = cells[to].getBoundingClientRect();
     floatText(`+${BUILDINGS[lv].points}`, r.left + r.width / 2, r.top);
     beep(440 + lv * 120, .14); buzz(15);
@@ -243,6 +443,18 @@ const SOUND_ON         = true;
     $('oTall').textContent = `Tallest this round: ${BUILDINGS[tallest].name} · ever: ${BUILDINGS[s.tallest || 0].name}`;
     $('oBest').textContent = 'Best ' + (s.best || 0);
     const nb = $('oNew'); nb.classList.remove('on'); void nb.offsetWidth; nb.textContent = isBest && score > 0 ? '★ NEW BEST ★' : '';
+    // how you did, what helped most, what hurt most, one tip
+    const count = lv => grid.filter(v => v === lv).length, houses = count(0), stuck = grid.filter(v => v === BUILDINGS.length - 1).length;
+    const loose = BUILDINGS.map((b, lv) => [lv, count(lv)]).filter(([lv, n]) => n >= 2 && lv < BUILDINGS.length - 1).sort((a, z) => z[1] - a[1])[0];
+    $('oSum').innerHTML = GK.summary({
+      did: `<b>${score}</b> points from ${merges} merge${merges === 1 ? '' : 's'}. Tallest: ${BUILDINGS[tallest].name}.`,
+      helped: tallest >= 2 ? `Building up to a ${BUILDINGS[tallest].name}: +${BUILDINGS[tallest].points} points in one merge` : merges ? `${merges} merge${merges === 1 ? '' : 's'}, each freeing a lot` : 'Nothing yet. Drag one house onto another.',
+      hurt: loose ? `${loose[1]} ${BUILDINGS[loose[0]].name}s were still unmerged when the city filled up` : stuck >= 2 ? `${stuck} ${BUILDINGS[BUILDINGS.length - 1].name}s taking up lots for good` : 'The houses simply arrived faster than you could merge',
+      tip: merges === 0 ? 'Drag a house onto another house. You can also tap one, then tap its match.'
+        : loose && loose[0] === 0 ? 'Merge houses as soon as two appear. It is the quickest way to free a lot.'
+        : loose ? `Keep same-size buildings next to each other, so a pair of ${BUILDINGS[loose[0]].name}s never sits unmerged.`
+        : 'Work from small to big: clear houses first, then chain upward before the board gets tight.' });
+    GK.roundDone();
     setTimeout(() => { $('overOv').classList.add('show'); if (isBest && score > 0) { nb.classList.add('on'); confetti(); chord(); } }, 400);
     updatePill();
   }
@@ -252,7 +464,7 @@ const SOUND_ON         = true;
   const cellAt = (x, y) => { const el = document.elementFromPoint(x, y); const c = el && el.closest && el.closest('.cell'); return c ? +c.dataset.i : -1; };
   function highlight(lv) { cells.forEach((c, i) => c.classList.toggle('match', lv != null && grid[i] === lv && lv < BUILDINGS.length - 1)); }
   $('grid').addEventListener('pointerdown', e => {
-    if (phase !== 'play') return; e.preventDefault();
+    if (phase !== 'play' || GK.busy) return; e.preventDefault(); clearPair();
     const i = cellAt(e.clientX, e.clientY); if (i < 0) return;
     if (sel != null && sel !== i) { // second tap
       const from = sel; sel = null; cells[from].classList.remove('sel'); highlight(null);
@@ -284,7 +496,7 @@ const SOUND_ON         = true;
   $('againBtn').addEventListener('click', start);
 
   // test hook (read-only peek for the automated smoke test)
-  window.__city = { get phase() { return phase; }, get grid() { return grid.slice(); },
+  window.__city = { get merges() { return merges; }, get gap() { return spawnGap; }, get pair() { return pair; }, get phase() { return phase; }, get grid() { return grid.slice(); },
     centre(i) { const r = cells[i].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } };
 
   grid = new Array(N).fill(null); updatePill();

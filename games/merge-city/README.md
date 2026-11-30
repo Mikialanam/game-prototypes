@@ -2,6 +2,13 @@
 
 **File:** [`merge-city.html`](merge-city.html). Open it in any phone browser.
 
+## Guided start
+- **Goal banner** with a **?** button (one-screen guide with the building ladder and points, **Hints on/off**, **Sound on/off**).
+- **First-time pop-ups** that stop the clock: how merging works (first round), running out of room (first time only 4 lots are free), the Landmark being the top of the ladder.
+- **Hints in the first round:** "You could merge these two Houses" with both buildings pulsing after 4 idle seconds (`SUGGEST_AFTER`), "Only 2 free lots left: merge something now!", what went wrong when two buildings don't match, and that you can move a building to an empty lot.
+- **Warm-up:** houses arrive every 3.6 seconds until you've made 3 merges (`EASY_START`), then the normal pace (2.4 seconds, speeding up).
+- **End card:** how you did, what helped most, what hurt most (for example "5 Houses were still unmerged when the city filled up") and one tip.
+
 ## How to play
 - **Drag** a building onto a matching one to merge them into the next level up:
   House → Apartment → Tower → Skyscraper → Landmark. (You can also tap one, then tap its match.)
